@@ -928,5 +928,20 @@
   "at": "2026-12-21T18:58:45+01:00",
   "kind": "ffm",
   "msg": "Sin credenciales (FFM_USER/FFM_PASS): se trabaja con la última copia descargada"
+ },
+ {
+  "at": "2026-12-21T19:03:50+01:00",
+  "kind": "ffm",
+  "msg": "Sesión iniciada en la Federación"
+ },
+ {
+  "at": "2026-12-21T19:11:03+01:00",
+  "kind": "modelo",
+  "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
+ },
+ {
+  "at": "2026-12-21T19:11:07+01:00",
+  "kind": "simulacion",
+  "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
  }
 ]

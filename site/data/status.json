@@ -1,19 +1,51 @@
 {
- "checked_at": "2026-12-21T18:58:45+01:00",
- "updated_at": "2026-12-21T18:42:01+01:00",
- "ok": false,
+ "checked_at": "2026-12-21T19:11:54+01:00",
+ "updated_at": "2026-12-21T19:11:54+01:00",
+ "ok": true,
  "last_run": {
-  "changed": false,
-  "requests": 0,
-  "seconds": 0.0,
-  "errors": 1
+  "changed": true,
+  "requests": 216,
+  "seconds": 488.2,
+  "errors": 0
  },
  "sources": [
   {
    "name": "Federación de Fútbol de Madrid · Fuenlabrada (Novanet)",
    "url": "https://fuenlabrada.ffmadrid.es",
    "mode": "automático cada hora con sesión de la cuenta del club (credenciales en secretos)",
-   "fetched": {}
+   "fetched": {
+    "t22_jornada_01": "2026-12-21T19:03:52+01:00",
+    "t22_jornada_02": "2026-12-21T19:03:54+01:00",
+    "t22_jornada_03": "2026-12-21T19:03:56+01:00",
+    "t22_jornada_04": "2026-12-21T19:03:58+01:00",
+    "t22_jornada_05": "2026-12-21T19:04:00+01:00",
+    "t22_jornada_06": "2026-12-21T19:04:02+01:00",
+    "t22_jornada_07": "2026-12-21T19:04:04+01:00",
+    "t22_jornada_08": "2026-12-21T19:04:06+01:00",
+    "t22_jornada_09": "2026-12-21T19:04:08+01:00",
+    "t22_jornada_10": "2026-12-21T19:04:10+01:00",
+    "t22_jornada_11": "2026-12-21T19:04:12+01:00",
+    "t22_jornada_12": "2026-12-21T19:04:14+01:00",
+    "t22_jornada_13": "2026-12-21T19:04:16+01:00",
+    "t22_jornada_14": "2026-12-21T19:04:18+01:00",
+    "t22_jornada_15": "2026-12-21T19:04:20+01:00",
+    "t22_jornada_16": "2026-12-21T19:04:22+01:00",
+    "t22_jornada_17": "2026-12-21T19:04:24+01:00",
+    "t22_jornada_18": "2026-12-21T19:04:26+01:00",
+    "t22_jornada_19": "2026-12-21T19:04:28+01:00",
+    "t22_jornada_20": "2026-12-21T19:04:30+01:00",
+    "t22_jornada_21": "2026-12-21T19:04:32+01:00",
+    "t22_jornada_22": "2026-12-21T19:04:34+01:00",
+    "t22_jornada_23": "2026-12-21T19:04:36+01:00",
+    "t22_jornada_24": "2026-12-21T19:04:38+01:00",
+    "t22_jornada_25": "2026-12-21T19:04:40+01:00",
+    "t22_jornada_26": "2026-12-21T19:04:42+01:00",
+    "t22_jornada_27": "2026-12-21T19:04:44+01:00",
+    "t22_jornada_28": "2026-12-21T19:04:46+01:00",
+    "t22_jornada_29": "2026-12-21T19:04:48+01:00",
+    "t22_jornada_30": "2026-12-21T19:04:50+01:00",
+    "t22_goleadores": "2026-12-21T19:05:12+01:00"
+   }
   }
  ],
  "errors": [
@@ -29,21 +61,6 @@
   }
  ],
  "changes": [
-  {
-   "at": "2026-12-21T18:26:46+01:00",
-   "kind": "horario",
-   "msg": "J27 ARSENALGAS–DALLAS MAVERICK: 2027-05-16 13:00 NARANJO Nº 2 A - Hierba Artificial"
-  },
-  {
-   "at": "2026-12-21T18:26:46+01:00",
-   "kind": "horario",
-   "msg": "J27 KANAYAS–BUBBLE HAM: 2027-05-16 12:00 NARANJO Nº 4 - Hierba Artificial"
-  },
-  {
-   "at": "2026-12-21T18:26:46+01:00",
-   "kind": "horario",
-   "msg": "J27 LA CHARCA–LORTU: 2027-05-16 12:00 NARANJO Nº 2 A - Hierba Artificial"
-  },
   {
    "at": "2026-12-21T18:26:46+01:00",
    "kind": "horario",
@@ -328,6 +345,21 @@
    "at": "2026-12-21T18:58:45+01:00",
    "kind": "ffm",
    "msg": "Sin credenciales (FFM_USER/FFM_PASS): se trabaja con la última copia descargada"
+  },
+  {
+   "at": "2026-12-21T19:03:50+01:00",
+   "kind": "ffm",
+   "msg": "Sesión iniciada en la Federación"
+  },
+  {
+   "at": "2026-12-21T19:11:03+01:00",
+   "kind": "modelo",
+   "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
+  },
+  {
+   "at": "2026-12-21T19:11:07+01:00",
+   "kind": "simulacion",
+   "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
   }
  ]
 }
