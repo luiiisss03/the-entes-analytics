@@ -1,0 +1,87 @@
+{
+ "checked_at": "2026-12-21T17:36:43+01:00",
+ "updated_at": "2026-12-21T17:36:42+01:00",
+ "ok": true,
+ "last_run": {
+  "changed": true,
+  "requests": 8,
+  "seconds": 50.2,
+  "errors": 0
+ },
+ "sources": [
+  {
+   "name": "Ayuntamiento de Fuenlabrada · Deportes",
+   "url": "https://deportes.ayto-fuenlabrada.es",
+   "mode": "automático (cada hora)",
+   "fetched": {
+    "009373_deporte": "2026-12-21T17:21:33+01:00",
+    "009373_resul": "2026-12-21T17:21:38+01:00",
+    "009373_clas_01": "2026-12-21T17:03:43+01:00",
+    "009373_clas_02": "2026-12-21T17:03:45+01:00",
+    "009373_clas_03": "2026-12-21T17:03:46+01:00",
+    "009373_clas_04": "2026-12-21T17:03:48+01:00",
+    "009373_clas_05": "2026-12-21T17:03:49+01:00",
+    "009373_clas_06": "2026-12-21T17:03:51+01:00",
+    "009373_clas_07": "2026-12-21T17:03:52+01:00",
+    "009373_clas_08": "2026-12-21T17:03:54+01:00",
+    "009373_clas_09": "2026-12-21T17:21:39+01:00",
+    "009373_clas_10": "2026-12-21T17:21:40+01:00",
+    "009373_sancionados": "2026-12-21T17:21:46+01:00",
+    "009373_deportividad": "2026-12-21T17:21:50+01:00"
+   }
+  },
+  {
+   "name": "Federación de Fútbol de Madrid (Novanet)",
+   "url": "https://fuenlabrada.ffmadrid.es",
+   "mode": "manual: exportaciones .xls en imports/ffm (requiere login; robots.txt prohíbe la automatización)"
+  }
+ ],
+ "errors": [],
+ "changes": [
+  {
+   "at": "2026-12-21T17:20:18+01:00",
+   "kind": "cambio",
+   "msg": "Primera carga de datos"
+  },
+  {
+   "at": "2026-12-21T17:20:25+01:00",
+   "kind": "modelo",
+   "msg": "Validación: Poisson RPS 0.1503 · Elo 0.1524 · base 0.2486"
+  },
+  {
+   "at": "2026-12-21T17:20:30+01:00",
+   "kind": "simulacion",
+   "msg": "60000 simulaciones · P(título) THE ENTES: 0.034"
+  },
+  {
+   "at": "2026-12-21T17:30:41+01:00",
+   "kind": "modelo",
+   "msg": "Validación: Poisson RPS 0.1503 · Elo 0.1524 · base 0.2486"
+  },
+  {
+   "at": "2026-12-21T17:30:43+01:00",
+   "kind": "simulacion",
+   "msg": "60000 simulaciones · P(título) THE ENTES: 0.037"
+  },
+  {
+   "at": "2026-12-21T17:31:42+01:00",
+   "kind": "modelo",
+   "msg": "Validación: Poisson RPS 0.1503 · Elo 0.1524 · base 0.2486"
+  },
+  {
+   "at": "2026-12-21T17:31:45+01:00",
+   "kind": "simulacion",
+   "msg": "60000 simulaciones · P(título) THE ENTES: 0.037"
+  },
+  {
+   "at": "2026-12-21T17:36:11+01:00",
+   "kind": "modelo",
+   "msg": "Validación: Poisson RPS 0.1503 · Elo 0.1524 · base 0.2486"
+  },
+  {
+   "at": "2026-12-21T17:36:14+01:00",
+   "kind": "simulacion",
+   "msg": "60000 simulaciones · P(título) THE ENTES: 0.037"
+  }
+ ]
+}

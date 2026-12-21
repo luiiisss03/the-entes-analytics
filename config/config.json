@@ -1,0 +1,57 @@
+{
+  "team": "THE ENTES",
+  "competition": {
+    "code": "009373",
+    "season": "2026/27",
+    "name": "Fútbol 7 · Liga Senior Domingos Mañana · Grupo A",
+    "rounds": 30
+  },
+  "history": [
+    {"code": "009162", "season": "2025/26"},
+    {"code": "008965", "season": "2024/25"},
+    {"code": "008755", "season": "2023/24"}
+  ],
+  "source": {
+    "base_url": "https://deportes.ayto-fuenlabrada.es",
+    "user_agent": "TheEntesAnalytics/1.0 (+uso no comercial; consulta horaria)",
+    "min_delay_seconds": 1.5,
+    "timeout_seconds": 30,
+    "history_refresh_days": 30
+  },
+  "points": {"win": 3, "draw": 1, "loss": 0},
+  "tiebreak": {
+    "order": ["points", "h2h_points", "h2h_goal_diff", "goal_diff", "goals_for", "fair_play"],
+    "confirmed": false,
+    "note": "Reglamento no localizado en las fuentes públicas. Se aplican los criterios habituales de las ligas españolas (puntos, enfrentamiento directo, diferencia de goles en el directo, diferencia general, goles a favor, deportividad). Cambiar 'order' si el reglamento oficial difiere."
+  },
+  "model": {
+    "simulations": 60000,
+    "seed_from_data_hash": true,
+    "forfeit_prior": {"a": 0.2, "b": 40},
+    "retired_opponent_score": [3, 0]
+  },
+  "aliases": {
+    "A.D.RON BOLA": "(BAJA) A.C. RON-BOLA",
+    "A.C. RON-BOLA": "(BAJA) A.C. RON-BOLA",
+    "A.D.N VERSALLES LORANCA": "A.D.N. VERSALLES-LORANCA",
+    "ARSENALGAS F.C": "ARSENALGAS F.C.",
+    "BUBBLE HAM": "BUBBLES HAM",
+    "CALACAS Y BIRRAS FC": "CALACAS Y BIRRAS F.C.",
+    "DALLAS MAVERICK": "DALLAS MAVERICKS",
+    "HACEN DAÑO F.C": "HACEN DAÑO",
+    "LA CHARCA FC": "LA CHARCA F.C.",
+    "LORTU FC": "LORTU F.C.",
+    "A.E.F.1986": "LORTU F.C.",
+    "MALACOPA F.C": "MALACOPA C.F.",
+    "MALACOPA": "MALACOPA C.F.",
+    "MATUJA F.C": "MATUJA F.C.",
+    "NARANJITOS": "NARANJITOS CF",
+    "SPORTING DAVILA": "SPORTING DIAVLA"
+  },
+  "overrides": {
+    "unresolved_policy": "exclude",
+    "unresolved_note": "Partidos de jornadas ya disputadas sin resultado (p. ej. 'Anulado' en la Federación) no suman ni se simulan, salvo que se indique lo contrario aquí.",
+    "match_status": {}
+  },
+  "colors": {"primary": "#257de0", "accent": "#00b894"}
+}

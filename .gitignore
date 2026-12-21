@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.secret
+.claude/settings.local.json
+# caché de páginas descargadas: va en la caché de GitHub Actions, no en git
+data/raw/*.html
+data/raw/_meta.json
+.claude/
