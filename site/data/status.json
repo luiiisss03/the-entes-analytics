@@ -1,51 +1,19 @@
 {
- "checked_at": "2026-12-21T18:42:01+01:00",
+ "checked_at": "2026-12-21T18:58:45+01:00",
  "updated_at": "2026-12-21T18:42:01+01:00",
- "ok": true,
+ "ok": false,
  "last_run": {
-  "changed": true,
+  "changed": false,
   "requests": 0,
-  "seconds": 37.4,
-  "errors": 0
+  "seconds": 0.0,
+  "errors": 1
  },
  "sources": [
   {
    "name": "Federación de Fútbol de Madrid · Fuenlabrada (Novanet)",
    "url": "https://fuenlabrada.ffmadrid.es",
    "mode": "automático cada hora con sesión de la cuenta del club (credenciales en secretos)",
-   "fetched": {
-    "t22_jornada_01": "2026-12-21T18:13:51+01:00",
-    "t22_jornada_02": "2026-12-21T18:13:53+01:00",
-    "t22_jornada_03": "2026-12-21T18:13:55+01:00",
-    "t22_jornada_04": "2026-12-21T18:13:57+01:00",
-    "t22_jornada_05": "2026-12-21T18:13:59+01:00",
-    "t22_jornada_06": "2026-12-21T18:14:01+01:00",
-    "t22_jornada_07": "2026-12-21T18:14:03+01:00",
-    "t22_jornada_08": "2026-12-21T18:14:05+01:00",
-    "t22_jornada_09": "2026-12-21T18:14:07+01:00",
-    "t22_jornada_10": "2026-12-21T18:14:09+01:00",
-    "t22_jornada_11": "2026-12-21T18:14:11+01:00",
-    "t22_jornada_12": "2026-12-21T18:14:13+01:00",
-    "t22_jornada_13": "2026-12-21T18:14:15+01:00",
-    "t22_jornada_14": "2026-12-21T18:14:17+01:00",
-    "t22_jornada_15": "2026-12-21T18:14:19+01:00",
-    "t22_jornada_16": "2026-12-21T18:14:21+01:00",
-    "t22_jornada_17": "2026-12-21T18:14:23+01:00",
-    "t22_jornada_18": "2026-12-21T18:14:25+01:00",
-    "t22_jornada_19": "2026-12-21T18:14:27+01:00",
-    "t22_jornada_20": "2026-12-21T18:14:29+01:00",
-    "t22_jornada_21": "2026-12-21T18:14:31+01:00",
-    "t22_jornada_22": "2026-12-21T18:14:33+01:00",
-    "t22_jornada_23": "2026-12-21T18:14:35+01:00",
-    "t22_jornada_24": "2026-12-21T18:14:37+01:00",
-    "t22_jornada_25": "2026-12-21T18:14:39+01:00",
-    "t22_jornada_26": "2026-12-21T18:14:41+01:00",
-    "t22_jornada_27": "2026-12-21T18:14:43+01:00",
-    "t22_jornada_28": "2026-12-21T18:14:45+01:00",
-    "t22_jornada_29": "2026-12-21T18:14:47+01:00",
-    "t22_jornada_30": "2026-12-21T18:14:49+01:00",
-    "t22_goleadores": "2026-12-21T18:15:51+01:00"
-   }
+   "fetched": {}
   }
  ],
  "errors": [
@@ -53,14 +21,14 @@
    "at": "2026-12-21T18:07:33+01:00",
    "where": "ffm",
    "msg": "Sin datos de la Federación: se mantienen los últimos datos publicados"
+  },
+  {
+   "at": "2026-12-21T18:58:45+01:00",
+   "where": "ffm",
+   "msg": "Sin datos de la Federación: se mantienen los últimos datos publicados"
   }
  ],
  "changes": [
-  {
-   "at": "2026-12-21T18:26:46+01:00",
-   "kind": "horario",
-   "msg": "J27 ADN VERSALLES LORANCA–MALACOPA: 2027-05-16 11:00 NARANJO Nº 2 A - Hierba Artificial"
-  },
   {
    "at": "2026-12-21T18:26:46+01:00",
    "kind": "horario",
@@ -355,6 +323,11 @@
    "at": "2026-12-21T18:41:32+01:00",
    "kind": "simulacion",
    "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
+  },
+  {
+   "at": "2026-12-21T18:58:45+01:00",
+   "kind": "ffm",
+   "msg": "Sin credenciales (FFM_USER/FFM_PASS): se trabaja con la última copia descargada"
   }
  ]
 }
