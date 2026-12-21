@@ -1,87 +1,360 @@
 {
- "checked_at": "2026-12-21T17:36:43+01:00",
- "updated_at": "2026-12-21T17:36:42+01:00",
+ "checked_at": "2026-12-21T18:42:01+01:00",
+ "updated_at": "2026-12-21T18:42:01+01:00",
  "ok": true,
  "last_run": {
   "changed": true,
-  "requests": 8,
-  "seconds": 50.2,
+  "requests": 0,
+  "seconds": 37.4,
   "errors": 0
  },
  "sources": [
   {
-   "name": "Ayuntamiento de Fuenlabrada · Deportes",
-   "url": "https://deportes.ayto-fuenlabrada.es",
-   "mode": "automático (cada hora)",
-   "fetched": {
-    "009373_deporte": "2026-12-21T17:21:33+01:00",
-    "009373_resul": "2026-12-21T17:21:38+01:00",
-    "009373_clas_01": "2026-12-21T17:03:43+01:00",
-    "009373_clas_02": "2026-12-21T17:03:45+01:00",
-    "009373_clas_03": "2026-12-21T17:03:46+01:00",
-    "009373_clas_04": "2026-12-21T17:03:48+01:00",
-    "009373_clas_05": "2026-12-21T17:03:49+01:00",
-    "009373_clas_06": "2026-12-21T17:03:51+01:00",
-    "009373_clas_07": "2026-12-21T17:03:52+01:00",
-    "009373_clas_08": "2026-12-21T17:03:54+01:00",
-    "009373_clas_09": "2026-12-21T17:21:39+01:00",
-    "009373_clas_10": "2026-12-21T17:21:40+01:00",
-    "009373_sancionados": "2026-12-21T17:21:46+01:00",
-    "009373_deportividad": "2026-12-21T17:21:50+01:00"
-   }
-  },
-  {
-   "name": "Federación de Fútbol de Madrid (Novanet)",
+   "name": "Federación de Fútbol de Madrid · Fuenlabrada (Novanet)",
    "url": "https://fuenlabrada.ffmadrid.es",
-   "mode": "manual: exportaciones .xls en imports/ffm (requiere login; robots.txt prohíbe la automatización)"
+   "mode": "automático cada hora con sesión de la cuenta del club (credenciales en secretos)",
+   "fetched": {
+    "t22_jornada_01": "2026-12-21T18:13:51+01:00",
+    "t22_jornada_02": "2026-12-21T18:13:53+01:00",
+    "t22_jornada_03": "2026-12-21T18:13:55+01:00",
+    "t22_jornada_04": "2026-12-21T18:13:57+01:00",
+    "t22_jornada_05": "2026-12-21T18:13:59+01:00",
+    "t22_jornada_06": "2026-12-21T18:14:01+01:00",
+    "t22_jornada_07": "2026-12-21T18:14:03+01:00",
+    "t22_jornada_08": "2026-12-21T18:14:05+01:00",
+    "t22_jornada_09": "2026-12-21T18:14:07+01:00",
+    "t22_jornada_10": "2026-12-21T18:14:09+01:00",
+    "t22_jornada_11": "2026-12-21T18:14:11+01:00",
+    "t22_jornada_12": "2026-12-21T18:14:13+01:00",
+    "t22_jornada_13": "2026-12-21T18:14:15+01:00",
+    "t22_jornada_14": "2026-12-21T18:14:17+01:00",
+    "t22_jornada_15": "2026-12-21T18:14:19+01:00",
+    "t22_jornada_16": "2026-12-21T18:14:21+01:00",
+    "t22_jornada_17": "2026-12-21T18:14:23+01:00",
+    "t22_jornada_18": "2026-12-21T18:14:25+01:00",
+    "t22_jornada_19": "2026-12-21T18:14:27+01:00",
+    "t22_jornada_20": "2026-12-21T18:14:29+01:00",
+    "t22_jornada_21": "2026-12-21T18:14:31+01:00",
+    "t22_jornada_22": "2026-12-21T18:14:33+01:00",
+    "t22_jornada_23": "2026-12-21T18:14:35+01:00",
+    "t22_jornada_24": "2026-12-21T18:14:37+01:00",
+    "t22_jornada_25": "2026-12-21T18:14:39+01:00",
+    "t22_jornada_26": "2026-12-21T18:14:41+01:00",
+    "t22_jornada_27": "2026-12-21T18:14:43+01:00",
+    "t22_jornada_28": "2026-12-21T18:14:45+01:00",
+    "t22_jornada_29": "2026-12-21T18:14:47+01:00",
+    "t22_jornada_30": "2026-12-21T18:14:49+01:00",
+    "t22_goleadores": "2026-12-21T18:15:51+01:00"
+   }
   }
  ],
- "errors": [],
+ "errors": [
+  {
+   "at": "2026-12-21T18:07:33+01:00",
+   "where": "ffm",
+   "msg": "Sin datos de la Federación: se mantienen los últimos datos publicados"
+  }
+ ],
  "changes": [
   {
-   "at": "2026-12-21T17:20:18+01:00",
-   "kind": "cambio",
-   "msg": "Primera carga de datos"
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J27 ADN VERSALLES LORANCA–MALACOPA: 2027-05-16 11:00 NARANJO Nº 2 A - Hierba Artificial"
   },
   {
-   "at": "2026-12-21T17:20:25+01:00",
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J27 ARSENALGAS–DALLAS MAVERICK: 2027-05-16 13:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J27 KANAYAS–BUBBLE HAM: 2027-05-16 12:00 NARANJO Nº 4 - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J27 LA CHARCA–LORTU: 2027-05-16 12:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J27 MATUJA–CALACAS Y BIRRAS: 2027-05-16 10:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J27 NARANJITOS–PEDALOS: 2027-05-16 09:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J27 SPORTING DAVILA–THE ENTES: 2027-05-16 10:00 NARANJO Nº 4 - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J28 BUBBLE HAM–SPORTING DAVILA: 2027-05-23 10:00 NARANJO Nº 4 - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J28 CALACAS Y BIRRAS–ARSENALGAS: 2027-05-23 13:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J28 DALLAS MAVERICK–LA CHARCA: 2027-05-23 12:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J28 KANAYAS–NARANJITOS: 2027-05-23 12:00 NARANJO Nº 4 - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J28 LORTU–ADN VERSALLES LORANCA: 2027-05-23 11:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J28 MALACOPA–HACEN DAÑO: 2027-05-23 10:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J28 THE ENTES–MATUJA: 2027-05-23 14:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J29 ADN VERSALLES LORANCA–DALLAS MAVERICK: 2027-05-30 12:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J29 ARSENALGAS–THE ENTES: 2027-05-30 14:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J29 HACEN DAÑO–LORTU: 2027-05-30 11:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J29 LA CHARCA–CALACAS Y BIRRAS: 2027-05-30 13:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J29 MATUJA–BUBBLE HAM: 2027-05-30 10:00 NARANJO Nº 4 - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J29 PEDALOS–MALACOPA: 2027-05-30 10:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J29 SPORTING DAVILA–KANAYAS: 2027-05-30 12:00 NARANJO Nº 4 - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J30 BUBBLE HAM–ARSENALGAS: 2027-06-06 14:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J30 CALACAS Y BIRRAS–ADN VERSALLES LORANCA: 2027-06-06 12:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J30 DALLAS MAVERICK–HACEN DAÑO: 2027-06-06 11:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J30 KANAYAS–MATUJA: 2027-06-06 10:00 NARANJO Nº 4 - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J30 LORTU–PEDALOS: 2027-06-06 10:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J30 NARANJITOS–SPORTING DAVILA: 2027-06-06 12:00 NARANJO Nº 4 - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "horario",
+   "msg": "J30 THE ENTES–LA CHARCA: 2027-06-06 13:00 NARANJO Nº 2 A - Hierba Artificial"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "sancion",
+   "msg": "Nueva sanción: A.D.N VERSALLES LORANCA J2 Sin sanción. Reprogramar el partido con gastos a cargo de la Federación. Art. 8 Reglamento Disciplinario para las ligas locales."
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "sancion",
+   "msg": "Nueva sanción: (BAJA) A.D.RON BOLA J2 Sin sanción. Reprogramar el partido con gastos de arbitraje a cargo de la Federación. Artículo 8 del Reglamento Disciplinario para las ligas locales"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "sancion",
+   "msg": "Nueva sanción: BUBBLE HAM J2 Sin sanción. Reprogramar el partido con gastos de arbitraje con cargo a la Federación. Art. 8 del Reglamento Disciplinario para las ligas locales"
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "sancion",
+   "msg": "Nueva sanción: DALLAS MAVERICK J2 Sin sanción. Reprogramar el partido con gastos de arbitraje con cargo a la Federación. Art. 8 del reglamento disciplinario para las ligas locales."
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "sancion",
+   "msg": "Nueva sanción: (BAJA) A.D.RON BOLA J3 Pérdida del partido (3-0) y descuento de tres puntos de la clasificación general para el equipo visitante, Ron Bola, por incomparecencia."
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "sancion",
+   "msg": "Nueva sanción: (BAJA) A.D.RON BOLA J5 Pérdida del partido (3-0) y descuento de tres puntos para el equipo visitante, Ron Bola, por incomparecencia."
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "sancion",
+   "msg": "Nueva sanción: KANAYAS F.C. J5 Pérdida del partido (0-3) y descuento de tres puntos para el equipo local, Kanayas FC, por incidentes de público muy graves en relación con el artículo 38, advirtiendo al equipo local que en caso de reincidencia en hechos de naturaleza similar será expulsado de la competición por reincidencia en hechos graves o muy graves."
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "sancion",
+   "msg": "Nueva sanción: LORTU FC J6 Dar el partido por terminado convalidando el resultado de cuatro (4) a dos (2) a favor del equipo local, Lortu FC."
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "sancion",
+   "msg": "Nueva sanción: THE ENTES J6 Dar por terminado el encuentro convalidando el resultado de cuatro (4) a dos (2) a favor del equipo local, Lortu FC."
+  },
+  {
+   "at": "2026-12-21T18:26:46+01:00",
+   "kind": "sancion",
+   "msg": "Nueva sanción: BUBBLE HAM J8 Pérdida del partido (3-0) y descuento de tres puntos de la clasificación por incomparecencia injustificada para el equipo visitante, Bubble Ham."
+  },
+  {
+   "at": "2026-12-21T18:26:48+01:00",
    "kind": "modelo",
-   "msg": "Validación: Poisson RPS 0.1503 · Elo 0.1524 · base 0.2486"
+   "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
   },
   {
-   "at": "2026-12-21T17:20:30+01:00",
+   "at": "2026-12-21T18:26:51+01:00",
    "kind": "simulacion",
-   "msg": "60000 simulaciones · P(título) THE ENTES: 0.034"
+   "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
   },
   {
-   "at": "2026-12-21T17:30:41+01:00",
+   "at": "2026-12-21T18:26:51+01:00",
+   "kind": "privado",
+   "msg": "Sin ENTES_DATA_KEY: los datos de jugadores no se publican"
+  },
+  {
+   "at": "2026-12-21T18:26:51+01:00",
+   "kind": "histórico",
+   "msg": "Históricos reiniciados al pasar a la Federación como fuente única"
+  },
+  {
+   "at": "2026-12-21T18:27:45+01:00",
+   "kind": "partido",
+   "msg": "J2 ADN VERSALLES LORANCA–BUBBLE HAM: void → scheduled"
+  },
+  {
+   "at": "2026-12-21T18:27:48+01:00",
    "kind": "modelo",
-   "msg": "Validación: Poisson RPS 0.1503 · Elo 0.1524 · base 0.2486"
+   "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
   },
   {
-   "at": "2026-12-21T17:30:43+01:00",
+   "at": "2026-12-21T18:27:50+01:00",
    "kind": "simulacion",
-   "msg": "60000 simulaciones · P(título) THE ENTES: 0.037"
+   "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
   },
   {
-   "at": "2026-12-21T17:31:42+01:00",
+   "at": "2026-12-21T18:27:50+01:00",
+   "kind": "privado",
+   "msg": "Sin ENTES_DATA_KEY: los datos de jugadores no se publican"
+  },
+  {
+   "at": "2026-12-21T18:28:32+01:00",
    "kind": "modelo",
-   "msg": "Validación: Poisson RPS 0.1503 · Elo 0.1524 · base 0.2486"
+   "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
   },
   {
-   "at": "2026-12-21T17:31:45+01:00",
+   "at": "2026-12-21T18:28:34+01:00",
    "kind": "simulacion",
-   "msg": "60000 simulaciones · P(título) THE ENTES: 0.037"
+   "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
   },
   {
-   "at": "2026-12-21T17:36:11+01:00",
+   "at": "2026-12-21T18:28:35+01:00",
+   "kind": "privado",
+   "msg": "Datos de jugadores actualizados (219 jugadores, cifrados)"
+  },
+  {
+   "at": "2026-12-21T18:29:38+01:00",
    "kind": "modelo",
-   "msg": "Validación: Poisson RPS 0.1503 · Elo 0.1524 · base 0.2486"
+   "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
   },
   {
-   "at": "2026-12-21T17:36:14+01:00",
+   "at": "2026-12-21T18:29:41+01:00",
    "kind": "simulacion",
-   "msg": "60000 simulaciones · P(título) THE ENTES: 0.037"
+   "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
+  },
+  {
+   "at": "2026-12-21T18:29:41+01:00",
+   "kind": "privado",
+   "msg": "Datos de jugadores actualizados (219 jugadores, cifrados)"
+  },
+  {
+   "at": "2026-12-21T18:30:22+01:00",
+   "kind": "modelo",
+   "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
+  },
+  {
+   "at": "2026-12-21T18:30:24+01:00",
+   "kind": "simulacion",
+   "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
+  },
+  {
+   "at": "2026-12-21T18:30:24+01:00",
+   "kind": "privado",
+   "msg": "Datos de jugadores actualizados (219 jugadores, cifrados)"
+  },
+  {
+   "at": "2026-12-21T18:31:17+01:00",
+   "kind": "modelo",
+   "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
+  },
+  {
+   "at": "2026-12-21T18:31:19+01:00",
+   "kind": "simulacion",
+   "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
+  },
+  {
+   "at": "2026-12-21T18:31:19+01:00",
+   "kind": "privado",
+   "msg": "Sin ENTES_DATA_KEY: los datos de jugadores no se publican"
+  },
+  {
+   "at": "2026-12-21T18:41:30+01:00",
+   "kind": "modelo",
+   "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
+  },
+  {
+   "at": "2026-12-21T18:41:32+01:00",
+   "kind": "simulacion",
+   "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
   }
  ]
 }

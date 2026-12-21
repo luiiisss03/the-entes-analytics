@@ -43,5 +43,885 @@
   "at": "2026-12-21T17:36:14+01:00",
   "kind": "simulacion",
   "msg": "60000 simulaciones · P(título) THE ENTES: 0.037"
+ },
+ {
+  "at": "2026-12-21T17:48:08+01:00",
+  "kind": "modelo",
+  "msg": "Validación: Poisson RPS 0.1503 · Elo 0.1524 · base 0.2486"
+ },
+ {
+  "at": "2026-12-21T17:48:11+01:00",
+  "kind": "simulacion",
+  "msg": "60000 simulaciones · P(título) THE ENTES: 0.036"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "resultado",
+  "msg": "J6 LA CHARCA 3-0 NARANJITOS (Resultado administrativo (incomparecencia según el acta))"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "resultado",
+  "msg": "J8 DALLAS MAVERICK 3-0 BUBBLE HAM (Pérdida del partido (3-0) y descuento de tres puntos de la clasificación por incomparecencia injustificada para el equipo visitante, Bubble Ham (BUBBLE HAM))"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J11 ARSENALGAS–LORTU: 2027-01-10 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J11 HACEN DAÑO–PEDALOS: 2027-01-10 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J11 KANAYAS–THE ENTES: 2027-01-10 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J11 LA CHARCA–MALACOPA: 2027-01-10 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J11 MATUJA–DALLAS MAVERICK: 2027-01-10 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J11 NARANJITOS–BUBBLE HAM: 2027-01-10 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J11 SPORTING DAVILA–CALACAS Y BIRRAS: 2027-01-10 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J12 BUBBLE HAM–KANAYAS: 2027-01-17 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J12 CALACAS Y BIRRAS–MATUJA: 2027-01-17 14:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J12 DALLAS MAVERICK–ARSENALGAS: 2027-01-17 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J12 LORTU–LA CHARCA: 2027-01-17 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J12 MALACOPA–ADN VERSALLES LORANCA: 2027-01-17 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J12 PEDALOS–NARANJITOS: 2027-01-17 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J12 THE ENTES–SPORTING DAVILA: 2027-01-17 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J13 ADN VERSALLES LORANCA–LORTU: 2027-01-24 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J13 ARSENALGAS–CALACAS Y BIRRAS: 2027-01-24 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J13 HACEN DAÑO–MALACOPA: 2027-01-24 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J13 LA CHARCA–DALLAS MAVERICK: 2027-01-24 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J13 MATUJA–THE ENTES: 2027-01-24 14:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J13 NARANJITOS–KANAYAS: 2027-01-24 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J13 SPORTING DAVILA–BUBBLE HAM: 2027-01-24 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J14 BUBBLE HAM–MATUJA: 2027-01-31 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J14 CALACAS Y BIRRAS–LA CHARCA: 2027-01-31 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J14 DALLAS MAVERICK–ADN VERSALLES LORANCA: 2027-01-31 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J14 KANAYAS–SPORTING DAVILA: 2027-01-31 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J14 LORTU–HACEN DAÑO: 2027-01-31 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J14 MALACOPA–PEDALOS: 2027-01-31 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J14 THE ENTES–ARSENALGAS: 2027-01-31 14:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J15 ADN VERSALLES LORANCA–CALACAS Y BIRRAS: 2027-02-07 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J15 ARSENALGAS–BUBBLE HAM: 2027-02-07 14:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J15 HACEN DAÑO–DALLAS MAVERICK: 2027-02-07 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J15 LA CHARCA–THE ENTES: 2027-02-07 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J15 MATUJA–KANAYAS: 2027-02-07 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J15 PEDALOS–LORTU: 2027-02-07 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J15 SPORTING DAVILA–NARANJITOS: 2027-02-07 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J16 ADN VERSALLES LORANCA–THE ENTES: 2027-02-14 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J16 ARSENALGAS–KANAYAS: 2027-02-14 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J16 HACEN DAÑO–CALACAS Y BIRRAS: 2027-02-14 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J16 LA CHARCA–BUBBLE HAM: 2027-02-14 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J16 MALACOPA–NARANJITOS: 2027-02-14 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J16 MATUJA–SPORTING DAVILA: 2027-02-14 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J16 PEDALOS–DALLAS MAVERICK: 2027-02-14 14:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J17 BUBBLE HAM–ADN VERSALLES LORANCA: 2027-02-21 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J17 CALACAS Y BIRRAS–PEDALOS: 2027-02-21 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J17 KANAYAS–LA CHARCA: 2027-02-21 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J17 LORTU–MALACOPA: 2027-02-21 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J17 NARANJITOS–MATUJA: 2027-02-21 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J17 SPORTING DAVILA–ARSENALGAS: 2027-02-21 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J17 THE ENTES–HACEN DAÑO: 2027-02-21 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J18 ADN VERSALLES LORANCA–KANAYAS: 2027-02-28 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J18 ARSENALGAS–MATUJA: 2027-02-28 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J18 HACEN DAÑO–BUBBLE HAM: 2027-02-28 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J18 LA CHARCA–SPORTING DAVILA: 2027-02-28 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J18 LORTU–NARANJITOS: 2027-02-28 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J18 MALACOPA–DALLAS MAVERICK: 2027-02-28 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J18 PEDALOS–THE ENTES: 2027-02-28 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J19 BUBBLE HAM–PEDALOS: 2027-03-07 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J19 CALACAS Y BIRRAS–MALACOPA: 2027-03-07 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J19 DALLAS MAVERICK–LORTU: 2027-03-07 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J19 KANAYAS–HACEN DAÑO: 2027-03-07 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J19 MATUJA–LA CHARCA: 2027-03-07 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J19 NARANJITOS–ARSENALGAS: 2027-03-07 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J19 SPORTING DAVILA–ADN VERSALLES LORANCA: 2027-03-07 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J20 ADN VERSALLES LORANCA–MATUJA: 2027-03-14 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J20 DALLAS MAVERICK–NARANJITOS: 2027-03-14 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J20 HACEN DAÑO–SPORTING DAVILA: 2027-03-14 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J20 LA CHARCA–ARSENALGAS: 2027-03-14 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J20 LORTU–CALACAS Y BIRRAS: 2027-03-14 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J20 MALACOPA–THE ENTES: 2027-03-14 14:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J20 PEDALOS–KANAYAS: 2027-03-14 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J21 ARSENALGAS–ADN VERSALLES LORANCA: 2027-03-21 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J21 BUBBLE HAM–MALACOPA: 2027-03-21 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J21 CALACAS Y BIRRAS–DALLAS MAVERICK: 2027-03-21 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J21 MATUJA–HACEN DAÑO: 2027-03-21 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J21 NARANJITOS–LA CHARCA: 2027-03-21 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J21 SPORTING DAVILA–PEDALOS: 2027-03-21 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J21 THE ENTES–LORTU: 2027-03-21 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J22 ADN VERSALLES LORANCA–LA CHARCA: 2027-04-04 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J22 CALACAS Y BIRRAS–NARANJITOS: 2027-04-04 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J22 DALLAS MAVERICK–THE ENTES: 2027-04-04 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J22 HACEN DAÑO–ARSENALGAS: 2027-04-04 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J22 LORTU–BUBBLE HAM: 2027-04-04 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J22 MALACOPA–KANAYAS: 2027-04-04 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J22 PEDALOS–MATUJA: 2027-04-04 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J23 ARSENALGAS–PEDALOS: 2027-04-11 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J23 BUBBLE HAM–DALLAS MAVERICK: 2027-04-11 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J23 KANAYAS–LORTU: 2027-04-11 14:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J23 LA CHARCA–HACEN DAÑO: 2027-04-11 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J23 NARANJITOS–ADN VERSALLES LORANCA: 2027-04-11 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J23 SPORTING DAVILA–MALACOPA: 2027-04-11 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J23 THE ENTES–CALACAS Y BIRRAS: 2027-04-11 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J24 CALACAS Y BIRRAS–BUBBLE HAM: 2027-04-18 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J24 DALLAS MAVERICK–KANAYAS: 2027-04-18 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J24 HACEN DAÑO–ADN VERSALLES LORANCA: 2027-04-18 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J24 LORTU–SPORTING DAVILA: 2027-04-18 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J24 MALACOPA–MATUJA: 2027-04-18 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J24 PEDALOS–LA CHARCA: 2027-04-18 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J24 THE ENTES–NARANJITOS: 2027-04-18 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J25 ADN VERSALLES LORANCA–PEDALOS: 2027-04-25 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J25 ARSENALGAS–MALACOPA: 2027-04-25 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J25 BUBBLE HAM–THE ENTES: 2027-04-25 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J25 KANAYAS–CALACAS Y BIRRAS: 2027-04-25 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J25 MATUJA–LORTU: 2027-04-25 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J25 NARANJITOS–HACEN DAÑO: 2027-04-25 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J25 SPORTING DAVILA–DALLAS MAVERICK: 2027-04-25 14:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J26 BUBBLE HAM–NARANJITOS: 2027-05-09 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J26 CALACAS Y BIRRAS–SPORTING DAVILA: 2027-05-09 14:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J26 DALLAS MAVERICK–MATUJA: 2027-05-09 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J26 LORTU–ARSENALGAS: 2027-05-09 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J26 MALACOPA–LA CHARCA: 2027-05-09 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J26 PEDALOS–HACEN DAÑO: 2027-05-09 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J26 THE ENTES–KANAYAS: 2027-05-09 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J27 ADN VERSALLES LORANCA–MALACOPA: 2027-05-16 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J27 ARSENALGAS–DALLAS MAVERICK: 2027-05-16 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J27 KANAYAS–BUBBLE HAM: 2027-05-16 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J27 LA CHARCA–LORTU: 2027-05-16 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J27 MATUJA–CALACAS Y BIRRAS: 2027-05-16 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J27 NARANJITOS–PEDALOS: 2027-05-16 09:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J27 SPORTING DAVILA–THE ENTES: 2027-05-16 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J28 BUBBLE HAM–SPORTING DAVILA: 2027-05-23 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J28 CALACAS Y BIRRAS–ARSENALGAS: 2027-05-23 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J28 DALLAS MAVERICK–LA CHARCA: 2027-05-23 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J28 KANAYAS–NARANJITOS: 2027-05-23 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J28 LORTU–ADN VERSALLES LORANCA: 2027-05-23 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J28 MALACOPA–HACEN DAÑO: 2027-05-23 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J28 THE ENTES–MATUJA: 2027-05-23 14:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J29 ADN VERSALLES LORANCA–DALLAS MAVERICK: 2027-05-30 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J29 ARSENALGAS–THE ENTES: 2027-05-30 14:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J29 HACEN DAÑO–LORTU: 2027-05-30 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J29 LA CHARCA–CALACAS Y BIRRAS: 2027-05-30 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J29 MATUJA–BUBBLE HAM: 2027-05-30 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J29 PEDALOS–MALACOPA: 2027-05-30 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J29 SPORTING DAVILA–KANAYAS: 2027-05-30 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J30 BUBBLE HAM–ARSENALGAS: 2027-06-06 14:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J30 CALACAS Y BIRRAS–ADN VERSALLES LORANCA: 2027-06-06 12:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J30 DALLAS MAVERICK–HACEN DAÑO: 2027-06-06 11:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J30 KANAYAS–MATUJA: 2027-06-06 10:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J30 LORTU–PEDALOS: 2027-06-06 10:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J30 NARANJITOS–SPORTING DAVILA: 2027-06-06 12:00 NARANJO Nº 4 - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "horario",
+  "msg": "J30 THE ENTES–LA CHARCA: 2027-06-06 13:00 NARANJO Nº 2 A - Hierba Artificial"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "sancion",
+  "msg": "Nueva sanción: A.D.N VERSALLES LORANCA J2 Sin sanción. Reprogramar el partido con gastos a cargo de la Federación. Art. 8 Reglamento Disciplinario para las ligas locales."
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "sancion",
+  "msg": "Nueva sanción: (BAJA) A.D.RON BOLA J2 Sin sanción. Reprogramar el partido con gastos de arbitraje a cargo de la Federación. Artículo 8 del Reglamento Disciplinario para las ligas locales"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "sancion",
+  "msg": "Nueva sanción: BUBBLE HAM J2 Sin sanción. Reprogramar el partido con gastos de arbitraje con cargo a la Federación. Art. 8 del Reglamento Disciplinario para las ligas locales"
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "sancion",
+  "msg": "Nueva sanción: DALLAS MAVERICK J2 Sin sanción. Reprogramar el partido con gastos de arbitraje con cargo a la Federación. Art. 8 del reglamento disciplinario para las ligas locales."
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "sancion",
+  "msg": "Nueva sanción: (BAJA) A.D.RON BOLA J3 Pérdida del partido (3-0) y descuento de tres puntos de la clasificación general para el equipo visitante, Ron Bola, por incomparecencia."
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "sancion",
+  "msg": "Nueva sanción: (BAJA) A.D.RON BOLA J5 Pérdida del partido (3-0) y descuento de tres puntos para el equipo visitante, Ron Bola, por incomparecencia."
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "sancion",
+  "msg": "Nueva sanción: KANAYAS F.C. J5 Pérdida del partido (0-3) y descuento de tres puntos para el equipo local, Kanayas FC, por incidentes de público muy graves en relación con el artículo 38, advirtiendo al equipo local que en caso de reincidencia en hechos de naturaleza similar será expulsado de la competición por reincidencia en hechos graves o muy graves."
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "sancion",
+  "msg": "Nueva sanción: LORTU FC J6 Dar el partido por terminado convalidando el resultado de cuatro (4) a dos (2) a favor del equipo local, Lortu FC."
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "sancion",
+  "msg": "Nueva sanción: THE ENTES J6 Dar por terminado el encuentro convalidando el resultado de cuatro (4) a dos (2) a favor del equipo local, Lortu FC."
+ },
+ {
+  "at": "2026-12-21T18:26:46+01:00",
+  "kind": "sancion",
+  "msg": "Nueva sanción: BUBBLE HAM J8 Pérdida del partido (3-0) y descuento de tres puntos de la clasificación por incomparecencia injustificada para el equipo visitante, Bubble Ham."
+ },
+ {
+  "at": "2026-12-21T18:26:48+01:00",
+  "kind": "modelo",
+  "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
+ },
+ {
+  "at": "2026-12-21T18:26:51+01:00",
+  "kind": "simulacion",
+  "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
+ },
+ {
+  "at": "2026-12-21T18:26:51+01:00",
+  "kind": "privado",
+  "msg": "Sin ENTES_DATA_KEY: los datos de jugadores no se publican"
+ },
+ {
+  "at": "2026-12-21T18:26:51+01:00",
+  "kind": "histórico",
+  "msg": "Históricos reiniciados al pasar a la Federación como fuente única"
+ },
+ {
+  "at": "2026-12-21T18:27:45+01:00",
+  "kind": "partido",
+  "msg": "J2 ADN VERSALLES LORANCA–BUBBLE HAM: void → scheduled"
+ },
+ {
+  "at": "2026-12-21T18:27:48+01:00",
+  "kind": "modelo",
+  "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
+ },
+ {
+  "at": "2026-12-21T18:27:50+01:00",
+  "kind": "simulacion",
+  "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
+ },
+ {
+  "at": "2026-12-21T18:27:50+01:00",
+  "kind": "privado",
+  "msg": "Sin ENTES_DATA_KEY: los datos de jugadores no se publican"
+ },
+ {
+  "at": "2026-12-21T18:28:32+01:00",
+  "kind": "modelo",
+  "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
+ },
+ {
+  "at": "2026-12-21T18:28:34+01:00",
+  "kind": "simulacion",
+  "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
+ },
+ {
+  "at": "2026-12-21T18:28:35+01:00",
+  "kind": "privado",
+  "msg": "Datos de jugadores actualizados (219 jugadores, cifrados)"
+ },
+ {
+  "at": "2026-12-21T18:29:38+01:00",
+  "kind": "modelo",
+  "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
+ },
+ {
+  "at": "2026-12-21T18:29:41+01:00",
+  "kind": "simulacion",
+  "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
+ },
+ {
+  "at": "2026-12-21T18:29:41+01:00",
+  "kind": "privado",
+  "msg": "Datos de jugadores actualizados (219 jugadores, cifrados)"
+ },
+ {
+  "at": "2026-12-21T18:30:22+01:00",
+  "kind": "modelo",
+  "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
+ },
+ {
+  "at": "2026-12-21T18:30:24+01:00",
+  "kind": "simulacion",
+  "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
+ },
+ {
+  "at": "2026-12-21T18:30:24+01:00",
+  "kind": "privado",
+  "msg": "Datos de jugadores actualizados (219 jugadores, cifrados)"
+ },
+ {
+  "at": "2026-12-21T18:31:17+01:00",
+  "kind": "modelo",
+  "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
+ },
+ {
+  "at": "2026-12-21T18:31:19+01:00",
+  "kind": "simulacion",
+  "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
+ },
+ {
+  "at": "2026-12-21T18:31:19+01:00",
+  "kind": "privado",
+  "msg": "Sin ENTES_DATA_KEY: los datos de jugadores no se publican"
+ },
+ {
+  "at": "2026-12-21T18:41:30+01:00",
+  "kind": "modelo",
+  "msg": "Validación: Poisson RPS 0.1461 · Elo 0.1486 · base 0.2486"
+ },
+ {
+  "at": "2026-12-21T18:41:32+01:00",
+  "kind": "simulacion",
+  "msg": "60000 simulaciones · P(título) THE ENTES: 0.031"
  }
 ]

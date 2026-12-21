@@ -5,6 +5,7 @@ __pycache__/
 *.secret
 .claude/settings.local.json
 # caché de páginas descargadas: va en la caché de GitHub Actions, no en git
-data/raw/*.html
-data/raw/_meta.json
+data/raw/
+# capturas de pantalla o volcados locales
+*.har
 .claude/

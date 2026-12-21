@@ -1,0 +1,697 @@
+<html><body><table border="0" bordercolor="#000000" cellpadding="0" cellspacing="0" class="table table-striped table-hover table-bordered" width="90%">
+<thead>
+<tr bgcolor="#F9FFF2" style="padding-top:4px; padding-bottom:4px;padding-left:4px; padding-right:4px;">
+<!--  <th  colspan="4" class="fondotitulolistadosizq"><span class="" style="color:white">Equipos</span></th> -->
+<th class="fondotitulolistadosizq" colspan="5"><span class="" style="color:white">Equipos</span></th>
+<th align="center" class="fondotitulolistadosizq" colspan="4"><span class="" style="color:white">Partidos Casa</span></th>
+<th align="center" class="fondotitulolistadosizq" colspan="4"><span class="" style="color:white">Partidos Fuera</span></th>
+<th align="center" class="fondotitulolistadosizq" colspan="2"><span class="" style="color:white">Goles</span></th>
+<th align="center" class="fondotitulolistadosizq"><span class="" style="color:white">Últimos</span></th>
+<th align="center" class="fondotitulolistadostodo"><span class="" style="color:white">Sanción</span></th>
+</tr>
+<tr bgcolor="#FBFBFB" style="padding-top:4px; padding-bottom:4px;padding-left:4px; padding-right:4px;">
+<th align="right" class="fondotitulolistados_notop_izq" colspan="3">Ordenar por: </th>
+<th align="center" class="fondotitulolistados_solohoriz" nowrap="" onclick="javascript: CargarOrdenacion(30,1);" onmouseout="fila_on_off(this, 'fondotitulolistados_solohoriz')" onmouseover="fila_on_off(this, 'fondo')" style="CURSOR: pointer; cursor: hand;" width="5%"><img src="/nfg/img/NFG/ESP/abajo.gif"/><b> Puntos</b></th>
+<th align="center" class="fondotitulolistados_solohoriz" nowrap="" onclick="javascript: CargarOrdenacion(39,1);" onmouseout="fila_on_off(this, 'fondotitulolistados_solohoriz')" onmouseover="fila_on_off(this, 'fondo')" style="CURSOR: pointer; cursor: hand;" title="Puntos / Partidos Jugados" width="5%"><b> Pts/PJ</b>
+<th align="center" class="fondotitulolistados_solohoriz" onclick="javascript: CargarOrdenacion(13,1);" onmouseout="fila_on_off(this, 'fondotitulolistados_solohoriz')" onmouseover="fila_on_off(this, 'fondo')" style="CURSOR: pointer; cursor: hand;" title="Jugados" width="5%"><b> J.</b></th>
+<th align="center" class="fondotitulolistados_solohoriz" onclick="javascript: CargarOrdenacion(15,1);" onmouseout="fila_on_off(this, 'fondotitulolistados_solohoriz')" onmouseover="fila_on_off(this, 'fondo')" style="CURSOR: pointer; cursor: hand;" title="Ganados" width="5%"><b> G.</b></th>
+<th align="center" class="fondotitulolistados_solohoriz" onclick="javascript: CargarOrdenacion(17,1);" onmouseout="fila_on_off(this, 'fondotitulolistados_solohoriz')" onmouseover="fila_on_off(this, 'fondo')" style="CURSOR: pointer; cursor: hand;" title="Empatados" width="5%"><b> E.</b></th>
+<th align="center" class="fondotitulolistados_solohoriz" onclick="javascript: CargarOrdenacion(19,1);" onmouseout="fila_on_off(this, 'fondotitulolistados_solohoriz')" onmouseover="fila_on_off(this, 'fondo')" style="CURSOR: pointer; cursor: hand;" title="Perdidos" width="5%"><b> P.</b></th>
+<th align="center" class="fondotitulolistados_solohoriz" onclick="javascript: CargarOrdenacion(21,1);" onmouseout="fila_on_off(this, 'fondotitulolistados_solohoriz')" onmouseover="fila_on_off(this, 'fondo')" style="CURSOR: pointer; cursor: hand;" title="Jugados" width="5%"><b> J.</b></th>
+<th align="center" class="fondotitulolistados_solohoriz" onclick="javascript: CargarOrdenacion(23,1);" onmouseout="fila_on_off(this, 'fondotitulolistados_solohoriz')" onmouseover="fila_on_off(this, 'fondo')" style="CURSOR: pointer; cursor: hand;" title="Ganados" width="5%"><b> G.</b></th>
+<th align="center" class="fondotitulolistados_solohoriz" onclick="javascript: CargarOrdenacion(25,1);" onmouseout="fila_on_off(this, 'fondotitulolistados_solohoriz')" onmouseover="fila_on_off(this, 'fondo')" style="CURSOR: pointer; cursor: hand;" title="Empatados" width="5%"><b> E.</b></th>
+<th align="center" class="fondotitulolistados_solohoriz" onclick="javascript: CargarOrdenacion(27,1);" onmouseout="fila_on_off(this, 'fondotitulolistados_solohoriz')" onmouseover="fila_on_off(this, 'fondo')" style="CURSOR: pointer; cursor: hand;" title="Perdidos" width="5%"><b> P.</b></th>
+<th align="center" class="fondotitulolistados_solohoriz" onclick="javascript: CargarOrdenacion(1,1);" onmouseout="fila_on_off(this, 'fondotitulolistados_solohoriz')" onmouseover="fila_on_off(this, 'fondo')" style="CURSOR: pointer; cursor: hand;" title="Goles a Favor" width="5%"><b> F.</b></th>
+<th align="center" class="fondotitulolistados_solohoriz" onclick="javascript: CargarOrdenacion(3,1);" onmouseout="fila_on_off(this, 'fondotitulolistados_solohoriz')" onmouseover="fila_on_off(this, 'fondo')" style="CURSOR: pointer; cursor: hand;" title="Goles en Contra" width="5%"><b> C.</b></th>
+<th align="center" class="fondotitulolistados_solohoriz" width="10%"> </th>
+<th align="center" class="fondotitulolistados_notop" width="5%"><b>Puntos</b></th>
+</th></tr>
+</thead>
+<tr bgcolor="#FFFFFF" id="303850_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		1
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=303850&amp;codgrupo=343376">
+<span id="303850_nombre">DALLAS MAVERICK </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">28</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2,8000</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">4</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">47</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">16</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">0 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="316057_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		2
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=316057&amp;codgrupo=343376">
+<span id="316057_nombre">ARSENALGAS F.C </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">26</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2,6000</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">54</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">13</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#D7DF01; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Empatado">E</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">0 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="330502_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		3
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=330502&amp;codgrupo=343376">
+<span id="330502_nombre">LORTU FC </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">24</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2,4000</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">4</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">4</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">53</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">16</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">0 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="343371_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		4
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=343371&amp;codgrupo=343376">
+<span id="343371_nombre">PEDALOS F.C. </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">22</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2,2000</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">4</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">47</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">12</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">0 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="315998_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		5
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=315998&amp;codgrupo=343376">
+<span id="315998_nombre">THE ENTES </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">21</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2,1000</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">4</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">53</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">23</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">0 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="305113_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		6
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=305113&amp;codgrupo=343376">
+<span id="305113_nombre">MALACOPA F.C </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">18</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1,8000</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">4</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">44</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">19</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">0 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="316058_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		7
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=316058&amp;codgrupo=343376">
+<span id="316058_nombre">MATUJA F.C </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">16</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1,6000</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">35</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">33</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">0 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="311970_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		8
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=311970&amp;codgrupo=343376">
+<span id="311970_nombre">HACEN DAÑO F.C </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">16</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1,6000</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">42</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">24</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">0 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="312082_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		9
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=312082&amp;codgrupo=343376">
+<span id="312082_nombre">A.D.N VERSALLES LORANCA </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">14</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1,5556</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">4</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">37</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">27</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#D7DF01; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Empatado">E</span>
+<span style="background-color:#D7DF01; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Empatado">E</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">0 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="343364_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		10
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=343364&amp;codgrupo=343376">
+<span id="343364_nombre">KANAYAS F.C. </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">11</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1,1000</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">34</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">29</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">3 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="343368_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		11
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=343368&amp;codgrupo=343376">
+<span id="343368_nombre">SPORTING DAVILA </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">7</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0,7000</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">16</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">45</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">0 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="343365_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		12
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=343365&amp;codgrupo=343376">
+<span id="343365_nombre">LA CHARCA FC </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">7</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0,7000</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">4</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">15</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">45</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#D7DF01; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Empatado">E</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">0 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="343374_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		13
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=343374&amp;codgrupo=343376">
+<span id="343374_nombre">BUBBLE HAM </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">6</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0,6667</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">2</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">4</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">4</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">14</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">40</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">3 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="304033_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		14
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=304033&amp;codgrupo=343376">
+<span id="304033_nombre">NARANJITOS </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">6</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0,6000</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">4</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">4</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">16</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">61</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#04B431; padding:0 2px 0 2px; color:white; font-size:10px; font-weight:bolder;" title="Ganado">G</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">0 </td>
+</tr>
+<tr bgcolor="#FFFFFF" id="337022_1" onmouseout="fila_on_off(this, 'FILA_OFF')" onmouseover="fila_on_off(this, 'FILA_ON')">
+<td style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999; border-left-width: 1px; border-left-style: solid; border-left-color: #999999;padding-top:6px; padding-bottom:6px;" width="1%"> </td>
+<td align="center" style="border-bottom-width: 1px; border-bottom-style: dotted; border-bottom-color: #999999;padding-top:6px; padding-bottom:6px;" width="3%">
+
+    
+
+     		15
+
+   	</td>
+<td class="fondolistados" nowrap="" style="padding-left:10px;padding-top:6px; padding-bottom:6px;">
+<a href="NFG_VisCompeticiones_Grupo?cod_primaria=&amp;codequipo=337022&amp;codgrupo=343376">
+<span id="337022_nombre">CALACAS Y BIRRAS FC </span>
+</a>
+
+			
+
+      
+
+	
+
+    </td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">3</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0,3000</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">1</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">4</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">0</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">5</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">10</td>
+<td align="center" class="fondolistados" style="padding-top:6px; padding-bottom:6px;">84</td>
+<td align="center" class="fondolistados" nowrap="" style="padding-top:6px; padding-bottom:6px;">
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+<span style="background-color:#F78181; padding:0 2px 0 2px; color:white;  font-size:10px; font-weight:bolder;" title="Perdido">P</span>
+</td>
+<td align="center" class="fondolistadoscierre" style="padding-top:6px; padding-bottom:6px;">0 </td>
+</tr>
+<!-- LEYENDA PARA FUTBOL PLAYA -->
+<tr>
+<td colspan="18"><br/>
+<table border="0" bordercolor="#000000" cellpadding="4" cellspacing="0" width="100%">
+<tr>
+<td>
+<a class="bt banterior" href="javascript: IrA(9);">
+
+	          Jornada Anterior 
+
+						</a>
+</td>
+<td align="right">
+<a class="bt bsiguiente" href="javascript: IrA(11);">
+
+          Jornada Siguiente 
+
+	</a>
+</td>
+</tr>
+<tr>
+<td>
+<a class="btn grey-cascade" href="javascript: IrAGrupo(376598);">
+<i aria-hidden="true" class="fa fa-angle-double-left"></i> Grupo Anterior
+
+						</a>
+</td>
+<td align="right">
+<a class="btn grey-cascade" href="javascript: IrAGrupo(343381);">
+
+          Grupo Siguiente <i aria-hidden="true" class="fa fa-angle-double-right"></i>
+</a>
+</td>
+</tr>
+</table>
+</td></tr>
+<!--  leyenda -->
+</table></body></html>

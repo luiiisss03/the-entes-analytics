@@ -15,8 +15,6 @@ DATA = ROOT / "data"
 RAW = DATA / "raw"
 HISTORY = DATA / "history"
 SITE_DATA = ROOT / "site" / "data"
-REPORTS = ROOT / "site" / "reports"
-IMPORTS = ROOT / "imports"
 TZ = ZoneInfo("Europe/Madrid")
 
 
@@ -71,7 +69,7 @@ def _key(name: str) -> str:
 
 
 class Names:
-    """Resuelve los distintos nombres de un mismo equipo a un nombre canónico (el del Ayuntamiento)."""
+    """Resuelve los distintos nombres de un mismo equipo a un nombre canónico (el de la Federación)."""
 
     def __init__(self, aliases: dict[str, str], canonical: list[str] | None = None):
         self.map: dict[str, str] = {}
@@ -104,7 +102,7 @@ def short_name(name: str) -> str:
     n = re.sub(r"^\(BAJA\)\s*", "", clean(name))
     n = re.sub(r"\b(F\.?C\.?|C\.?F\.?|A\.?C\.?|CF|FC)\b\.?", "", n)
     n = re.sub(r"\bA\.D\.N\.?\s*", "ADN ", n)
-    return clean(n.replace("-", " ").title()).replace("Adn", "ADN")
+    return clean(n.replace("-", " ")).upper()
 
 
 def parse_date(s: str) -> str | None:

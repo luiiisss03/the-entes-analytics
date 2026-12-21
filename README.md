@@ -9,16 +9,18 @@ No necesita ningún ordenador encendido.
 ```
 GitHub Actions (cada hora, minuto 17)
   └─ python -m entes.pipeline
-       1. ayto.py      descarga la web pública de Deportes del Ayuntamiento (6-8 peticiones, 1,5 s entre ellas)
-       2. ffm.py       lee las exportaciones .xls de la Federación dejadas en imports/ffm/
+       1. ffm_web.py   inicia sesión en la Federación (Novanet, Fuenlabrada) con los secretos FFM_USER/FFM_PASS
+                       y descarga jornadas, clasificación, actas, goleadores y sanciones (2 s entre peticiones,
+                       solo lo que puede haber cambiado; el resto sale de la caché)
+       2. players.py   estadísticas de jugadores y agregados por equipo a partir de las actas
        3. league.py    normaliza nombres, etiqueta partidos (disputado / administrativo / anulado / fijo / pendiente)
        4. ¿cambió algo? (hash de los datos)  ── no ──> fin (≈40 s, sin commit)
        5. backtest.py  validación walk-forward y selección de hiperparámetros
        6. model.py     Poisson-Gamma con contracción bayesiana · Elo de contraste
        7. simulate.py  60.000 temporadas (numpy, ≈4 s)
        8. analysis.py  forma, rachas, niveles, dificultad de calendario, rival, rivales directos, alertas
-       9. reports.py   6 informes PDF verticales para WhatsApp
       10. JSON en site/data/ + históricos en data/history/
+      11. players.py  datos de jugadores en site/data/players.json
   └─ commit de los cambios + despliegue de site/ en GitHub Pages
 ```
 
@@ -27,36 +29,30 @@ GitHub Actions (cada hora, minuto 17)
 | `config/config.json` | equipo, competición, temporadas históricas, alias de nombres, desempates, número de simulaciones, colores |
 | `entes/` | código Python |
 | `site/` | la web (HTML + CSS + JS sin dependencias ni compilación); `site/data/*.json` lo genera el pipeline |
-| `imports/ffm/` | exportaciones manuales de la Federación (`Calendario*.xls`, `Clasificacion*.xls`, `TablaCruzada*.xls`) |
+| `data/raw/ffm/` | caché de páginas descargadas de la Federación (fuera de git; en Actions se guarda cifrada) |
 | `data/history/` | histórico de predicciones, registro de pronósticos por partido, cambios detectados, errores |
 | `data/model_selection.json` | resultado de la última validación del modelo |
 | `tests/` | pruebas (se ejecutan antes de cada actualización) |
 
-## Auditoría de fuentes (21-12-2026)
+## Fuente de datos: Federación de Fútbol de Madrid (única)
 
-| Dato | Fuente | Estado |
+Todo sale de https://fuenlabrada.ffmadrid.es/nfg/ con la sesión de la cuenta del club:
+
+| Dato | Página | Frecuencia |
 |---|---|---|
-| Clasificación actual y tras cada jornada | Ayuntamiento (`deporte.php`, `cargaclasificacion.php`) | ✅ automático |
-| Resultados, fechas, horas y campos | Ayuntamiento (`resul.php`, `deporte.php`) | ✅ automático |
-| Calendario completo (30 jornadas) | Federación, exportación `Calendario.xls` | ✅ manual (no cambia en la temporada) |
-| Sanciones a clubes (alineación indebida, incomparecencia…) | Ayuntamiento (`sancionados.php`) | ✅ automático |
-| Incomparecencias | Federación (nota en `Clasificacion_Excel.xls`) + sanciones de club | ✅ |
-| Retiradas de equipos y resultados administrativos | Ayuntamiento («(BAJA)») + Federación | ✅ |
-| Deportividad (desempate) | Ayuntamiento (`deportividad.php`) | ✅ automático |
-| Temporadas anteriores (2023/24 – 2025/26) | Ayuntamiento (mismas páginas con otro código) | ✅ automático, refresco mensual |
-| Actas | Ayuntamiento (`detallepartido.php`) | ⚠ solo fecha, hora y campo: anotadores, sancionados y árbitro vacíos |
-| Goleadores, tarjetas, plantillas, dorsales, alineaciones | Ayuntamiento (`estadisticas.php`, `equipo.php`) | ❌ «No se encuentran datos» / tablas vacías |
-| Sanciones individuales | Ayuntamiento | ❌ sin registros publicados (se revisa cada hora) |
-| Todo lo anterior, versión federativa | Federación (Novanet) | 🔒 requiere login; `robots.txt` = `Disallow: /` → no se automatiza |
-| Reglamento y criterios de desempate | — | ❌ no localizado; se aplican los criterios habituales (configurable) |
+| Resultados, fechas, horas, campos, equipos retirados | `NFG_CmpJornada` (una por jornada) | jornada en curso y siguientes: cada hora · cerradas: una vez al día |
+| Clasificación oficial tras cada jornada (sanciones de puntos incluidas) | `NFG_VisClasificacion` | igual |
+| Actas: alineaciones con dorsal, goles con minuto (y penalti), tarjetas, árbitro | `NFG_CmpPartido` | al publicarse; revisión cada 6 h durante una semana |
+| Goleadores oficiales | `NFG_CMP_Goleadores` | cada hora |
+| Sanciones a jugadores y a equipos (incomparecencias, partidos por perdidos…) | `NFG_ConsultaSanciones` | jornadas recientes: cada 3 h |
+| Temporadas 2023/24 – 2025/26 | mismas páginas | una vez al mes |
 
-No se usa ninguna API privada ni se guardan credenciales.
+Una actualización sin novedades hace unas 10 peticiones. Si la sesión caduca se vuelve a iniciar; si la Federación no
+responde se usa la última copia y la web lo indica. Un marcador adjudicado cuyo acta no registra goles se trata como
+resultado administrativo: cuenta en la tabla pero no para estimar fuerzas.
 
-**Discrepancias detectadas entre fuentes** (la web las muestra en *Liga → Clasificación*):
-- Lortu: el Ayuntamiento computa su 14-0 de la J1 ante el equipo retirado; la Federación lo deja en 3-0 (GF 64 vs 53).
-- Bubbles Ham: la Federación le descuenta 3 puntos que el Ayuntamiento no aplica (9 vs 6 pts).
-
-Para las predicciones se usa la clasificación del Ayuntamiento, que es la que se puede actualizar sola.
+Nota: el `robots.txt` de la Federación pide no automatizar el acceso. La automatización se hace con la cuenta del club, a
+petición del club, con muy pocas peticiones y espaciadas. Si la Federación lo pidiera, se desactiva quitando los secretos.
 
 ## Modelo estadístico
 
@@ -73,40 +69,47 @@ Para las predicciones se usa la clasificación del Ayuntamiento, que es la que s
 
 ## Puesta en marcha (una sola vez)
 
-1. Crear un repositorio **público** en GitHub (GitHub Pages gratuito requiere repositorio público), p. ej. `the-entes-analytics`.
-2. Subir este proyecto a la rama `main`.
-3. En el repositorio: *Settings → Pages → Build and deployment → Source: GitHub Actions*.
-4. *Actions → Actualizar datos y web → Run workflow* (marcar «Recalcular») para la primera publicación.
+1. Crear un repositorio en GitHub (GitHub Pages gratuito requiere repositorio **público**), p. ej. `the-entes-analytics`, y subir el proyecto a `main`.
+2. *Settings → Secrets and variables → Actions → New repository secret*, dos secretos:
+   - `FFM_USER`: usuario de la Federación.
+   - `FFM_PASS`: contraseña de la Federación.
+3. *Settings → Pages → Build and deployment → Source: GitHub Actions*.
+4. *Actions → Actualizar datos y web → Run workflow* (marcar «Recalcular»).
 5. La web queda en `https://<usuario>.github.io/the-entes-analytics/`.
 
-GitHub desactiva los flujos programados tras 60 días sin actividad en el repositorio; los commits automáticos de datos (al menos cada 6 h por el estado) lo evitan.
+Las credenciales nunca están en el código ni en los registros: solo en los secretos de GitHub (o en variables de entorno en local).
+GitHub desactiva los flujos programados tras 60 días sin actividad; los commits automáticos de datos lo evitan.
 
 ## Operación y mantenimiento
 
 | Tarea | Cómo |
 |---|---|
 | Forzar una actualización | *Actions → Run workflow* (con «Recalcular») |
-| Ejecutar en local | `pip install -r requirements.txt` y `python -m entes.pipeline` (`--force`, `--offline`, `--no-reports`) |
+| Ejecutar en local | `pip install -r requirements.txt`; definir `FFM_USER` y `FFM_PASS` en el entorno; `python -m entes.pipeline` (`--force`, `--offline`) |
+| Probar el acceso a la Federación | `python -m entes.ffm_web` (pide usuario y contraseña sin mostrarla; no la guarda) |
 | Ver la web en local | `python -m http.server 8765 --directory site` y abrir http://127.0.0.1:8765 |
-| Añadir exportaciones de la Federación | descargar los .xls y subirlos a `imports/ffm/` (se usa el más reciente de cada tipo) |
-| Escudo oficial | subir `site/assets/escudo.png` (cuadrado, fondo transparente) |
+| Escudo | `site/assets/escudo.png` (256 px) y `escudo-512.png`, fondo transparente |
 | Colores del equipo | `colors.primary` en `config/config.json` |
 | Criterios de desempate | `tiebreak.order` y `tiebreak.confirmed` en `config/config.json` |
 | Partido anulado que se va a repetir | `overrides.match_status`, p. ej. `"2:A.D.N. VERSALLES-LORANCA:BUBBLES HAM": {"status": "scheduled"}` |
-| Nuevo nombre de equipo en alguna fuente | añadir el alias en `aliases` |
-| Nueva temporada | cambiar `competition.code`/`season`, añadir la temporada saliente a `history`, exportar el nuevo calendario |
+| Un equipo cambia de nombre entre temporadas | añadir `"NOMBRE ANTIGUO": "NOMBRE ACTUAL"` en `aliases` |
+| Nueva temporada | en `ffm.seasons`, añadir la nueva (temporada, competición y grupo de la URL de la Federación) con `current: true` y cambiar `competition.season` |
+| Cambiar la contraseña de la Federación | actualizar el secreto `FFM_PASS` |
 | Errores | *Modelo → Estado* en la web, `data/history/errors.json` y los registros de Actions |
 
 Si la fuente no responde se conserva y se muestra la última copia válida (indicador ámbar en la cabecera).
 
 ## Privacidad
 
-Solo se publican datos de equipos que ya son públicos. No hay datos personales ni credenciales en el repositorio.
-Si en el futuro se incorporan datos individuales o disciplinarios de jugadores, no deben subirse a este repositorio
-público: mantenerlos en un repositorio privado o fuera de `site/`.
+- Decisión del club: todos los datos (también los de jugadores: goles, tarjetas, sanciones) se publican en abierto
+  en la web, porque todo el equipo tiene acceso a ellos en la Federación. La web pide a los buscadores que no la
+  indexen (`robots.txt` y `noindex`), pero cualquiera con el enlace puede verla.
+- La caché de páginas de la intranet no está en git; en GitHub Actions se guarda cifrada con el secreto `FFM_PASS`.
+- Credenciales solo en secretos o variables de entorno; el código nunca las escribe ni las muestra.
 
 ## Limitaciones conocidas
 
-- Sin datos individuales: scouting de jugadores, goleadores, sancionados y bajas quedan como «no disponible».
+- Las actas de esta liga no registran suplentes ni cambios: «partidos jugados» = aparecer en el acta, sin minutos.
+- La Federación no publica si una sanción ya se ha cumplido: los partidos pendientes son una estimación.
 - Reglamento de desempates no confirmado (indicado en la web).
-- El acceso desde los servidores de GitHub (EE. UU.) a la web del Ayuntamiento se comprueba en el primer despliegue.
+- El acceso desde los servidores de GitHub a la Federación se comprueba en la primera ejecución.

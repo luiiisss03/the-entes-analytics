@@ -1,4 +1,4 @@
-"""Normalización: une Ayuntamiento + Federación en un modelo de liga único y etiqueta cada partido.
+"""Normalización de los datos de la Federación en un modelo de liga y etiquetado de cada partido.
 
 Estados de partido:
   played     disputado, resultado deportivo (se usa para estimar el modelo)
@@ -11,10 +11,11 @@ Estados de partido:
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from .common import Names, clean, is_retired, now, short_name
 
-ADMIN_TYPES = ("INCOMPARECENCIA", "NO PRESENTADO", "ALINEACION INDEBIDA", "RETIRAD")
+ADMIN_TYPES = ("INCOMPARECENCIA", "NO PRESENTADO", "NO COMPARECE", "ALINEACION INDEBIDA", "RETIRAD", "POR PERDIDO", "PERDIDA DEL PARTIDO")
 
 
 def season_bounds(season: str) -> tuple[str, str]:
@@ -31,48 +32,77 @@ def build_names(cfg: dict, comps: list[dict]) -> Names:
     return names
 
 
-def build_season(cfg: dict, comp: dict, season: str, names: Names, ffm: dict | None = None,
-                 current: bool = False, all_club_sanctions: list[dict] | None = None) -> dict:
+def _plain(text: str) -> str:
+    t = unicodedata.normalize("NFKD", (text or "").upper())
+    return "".join(c for c in t if not unicodedata.combining(c))
+
+
+def season_from_ffm(raw: dict) -> dict:
+    """Convierte una temporada leída de la Federación (ffm_web.collect_season) al formato interno."""
+    retired = set()
+    for ms in raw["rounds"].values():
+        for m in ms:
+            if m.get("home_retired"):
+                retired.add(m["home"])
+            if m.get("away_retired"):
+                retired.add(m["away"])
+    lab = lambda t: f"(BAJA) {t}" if t in retired else t  # noqa: E731
+    matches, codes = [], {}
+    actas = raw.get("actas", {})
+    for r, ms in raw["rounds"].items():
+        for m in ms:
+            a = actas.get(str(m.get("acta_id"))) if m.get("acta_id") else None
+            matches.append({"round": int(r), "home": lab(m["home"]), "away": lab(m["away"]), "hg": m["hg"], "ag": m["ag"],
+                            "date": m["date"], "time": m["time"], "venue": m["venue"], "acta_id": m.get("acta_id"),
+                            "goals_in_acta": len(a["goals"]) if a else None,
+                            "acta_players": (len(a["lineups"]["home"]), len(a["lineups"]["away"])) if a else None})
+            codes[lab(m["home"])] = m.get("home_code")
+            codes[lab(m["away"])] = m.get("away_code")
+    # los partidos contra retirados no traen fecha: se les asigna la más común de su jornada
+    from collections import Counter
+    common = {}
+    for m in matches:
+        if m["date"]:
+            common.setdefault(m["round"], Counter())[m["date"]] += 1
+    for m in matches:
+        if not m["date"] and m["round"] in common:
+            m["date"] = common[m["round"]].most_common(1)[0][0]
+            m["date_inferred"] = True
+    by_round = {int(r): [{**x, "team": lab(x["team"])} for x in rows] for r, rows in raw.get("standings_by_round", {}).items()}
+    last = max(by_round) if by_round else 0
+    round_dates = {}
+    for m in matches:
+        if m["date"]:
+            round_dates.setdefault(m["round"], m["date"])
+    club = [{"team": lab(x["team"]), "round": x["round"], "date": round_dates.get(x["round"]), "type": x["text"],
+             "article": x.get("article"), "source": "ffm"} for x in raw.get("sanctions", []) if x["kind"] == "team"]
+    return {"code": "ffm", "matches": matches, "standings": by_round.get(last, []), "standings_by_round": by_round,
+            "team_codes": codes, "club_sanctions": club, "player_sanctions": [], "fair_play": []}
+
+
+def build_season(cfg: dict, comp: dict, season: str, names: Names, current: bool = False) -> dict:
     """Devuelve {teams, matches, standings, ...} con nombres canónicos."""
-    lo, hi = season_bounds(season)
     today = now().date().isoformat()
-    sanctions = [s for s in (all_club_sanctions or []) if lo <= (s.get("date") or "") <= hi
-                 and re.search(r"GR\.?\s*\"?A\"?", s.get("competition", ""))]
-    sanctions = [{**s, "team": names(s["team"])} for s in sanctions]
+    sanctions = [{**s, "team": names(s["team"])} for s in comp.get("club_sanctions", [])]
 
-    # --- partidos de la web del Ayuntamiento
     matches: dict[tuple, dict] = {}
-    for m in comp["matches"] + comp.get("current_round_matches", []):
+    for m in comp["matches"]:
         k = (m["round"], names(m["home"]), names(m["away"]))
-        prev = matches.get(k, {"hg": None, "ag": None, "time": None, "venue": None, "acta_id": None})
-        merged = {**prev, **{kk: v for kk, v in m.items() if v is not None}}
-        merged.update(home=k[1], away=k[2], source="ayto")
-        matches[k] = merged
+        matches[k] = {**m, "home": k[1], "away": k[2], "source": "ffm"}
 
-    # --- calendario completo de la Federación (solo temporada actual)
-    ffm_notes = {}
-    if current and ffm:
-        for f in ffm.get("calendar", []):
-            k = (f["round"], names(f["home"]), names(f["away"]))
-            if k not in matches:
-                matches[k] = {"round": f["round"], "home": k[1], "away": k[2], "hg": None, "ag": None,
-                              "date": f["date"], "time": None, "venue": None, "acta_id": None, "source": "ffm"}
-            else:
-                matches[k].setdefault("date", f["date"])
-        cl = ffm.get("classification") or {}
-        for r in cl.get("results", []):
-            if r.get("note"):
-                ffm_notes[(cl.get("round"), names(r["home"]), names(r["away"]))] = r["note"]
-
-    last_played_round = max([m["round"] for m in matches.values() if m.get("hg") is not None] or [0])
     teams = sorted({t for k in matches for t in k[1:]})
     retired = {t for t in teams if is_retired(t)}
+    # la Federación publica ya el 3-0 de las jornadas futuras contra el retirado: no cuentan como jugadas
+    last_played_round = max([r for (r, h, a), m in matches.items()
+                             if m.get("hg") is not None and h not in retired and a not in retired] or [0])
 
     out = []
     overrides = cfg.get("overrides", {}).get("match_status", {})
     for (rnd, h, a), m in sorted(matches.items()):
         m = dict(m)
         played = m.get("hg") is not None and m.get("ag") is not None
+        if played and rnd > last_played_round and (h in retired or a in retired):
+            played = False  # resultado ya fijado, jornada aún por llegar -> 'fixed'
         reason = None
         if (h in retired or a in retired) and played:
             # solo es administrativo si el marcador es el adjudicado (3-0 contra el retirado);
@@ -82,14 +112,20 @@ def build_season(cfg: dict, comp: dict, season: str, names: Names, ffm: dict | N
             reason = "Equipo retirado" if awarded else None
             m["retired_involved"] = True
         for s in sanctions:
-            if s["round"] == rnd and s["team"] in (h, a) and any(t in s["type"].upper() for t in ADMIN_TYPES):
-                reason = f"{s['type'].capitalize()} ({short_name(s['team'])})"
-        note = ffm_notes.get((rnd, h, a))
-        if note and re.search(r"no pudo disputarse|incomparecencia|no comparec", note, re.I):
-            reason = reason or "Incomparecencia"
-            m["note"] = note
+            if s["round"] == rnd and s["team"] in (h, a) and any(t in _plain(s["type"]) for t in ADMIN_TYPES):
+                reason = f"{s['type'].rstrip('.')} ({short_name(s['team'])})"
+        ap = m.get("acta_players")
+        if played and not reason and m.get("goals_in_acta") == 0 and (m["hg"], m["ag"]) in ((3, 0), (0, 3)) and ap \
+                and max(ap) >= 5 and min(ap) < 5:
+            # un equipo con alineación, el otro sin jugadores suficientes y ningún gol: incomparecencia
+            reason = "Resultado administrativo (incomparecencia según el acta)"
         if played:
             m["status"] = "admin" if reason else "played"
+        elif rnd <= last_played_round and any(s["round"] == rnd and s["team"] in (h, a) and "REPROGRAM" in _plain(s["type"])
+                                              for s in sanctions):
+            m["status"] = "scheduled"  # la Federación ordena repetirlo: se simula como pendiente
+            m["rescheduled"] = True
+            reason = "Pendiente de nueva fecha (la Federación ordenó reprogramarlo)"
         elif rnd <= last_played_round and (m.get("date") or "9999") < today:
             m["status"] = "void"
             reason = reason or "Sin resultado oficial (anulado o pendiente)"
@@ -117,42 +153,6 @@ def build_season(cfg: dict, comp: dict, season: str, names: Names, ffm: dict | N
         "player_sanctions": comp.get("player_sanctions", []), "fair_play": fair,
         "team_codes": {names(k): v for k, v in comp.get("team_codes", {}).items()},
     }
-
-
-def compare_sources(season: dict, ffm: dict, names: Names) -> list[dict]:
-    """Discrepancias entre la clasificación del Ayuntamiento y la exportación de la Federación."""
-    out = []
-    cl = (ffm or {}).get("classification")
-    if not cl:
-        return out
-    ayto = {s["team"]: s for s in season["standings"]}
-    if cl.get("round") != season["last_played_round"]:
-        out.append({"kind": "desfase", "msg": f"La exportación de la Federación es de la jornada {cl.get('round')}; "
-                    f"el Ayuntamiento va por la {season['last_played_round']}. Sube una exportación nueva."})
-        return out
-    for row in cl["standings"] + cl.get("retired", []):
-        t = names(row["team"])
-        a = ayto.get(t)
-        if not a:
-            continue
-        diffs = []
-        for f, lab in (("points", "Pts"), ("played", "PJ"), ("won", "G"), ("drawn", "E"), ("lost", "P"),
-                       ("gf", "GF"), ("ga", "GC")):
-            if f in row and row[f] != a.get(f):
-                diffs.append(f"{lab}: Ayto {a.get(f)} · FFM {row[f]}")
-        if row.get("sanction", 0) and abs(row["sanction"]) != abs(a.get("sanction", 0)):
-            diffs.append(f"Sanción: Ayto {a.get('sanction', 0)} · FFM -{row['sanction']}")
-        if diffs:
-            out.append({"kind": "clasificacion", "team": t, "msg": "; ".join(diffs)})
-    # resultados
-    ay = {(m["home"], m["away"]): m for m in season["matches"] if m.get("hg") is not None}
-    for x in ffm.get("crosstable", []):
-        h, a = names(x["home"]), names(x["away"])
-        m = ay.get((h, a))
-        if m and x.get("hg") is not None and m["status"] in ("played", "admin") and (m["hg"], m["ag"]) != (x["hg"], x["ag"]):
-            out.append({"kind": "resultado", "team": h,
-                        "msg": f"J{m['round']} {short_name(h)}–{short_name(a)}: Ayto {m['hg']}-{m['ag']} · FFM {x['hg']}-{x['ag']}"})
-    return out
 
 
 def compute_table(matches: list[dict], teams: list[str], cfg: dict, deductions: dict | None = None) -> list[dict]:

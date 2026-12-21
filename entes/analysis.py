@@ -1,6 +1,8 @@
 """Estadísticas calculadas a partir de datos oficiales (sin inventar nada)."""
 from __future__ import annotations
 
+import re
+
 import math
 
 import numpy as np
@@ -179,7 +181,7 @@ def recommendations(fc: dict, ours: dict, theirs: dict, rank: dict, team: str, o
         rec.append(f"Partido favorable ({fc['p_win']*100:.0f}% de victoria): es de los que hay que ganar para el objetivo.")
     elif fc["p_win"] <= 0.35:
         rec.append(f"Partido exigente ({fc['p_win']*100:.0f}% de victoria): un empate ya sería un buen resultado según el modelo.")
-    rec.append("Confirmar disponibilidad de jugadores y sancionados: los datos individuales no son públicos en la web del Ayuntamiento.")
+    rec.append("Revisar en la sección privada de jugadores los sancionados con partidos pendientes de ambos equipos.")
     return rec
 
 
@@ -194,7 +196,11 @@ def alerts(team_stats_all: dict, fit_rank: dict, season: dict, focus: str, next_
             out.append({"level": "warning" if t == next_opp else "info", "team": t,
                         "txt": f"{short_name(t)} promedia {st['gf_last5']:.1f} goles en sus últimos 5 partidos"})
     for s in season["club_sanctions"]:
-        out.append({"level": "serious", "team": s["team"], "txt": f"Sanción a {short_name(s['team'])} (J{s['round']}): {s['type'].lower()}"})
+        if s["type"].strip().upper().startswith("SIN SANCI"):
+            continue  # resoluciones sin sanción (p. ej. reprogramar un partido)
+        txt = re.split(r",\s*advirtiendo|\.\s", s["type"].strip())[0].rstrip(".")
+        txt = txt if len(txt) <= 160 else txt[:157].rsplit(" ", 1)[0] + "…"
+        out.append({"level": "serious", "team": s["team"], "txt": f"Sanción a {short_name(s['team'])} (J{s['round']}): {txt[:1].lower() + txt[1:]}"})
     for m in season["matches"]:
         if m["status"] == "admin" and m.get("admin_reason") and "retirado" not in m["admin_reason"].lower():
             out.append({"level": "info", "team": m["home"],

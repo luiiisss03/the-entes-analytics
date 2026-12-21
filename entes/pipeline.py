@@ -1,11 +1,11 @@
-"""Orquestación completa. Uso:  python -m entes.pipeline [--force] [--offline] [--no-reports]
+"""Orquestación completa. Uso:  python -m entes.pipeline [--force] [--offline]
 
-1. Descarga (Ayuntamiento) + importación manual (Federación)
+1. Descarga de la Federación (fuente única, con sesión; caché en data/raw/ffm)
 2. Normalización y detección de cambios (si no hay cambios termina en segundos)
 3. Validación walk-forward y selección del modelo
 4. Ajuste, 60.000 simulaciones, pronósticos por partido
 5. Análisis derivados, histórico de predicciones, registro de precisión
-6. JSON para la web + informes PDF
+6. JSON para la web
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import time
 import numpy as np
 
 from . import analysis as A
-from . import ayto, backtest, ffm, league, model, simulate
+from . import backtest, ffm_web, league, model, players, simulate
 from .common import (DATA, HISTORY, RAW, SITE_DATA, Log, load_config, now, read_json, sha, short_name,
                      write_json)
 
@@ -45,7 +45,8 @@ def forfeit_probs(cfg, seasons_recent: list[dict], teams: list[str]) -> dict:
                 if t in n:
                     n[t] += 1
             reason = (m.get("admin_reason") or "").lower()
-            if "incomparecencia" in reason or "no presentado" in reason:
+            # incomparecencias declaradas o inferidas (marcador adjudicado sin goles en el acta)
+            if "incomparecencia" in reason or "no presentado" in reason or "incomparecencia según el acta" in reason:
                 loser = m["home"] if m["hg"] < m["ag"] else m["away"]
                 if loser in cnt:
                     cnt[loser] += 1
@@ -97,47 +98,40 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true", help="recalcular aunque no haya cambios")
     ap.add_argument("--offline", action="store_true", help="no descargar: usar la caché de data/raw")
-    ap.add_argument("--no-reports", action="store_true")
+    ap.add_argument("--no-reports", action="store_true", help="(sin efecto; se mantiene por compatibilidad)")
     args = ap.parse_args(argv)
     t0 = time.time()
     cfg = load_config()
     log = Log()
-    client = ayto.Client(cfg, log)
-    if args.offline:
-        client.get = _offline_get(client.get)  # type: ignore[assignment]
+    state = read_json(STATE, {})
 
-    # ---------------------------------------------------------------- 1. datos
+    # ---------------------------------------------------------------- 1. datos (Federación, fuente única)
     comp = cfg["competition"]
     try:
-        cur = ayto.collect_competition(client, comp["code"], True, log)
+        raws = ffm_web.collect(cfg, log, state.get("last_round", 0), offline=args.offline)
     except Exception as e:  # noqa: BLE001
-        log.error("ayto", f"Fuente principal no disponible: {e}")
-        _write_status(cfg, log, changed=False, client=client, t0=t0, fatal=True)
+        log.error("ffm", f"Fuente no disponible: {e!r}")
+        raws = None
+    req = (raws or [{}])[0].get("requests", 0)
+    if not raws:
+        log.error("ffm", "Sin datos de la Federación: se mantienen los últimos datos publicados")
+        _write_status(cfg, log, changed=False, requests=req, t0=t0, fatal=True)
         return 1
-    hist = []
-    for h in cfg["history"]:
-        try:
-            hist.append((h, ayto.collect_competition(client, h["code"], False, log,
-                                                      cfg["source"]["history_refresh_days"])))
-        except Exception as e:  # noqa: BLE001
-            log.error(f"historico:{h['code']}", str(e))
-    client.save_meta()
-    imports = ffm.load_imports()
-    names = league.build_names(cfg, [cur] + [c for _, c in hist])
-    past = [league.build_season(cfg, c, h["season"], names, None, False, cur["club_sanctions"])
-            for h, c in reversed(hist)]
-    season = league.build_season(cfg, cur, comp["season"], names, imports, True, cur["club_sanctions"])
+    cur_raw = raws[0]
+    comps = [league.season_from_ffm(r) for r in raws]
+    names = league.build_names(cfg, comps)
+    past = [league.build_season(cfg, c, r["season"], names, False) for r, c in reversed(list(zip(raws[1:], comps[1:])))]
+    season = league.build_season(cfg, comps[0], comp["season"], names, True)
     seasons = past + [season]
     focus = cfg["team"]
 
     data_hash = sha({"m": season["matches"], "s": season["standings"], "c": season["club_sanctions"],
-                     "f": season["fair_play"], "p": season["player_sanctions"], "i": imports,
-                     "cfg": cfg, "v": 3})
-    state = read_json(STATE, {})
+                     "a": cur_raw["actas"], "p": cur_raw["sanctions"], "g": cur_raw["scorers"],
+                     "h": [[(m["id"], m["hg"], m["ag"]) for m in x["matches"]] for x in past], "cfg": cfg, "v": 4})
     changed = data_hash != state.get("data_hash")
     if not changed and not args.force and (SITE_DATA / "predictions.json").exists():
         log.event("sin_cambios", "Sin cambios en las fuentes")
-        _write_status(cfg, log, changed=False, client=client, t0=t0)
+        _write_status(cfg, log, changed=False, requests=req, t0=t0)
         return 0
 
     prev_league = read_json(SITE_DATA / "league.json", {})
@@ -184,11 +178,25 @@ def main(argv=None):
     diff = A.schedule_difficulty(fit, remaining, teams)
     ratings = fit.ratings()
     next_match = next((m for m in sorted(remaining, key=lambda m: (m["round"], m["date"] or ""))
-                       if focus in (m["home"], m["away"]) and m["status"] == "scheduled"), None)
+                       if focus in (m["home"], m["away"]) and m["status"] == "scheduled"
+                       and not m.get("rescheduled")), None)  # un aplazado sin fecha no es el «próximo»
     analysis = build_analysis(cfg, season, seasons, stats, ranks, diff, summ, forecasts, next_match, fit,
                               ratings, elo)
+    # jugadores (desde las actas)
+    events = players.collect_events(season, cur_raw["actas"], names)
+    analysis["team_agg"] = players.team_aggregates(season, events, teams)
+    analysis["actas_count"] = len(events)
+    pdata = players.build_private(season, events, cur_raw, names, focus)
+    write_json(SITE_DATA / "players.json", pdata, compact=True)
+    (SITE_DATA / "private.json").unlink(missing_ok=True)
 
     # ---------------------------------------------------------------- 5. históricos
+    if state.get("source") != "ffm":
+        # primera ejecución con la Federación: los históricos anteriores usan otros nombres de equipo;
+        # se reconstruyen las jornadas pasadas (cada una solo con datos previos a ella)
+        for f in ("predictions.json", "match_predictions.json"):
+            (HISTORY / f).unlink(missing_ok=True)
+        log.event("histórico", "Históricos reiniciados al pasar a la Federación como fuente única")
     hist_pred = read_json(HISTORY / "predictions.json", {"rounds": {}, "runs": []})
     for r in sorted(season["standings_by_round"]):
         if str(r) not in hist_pred["rounds"] or args.force:
@@ -205,25 +213,12 @@ def main(argv=None):
     write_json(HISTORY / "match_predictions.json", mlog, compact=True)
 
     # ---------------------------------------------------------------- 6. salida
-    write_outputs(cfg, season, seasons, imports, names, fit, ratings, ranks, elo, res, hyper, summ, sim,
+    write_outputs(cfg, season, seasons, names, fit, ratings, ranks, elo, res, hyper, summ, sim,
                   forecasts, forfeit, analysis, hist_pred, mlog, base, played, remaining, sel)
-    state.update({"data_hash": data_hash, "updated_at": now().isoformat()})
+    state.update({"data_hash": data_hash, "updated_at": now().isoformat(), "last_round": season["last_played_round"], "source": "ffm"})
     write_json(STATE, state)
-    if not args.no_reports:
-        try:
-            from . import reports
-            reports.build_all()
-        except Exception as e:  # noqa: BLE001
-            log.error("informes", repr(e))
-    _write_status(cfg, log, changed=True, client=client, t0=t0)
+    _write_status(cfg, log, changed=True, requests=req, t0=t0)
     return 0
-
-
-def _offline_get(orig):
-    def get(key, path, data=None, max_age_h=0.0):
-        f = RAW / f"{key}.html"
-        return f.read_text(encoding="utf-8") if f.exists() else None
-    return get
 
 
 def _detect_changes(prev: dict, season: dict, log: Log):
@@ -406,7 +401,7 @@ def update_match_log(season, forecasts, seasons, hyper, res):
     return mlog
 
 
-def write_outputs(cfg, season, seasons, imports, names, fit, ratings, ranks, elo, res, hyper, summ, sim,
+def write_outputs(cfg, season, seasons, names, fit, ratings, ranks, elo, res, hyper, summ, sim,
                   forecasts, forfeit, analysis, hist_pred, mlog, base, played, remaining, sel):
     focus = cfg["team"]
     meta = {"team": focus, "competition": cfg["competition"], "season": season["season"],
@@ -429,16 +424,15 @@ def write_outputs(cfg, season, seasons, imports, names, fit, ratings, ranks, elo
             evo.setdefault(s["team"], []).append({"r": r, "pos": s["pos"], "pts": s["points"]})
     teams = [{"name": t, "short": short_name(t), "code": season["team_codes"].get(t), "retired": t in season["retired"]}
              for t in season["teams"]]
-    disc = league.compare_sources(season, imports, names)
     computed = league.compute_table(season["matches"], season["teams"], cfg,
                                     {s["team"]: s.get("sanction", 0) for s in season["standings"]})
     check = [s["team"] for s in season["standings"]
              if any(s[f] != next(c for c in computed if c["team"] == s["team"])[f] for f in ("points", "gf", "ga", "played"))]
     write_json(SITE_DATA / "league.json", {
         "meta": meta, "teams": teams, "standings": season["standings"], "evolution": evo,
-        "matches": matches, "discrepancies": disc, "integrity": {"mismatched_teams": check},
-        "club_sanctions": season["club_sanctions"], "player_sanctions": season["player_sanctions"],
-        "fair_play": season["fair_play"], "ffm_files": imports.get("files", {}),
+        "matches": matches, "discrepancies": [], "integrity": {"mismatched_teams": check},
+        "club_sanctions": season["club_sanctions"], "player_sanctions": [],
+        "fair_play": season["fair_play"],
         "history": [{"season": s["season"], "standings": s["standings"]} for s in seasons[:-1]],
     }, compact=True)
     tidx = fit.teams
@@ -466,7 +460,7 @@ def write_outputs(cfg, season, seasons, imports, names, fit, ratings, ranks, elo
     write_json(SITE_DATA / "history.json", {"predictions": hist_pred, "matches": mlog}, compact=True)
 
 
-def _write_status(cfg, log: Log, changed: bool, client, t0, fatal=False):
+def _write_status(cfg, log: Log, changed: bool, requests: int, t0, fatal=False):
     errs = read_json(HISTORY / "errors.json", [])
     errs = (errs + log.errors)[-200:]
     write_json(HISTORY / "errors.json", errs)
@@ -487,13 +481,12 @@ def _write_status(cfg, log: Log, changed: bool, client, t0, fatal=False):
         "checked_at": t.isoformat(),
         "updated_at": read_json(STATE, {}).get("updated_at"),
         "ok": not fatal,
-        "last_run": {"changed": changed, "requests": client.requests, "seconds": round(time.time() - t0, 1),
+        "last_run": {"changed": changed, "requests": requests, "seconds": round(time.time() - t0, 1),
                      "errors": len(log.errors)},
-        "sources": [{"name": "Ayuntamiento de Fuenlabrada · Deportes", "url": cfg["source"]["base_url"],
-                     "mode": "automático (cada hora)", "fetched": {k: v.get("fetched") for k, v in client.meta.items()
-                                                                  if k.startswith(cfg["competition"]["code"])}},
-                    {"name": "Federación de Fútbol de Madrid (Novanet)", "url": "https://fuenlabrada.ffmadrid.es",
-                     "mode": "manual: exportaciones .xls en imports/ffm (requiere login; robots.txt prohíbe la automatización)"}],
+        "sources": [{"name": "Federación de Fútbol de Madrid · Fuenlabrada (Novanet)", "url": cfg["ffm"]["base_url"],
+                     "mode": "automático cada hora con sesión de la cuenta del club (credenciales en secretos)",
+                     "fetched": {k: v.get("fetched") for k, v in read_json(ffm_web.FFM_RAW / "_meta.json", {}).items()
+                                 if k.startswith(tuple(ffm_web.season_keys(cfg["ffm"]["seasons"][0]) + x for x in ("jornada", "goleadores")))}}],
         "errors": errs[-30:], "changes": chg[-60:],
     })
     write_json(SITE_DATA / "status.json", st)
