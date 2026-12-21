@@ -65,12 +65,17 @@ def run_sim(cfg, fit, season, base, played, remaining, forfeit, seed, n_sims=Non
     sim = simulate.simulate(fit, teams, base, played, remaining, forfeit,
                             n_sims or cfg["model"]["simulations"], seed,
                             points=(p["win"], p["draw"], p["loss"]), tiebreak=cfg["tiebreak"]["order"],
-                            fair_play=season["fair_play"], forced=forced)
+                            fair_play=season["fair_play"], forced=forced,
+                            forfeit_deduction=cfg["model"].get("forfeit_deduction", 3))
     return sim, simulate.summarize(sim, cfg["team"])
 
 
-def retro_round(cfg, season, hyper, prior, r, forfeit, seed):
-    """Predicción que se habría hecho justo después de la jornada r (para la evolución)."""
+def retro_round(cfg, season, hyper, prior, r, prev_season, seed):
+    """Predicción reconstruida justo después de la jornada r (para la evolución).
+
+    Sin información posterior a la jornada r: clasificación oficial de esa jornada, partidos hasta r,
+    probabilidad de incomparecencia con la temporada anterior + jornadas <= r e hiperparámetros
+    elegidos sin la temporada actual (pliegue de la validación anidada)."""
     base_rows = season["standings_by_round"].get(r)
     if not base_rows:
         return None
@@ -89,6 +94,7 @@ def retro_round(cfg, season, hyper, prior, r, forfeit, seed):
         remaining.append(mm)
     dates = [m["date"] for m in played if m["date"]]
     ref = dt.date.fromisoformat(max(dates)) if dates else dt.date.today()
+    forfeit = forfeit_probs(cfg, ([prev_season] if prev_season else []) + [{"matches": played}], teams)
     fit = model.fit_poisson(_played(played), teams, hyper, ref, prior)
     _, summ = run_sim(cfg, fit, season, base, played, remaining, forfeit, seed)
     return summ
@@ -149,12 +155,7 @@ def main(argv=None):
     hyper = model.Hyper(xi=ch["xi"], sigma=ch["sigma"], carry=ch["carry"], home=ch["home"], k=ch["k"], draw=ch["draw"])
 
     prev = past[-1] if past else None
-    prior = None
-    if prev:
-        pm = _played(prev["matches"])
-        pend = dt.date.fromisoformat(max(m["date"] for m in pm))
-        pfit = model.fit_poisson(pm, sorted({t for m in pm for t in (m["home"], m["away"])}), hyper, pend)
-        prior = {t: (pfit.att(t), pfit.dfn(t)) for t in pfit.teams}
+    prior = prior_from(prev, hyper)
     teams = _teams_of(season)
     today = now().date()
     fit = model.fit_poisson(_played(season["matches"]), teams, hyper, today, prior)
@@ -198,12 +199,20 @@ def main(argv=None):
             (HISTORY / f).unlink(missing_ok=True)
         log.event("histórico", "Históricos reiniciados al pasar a la Federación como fuente única")
     hist_pred = read_json(HISTORY / "predictions.json", {"rounds": {}, "runs": []})
+    honest = honest_hyper(res, season["season"], hyper)
+    honest_prior = prior_from(prev, honest)
+    if hist_pred.get("model_version") != model.MODEL_VERSION:
+        # cambio de metodología: se rehacen las reconstrucciones (las ejecuciones registradas se conservan)
+        hist_pred["rounds"] = {k: v for k, v in hist_pred["rounds"].items() if v.get("kind") != "reconstruida"}
+        hist_pred["model_version"] = model.MODEL_VERSION
     for r in sorted(season["standings_by_round"]):
         if str(r) not in hist_pred["rounds"] or args.force:
-            s_ = retro_round(cfg, season, hyper, prior, r, forfeit, seed + r)
+            s_ = retro_round(cfg, season, honest, honest_prior, r, prev, seed + r)
             if s_:
-                hist_pred["rounds"][str(r)] = {"at": now().isoformat(), "kind": "reconstruida", "teams": snapshot(s_)}
+                hist_pred["rounds"][str(r)] = {"at": now().isoformat(), "kind": "reconstruida",
+                                               "model_version": model.MODEL_VERSION, "teams": snapshot(s_)}
     hist_pred["runs"].append({"at": now().isoformat(), "round": season["last_played_round"], "hash": data_hash,
+                              "model_version": model.MODEL_VERSION, "seed": seed, "kind": "en vivo",
                               "teams": {t: {k: v for k, v in x.items() if k != "pos_probs"}
                                         for t, x in snapshot(summ).items()}})
     hist_pred["runs"] = hist_pred["runs"][-1500:]
@@ -360,15 +369,41 @@ def _h2h_summary(h2h, focus):
     return {"n": len(h2h), "w": w, "d": d, "l": l, "gf": gf, "ga": ga}
 
 
+def prior_from(prev, hyper):
+    """Fuerzas finales de la temporada anterior (ya terminada): prior de la actual."""
+    if not prev:
+        return None
+    pm = [m for m in _played(prev["matches"]) if m.get("date")]
+    if not pm:
+        return None
+    pend = dt.date.fromisoformat(max(m["date"] for m in pm))
+    pfit = model.fit_poisson(pm, sorted({t for m in pm for t in (m["home"], m["away"])}), hyper, pend)
+    return {t: (pfit.att(t), pfit.dfn(t)) for t in pfit.teams}
+
+
+def honest_hyper(res: dict, season_name: str, fallback):
+    """Hiperparámetros elegidos SIN la temporada indicada (pliegue de la validación anidada)."""
+    fold = next((f for f in res.get("folds", []) if f["evaluated_on"] == season_name), None)
+    return model.Hyper(**fold["hyper"]) if fold else fallback
+
+
 def update_match_log(season, forecasts, seasons, hyper, res):
-    """Registro de pronósticos previos a cada partido y su acierto posterior."""
+    """Registro de pronósticos previos a cada partido y su acierto posterior.
+
+    'en vivo': guardado antes del partido por la ejecución horaria (no se modifica después).
+    'reconstruido': walk-forward por fecha con hiperparámetros elegidos sin esta temporada."""
     path = HISTORY / "match_predictions.json"
     mlog = read_json(path, {"matches": {}})
     ms = mlog["matches"]
     today = now().date().isoformat()
-    # pronósticos reconstruidos (walk-forward honesto) para partidos sin pronóstico en vivo
+    if mlog.get("model_version") != model.MODEL_VERSION:
+        for k in [k for k, v in ms.items() if v.get("source") == "reconstruido"]:
+            del ms[k]
+        mlog["model_version"] = model.MODEL_VERSION
+    # pronósticos reconstruidos para partidos sin pronóstico en vivo
     if not any(v.get("source") == "reconstruido" for v in ms.values()):
-        recs, _ = backtest.poisson_walk(seasons, hyper, ((hyper.k, hyper.draw),), eval_from=len(seasons) - 1)
+        hyper = honest_hyper(res, season["season"], hyper)
+        recs, _ = backtest.poisson_walk(seasons, hyper, ((hyper.k, hyper.draw),), record={season["season"]})
         for x in recs[(hyper.k, hyper.draw)]:
             if x["season"] == season["season"] and x["id"] not in ms:
                 ms[x["id"]] = {"round": x["round"], "home": x["home"], "away": x["away"],
@@ -380,7 +415,8 @@ def update_match_log(season, forecasts, seasons, hyper, res):
             ms[m["id"]] = {"round": m["round"], "home": m["home"], "away": m["away"],
                            "p": [round(fc["p_home"], 4), round(fc["p_draw"], 4), round(fc["p_away"], 4)],
                            "xg": [round(fc["xg_home"], 2), round(fc["xg_away"], 2)],
-                           "top": fc["scores"][0], "source": "en vivo", "at": now().isoformat()}
+                           "top": fc["scores"][0], "source": "en vivo", "at": now().isoformat(),
+                           "model_version": model.MODEL_VERSION}
     for m in season["matches"]:
         e = ms.get(m["id"])
         if e and m["status"] == "played" and m.get("hg") is not None:
@@ -396,6 +432,8 @@ def update_match_log(season, forecasts, seasons, hyper, res):
         "logloss": float(np.mean([e["logloss"] for e in scored])) if scored else None,
         "accuracy": float(np.mean([e["hit"] for e in scored])) if scored else None,
         "n_live": sum(1 for e in scored if e["source"] == "en vivo"),
+        "rps_live": (float(np.mean([e["rps"] for e in scored if e["source"] == "en vivo"]))
+                     if any(e["source"] == "en vivo" for e in scored) else None),
         "baseline_rps": res["baseline"]["rps"],
     }
     return mlog
@@ -447,7 +485,9 @@ def write_outputs(cfg, season, seasons, names, fit, ratings, ranks, elo, res, hy
                         "forfeit": round(forfeit.get(t, 0), 4)} for t in tidx},
         "sim_params": {"teams": tidx, "beta": [round(float(x), 6) for x in fit.beta],
                        "chol": [[round(float(x), 6) for x in row[:i + 1]] for i, row in enumerate(chol)],
-                       "forfeit": forfeit, "points": [cfg["points"]["win"], cfg["points"]["draw"], cfg["points"]["loss"]],
+                       "forfeit": forfeit, "forfeit_deduction": cfg["model"].get("forfeit_deduction", 3),
+                       "seed_note": "semilla fija en el navegador; resultados reproducibles con los mismos datos",
+                       "points": [cfg["points"]["win"], cfg["points"]["draw"], cfg["points"]["loss"]],
                        "tiebreak": cfg["tiebreak"]["order"], "fair_play": season["fair_play"],
                        "base": {t: {"points": base[t]["points"], "gf": base[t]["gf"], "ga": base[t]["ga"]} for t in tidx},
                        "played": [{"home": m["home"], "away": m["away"], "hg": m["hg"], "ag": m["ag"]} for m in played],

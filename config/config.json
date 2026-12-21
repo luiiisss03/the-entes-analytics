@@ -23,7 +23,11 @@
       "fair_play"
     ],
     "confirmed": false,
-    "note": "Reglamento no localizado en las fuentes públicas. Se aplican los criterios habituales de las ligas españolas (puntos, enfrentamiento directo, diferencia de goles en el directo, diferencia general, goles a favor, deportividad). Cambiar 'order' si el reglamento oficial difiere."
+    "note": "Reglamento no localizado. Verificado empíricamente con 94 empates a puntos de las clasificaciones oficiales (4 temporadas): el enfrentamiento directo decide siempre que no está empatado (15 casos, 0 contradicciones) y prevalece sobre la diferencia general (8 casos). El orden de los criterios siguientes es provisional.",
+    "verified": [
+      "points",
+      "h2h_points"
+    ]
   },
   "model": {
     "simulations": 60000,
@@ -35,7 +39,9 @@
     "retired_opponent_score": [
       3,
       0
-    ]
+    ],
+    "forfeit_deduction": 3,
+    "forfeit_deduction_note": "Verificado en las resoluciones de la Federación de esta competición: «Pérdida del partido (3-0) y descuento de tres puntos» por incomparecencia."
   },
   "aliases": {},
   "overrides": {
