@@ -32,18 +32,18 @@ const run = f => vm.runInContext(fs.readFileSync(path.join(SITE, 'js', f), 'utf8
     if (open !== close) errors.push(`${name}: etiquetas sin cerrar (${open}/${close})`);
   };
   const D0 = TE.D, V = TE.views, tryIt = (name, f) => { try { see(name, f()); } catch (e) { errors.push(`${name}: ${e.message}`); } };
-  tryIt('inicio', () => V.home()); tryIt('rivales', () => V.rivals()); tryIt('jugador inexistente', () => V.players('0'));
-  for (const s of ['', 'jugados', 'liga']) tryIt('partidos ' + s, () => V.fixtures(s));
-  for (const s of ['', 'rachas', 'juego', 'goles']) tryIt('nosotros ' + s, () => V.us(s));
-  for (const g of ['campeones', 'top-3', 'top-5']) for (const s of ['', 'falta', 'plan', 'clave', 'liga', 'evolucion']) tryIt(`predicción ${s} ${g}`, () => V.forecast(s, g));
+  tryIt('inicio', () => V.home()); tryIt('jugador inexistente', () => V.players('0')); tryIt('equipo inexistente', () => V.team('x'));
+  for (const s of ['', 'jugados']) tryIt('partidos ' + s, () => V.fixtures(s));
+  for (const g of ['campeones', 'top-3', 'top-5']) for (const s of ['', 'objetivo', 'claves', 'liga']) tryIt(`predicción ${s} ${g}`, () => V.forecast(s, g));
   tryIt('simulador', () => V.forecast('simulador'));
-  for (const t of TE.teams()) if (t !== TE.FOCUS) for (const s of ['', 'jugadores', 'nosotros', 'goles', 'partidos', 'comparar']) tryIt(`rival ${t} ${s}`, () => V.rivals(TE.slug(t), s));
-  for (const m of D0.league.matches) for (const s of ['', 'goles', 'equipos', 'pronostico', 'goleadores', 'bajas']) tryIt(`partido ${m.id} ${s}`, () => V.match(m.id, s));
+  for (const t of TE.teams()) for (const s of ['', 'plantilla', 'partidos', 'goles']) tryIt(`equipo ${t} ${s}`, () => V.team(TE.slug(t), s));
+  for (const m of D0.league.matches) tryIt(`partido ${m.id}`, () => V.match(m.id));
   tryIt('partido inexistente', () => V.match('x'));
   for (const [k, xs] of [['equipos', TE.teamItems(TE.FOCUS)], ['toda la liga', TE.teamItems('', null, 'Toda la liga')]]) tryIt('selector ' + k, () => '<h1></h1>' + xs.map(x => x.html).join(''));
   for (const m of D0.league.matches) if (TE.report(m.id) && TE.report(m.id).goals.length) { const x = TE.matchText(m); if (/undefined|NaN|null/.test(x)) errors.push('texto para compartir de ' + m.id); }
-  for (const s of ['goleadores', 'rachas', 'sanciones']) tryIt('liga ' + s, () => V.league(s));
-  for (const p of TE.players()) for (const s of ['', 'partidos', 'minutos', 'comparar']) tryIt(`jugador ${p.id} ${s}`, () => V.players(String(p.id), s));
+  for (const s of ['', 'goleadores', 'jornadas', 'sanciones']) tryIt('liga ' + s, () => V.league(s));
+  for (const k of ['gpm', 'run', 'apps', 'cards', 'goals']) { TE.scorers.sort(k); tryIt('goleadores por ' + k, () => V.league('goleadores')); }
+  for (const p of TE.players()) tryIt(`jugador ${p.id}`, () => V.players(String(p.id)));
   if (new Set(TE.teams().map(TE.slug)).size !== TE.teams().length) errors.push('dos equipos comparten dirección');
   const ics = TE.icsText(), ev = (ics.match(/BEGIN:VEVENT/g) || []).length;
   if (ev !== TE.ours().filter(m => m.date).length || !ics.endsWith('END:VCALENDAR\r\n')) errors.push('calendario ICS incorrecto');
@@ -59,7 +59,7 @@ const run = f => vm.runInContext(fs.readFileSync(path.join(SITE, 'js', f), 'utf8
   for (const r of D0.pred.table) if (!(TE.goalP(r, 'title') <= TE.goalP(r, 'podium') + 1e-9 && TE.goalP(r, 'podium') <= TE.goalP(r, 'top5') + 1e-4)) errors.push(`${r.team}: un objetivo más difícil sale más probable`);
   // con los datos de antes (sin top 5 calculado) se avisa, no se inventa ni se rompe
   { const t = D0.analysis.race.targets, old = { ...t }, im = D0.pred.impact; for (const k of Object.keys(t)) if (k.startsWith('top5')) delete t[k]; D0.pred.impact = im.map(x => Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith('top5'))));
-    for (const s of ['', 'falta', 'plan', 'clave']) tryIt('predicción con datos antiguos ' + s, () => { const h = V.forecast(s, 'top-5'); if (s && !h.includes('próxima actualización')) errors.push(`predicción ${s}: con datos antiguos no avisa`); return h; });
+    for (const s of ['', 'objetivo', 'claves']) tryIt('predicción con datos antiguos ' + s, () => { const h = V.forecast(s, 'top-5'); if (s && !h.includes('próxima actualización')) errors.push(`predicción ${s}: con datos antiguos no avisa`); return h; });
     Object.assign(t, old); D0.pred.impact = im; }
   if (TE.pcts([0.998, 0.001, 0.001]).join() !== '>99\u00a0%,<1\u00a0%,<1\u00a0%' || TE.prob(0) !== '<1\u00a0%' || TE.prob(1) !== '>99\u00a0%') errors.push('un caso poco probable se presenta como imposible o seguro');
   // solo se recomienda animar a algo que puede pasar y que nos mejora
@@ -84,11 +84,17 @@ const run = f => vm.runInContext(fs.readFileSync(path.join(SITE, 'js', f), 'utf8
   // la portada cambia con el día
   const day = (d, want) => { TE.now = () => new Date(d); const h = V.home(); see('portada ' + d, h); if (TE.phase() !== want) errors.push(`portada del ${d}: ${TE.phase()} en vez de ${want}`); TE.now = () => new Date(); return h; };
   const lastM = TE.lastOurs(), nextM = D0.analysis.next_match && TE.match(D0.analysis.next_match.match.id), noon = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toString(); };
-  if (lastM) { const h = day(noon(lastM.date, 1), 'after'); if (!h.includes('Último partido') || (h.includes('class="hero') && h.indexOf('Último partido') > h.indexOf('class="hero'))) errors.push('tras jugar, primero va el resultado'); }
+  if (lastM) { const h = day(noon(lastM.date, 1), 'after'); if (!h.includes('Último partido') || h.indexOf('Último partido') > h.indexOf('Ver previa')) errors.push('tras jugar, primero va el resultado'); }
   // con dos partidos nuestros en pocos días las fases se pisan: no hay nada que comprobar
   if (nextM && nextM.date && lastM && (new Date(nextM.date) - new Date(lastM.date)) / 864e5 > 5) { day(noon(nextM.date, 0), 'matchday'); day(noon(nextM.date, -3), 'week'); }
   // la última jornada de la evolución es la predicción que se lee en las demás pantallas
   const ks = TE.oddsRounds(); for (const g of Object.keys(TE.GOALS)) if (ks.length && TE.oddsAt(ks[ks.length - 1], g) !== TE.goalP(TE.pred(TE.FOCUS), g)) errors.push(`evolución de ${g}: no acaba en la predicción publicada`);
+  // con los datos de antes (sin comparación por jornada ni calendario publicado) y con los nuevos
+  { const us = TE.slug(TE.FOCUS), keep = [D0.analysis.pace, D0.league.meta.calendar, D0.status.changes], fin = D0.analysis.finishes[TE.FOCUS][0], m = nextM;
+    delete D0.analysis.pace; if (V.team(us, '').includes('Jornada undefined')) errors.push('otras temporadas: sin el dato no debe salir la columna');
+    D0.analysis.pace = { round: 10, teams: { [TE.FOCUS]: [{ season: fin.season, points: 16, played: 10 }] } }; tryIt('otras temporadas a la misma jornada', () => { const h = V.team(us, ''); if (!h.includes('Jornada 10</th>') || !h.includes('<b>16</b>')) errors.push('otras temporadas: falta la columna de la misma jornada'); return h; });
+    if (m) { const say = `J${m.round} ${TE.short(m.home)}–${TE.short(m.away)}: …`; for (const [at, want] of [[new Date(), true], [new Date(Date.now() - 9 * 864e5), false]]) { D0.status.changes = [{ at: at.toISOString(), kind: 'horario', msg: say }]; tryIt('aviso de cambio de horario', () => { const h = V.home(); if (!hostile && h.includes('Ojo, cambio de horario') !== want) errors.push('el aviso de cambio de horario no sale cuando toca'); return h; }); } }
+    [D0.analysis.pace, D0.league.meta.calendar, D0.status.changes] = keep; }
   // aciertos del modelo
   const rec = TE.record(); if (rec.hit > rec.n || rec.n > D0.league.matches.filter(m => m.hg != null).length) errors.push('aciertos del modelo mal contados');
   // la copia para usar sin conexión incluye todo lo que carga la página, con la misma versión
@@ -100,12 +106,12 @@ const run = f => vm.runInContext(fs.readFileSync(path.join(SITE, 'js', f), 'utf8
   if (!hostile) for (const { name: t } of D0.league.teams) if (t !== TE.FOCUS) {
     const f = String(TE.crest(t)).split('?')[0]; if (!fs.existsSync(path.join(SITE, f)) || !fs.statSync(path.join(SITE, f)).isFile()) errors.push(`${t}: no existe su escudo (${f})`); else if (!sw.includes(`'${f}'`)) errors.push(`${f} no está en la copia sin conexión`);
     if (TE.drawn(t) !== f.endsWith('.svg')) errors.push(`${t}: escudo dibujado sin declarar, o al revés`);
-    if (TE.teams().includes(t) && t !== TE.FOCUS && V.rivals(TE.slug(t), '').includes('Escudo dibujado por nosotros') !== TE.drawn(t)) errors.push(`${t}: la ficha no dice bien si el escudo es oficial`);
+    if (TE.teams().includes(t) && t !== TE.FOCUS && V.team(TE.slug(t), '').includes('Escudo dibujado por nosotros') !== TE.drawn(t)) errors.push(`${t}: la ficha no dice bien si el escudo es oficial`);
   }
   // sin partidos por jugar ni jugadores no debe romperse
   const D = TE.D, keep = [D.players, D.analysis.next_match, D.reports]; D.players = null; D.analysis.next_match = null; D.reports = null;
   const r1 = TE.slug(TE.teams().find(t => t !== TE.FOCUS));
-  for (const [k, f] of [['inicio', V.home], ['rivales', V.rivals], ['goleadores', V.league], ...['rachas', 'sanciones'].map(s => [s, () => V.league(s)]), ...['', 'jugados', 'liga'].map(s => ['partidos ' + s, () => V.fixtures(s)]), ...['', 'rachas', 'juego', 'goles'].map(s => ['nosotros ' + s, () => V.us(s)]), ...['', 'jugadores', 'nosotros', 'comparar', 'goles', 'partidos'].map(s => ['rival ' + s, () => V.rivals(r1, s)]), ...['', 'falta', 'plan', 'clave', 'liga', 'evolucion'].map(s => ['predicción ' + s, () => V.forecast(s)])]) tryIt(k + ' sin datos', () => f());
+  for (const [k, f] of [['inicio', V.home], ...['', 'goleadores', 'jornadas', 'sanciones'].map(s => ['liga ' + s, () => V.league(s)]), ...['', 'jugados'].map(s => ['partidos ' + s, () => V.fixtures(s)]), ...[r1, TE.slug(TE.FOCUS)].flatMap(t => ['', 'plantilla', 'goles', 'partidos'].map(s => [`equipo ${t} ${s}`, () => V.team(t, s)])), ...['', 'objetivo', 'claves', 'liga'].map(s => ['predicción ' + s, () => V.forecast(s)])]) tryIt(k + ' sin datos', () => f());
   [D.players, D.analysis.next_match, D.reports] = keep;
   process.stdout.write(JSON.stringify({ n, errors: errors.slice(0, 20), total: errors.length }));
 })();

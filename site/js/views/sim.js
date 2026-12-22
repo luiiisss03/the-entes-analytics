@@ -42,27 +42,30 @@
     const rounds = [...new Set(pending().filter(m => !TE.isUs(m)).map(m => m.round))].sort((a, b) => a - b);
     if (!rounds.includes(S.round)) S.round = rounds.find(r => r > D.league.meta.last_round) || rounds[0]; // los aplazados quedan a la izquierda
     const ours = TE.ours().filter(m => m.fc), near = ours.slice(0, 5), far = ours.slice(5);
-    return `<p class="lede">Elige qué pasa en los partidos que quedan y mira cómo cambia el final de liga.</p>
-      ${S.note ? `<p class="notice" role="status">${S.note}</p>` : ''}<div class="sim"><div class="sim-in">
-        <div class="tools"><button class="btn" type="button" data-pre="fav">Ganar donde somos favoritos</button><button class="btn" type="button" data-pre="next">Ganar los 5 próximos</button><button class="btn" type="button" data-pre="none">Quitar todo</button></div>
-        ${TE.section('Nuestros partidos', `<div class="picks">${near.map(pick).join('')}</div>${far.length ? TE.more(far.length === 1 ? 'El otro partido' : `Los otros ${far.length} partidos`, `<div class="picks">${far.map(pick).join('')}</div>`) : ''}`)}
-        ${rounds.length ? TE.section('Otros partidos', `${TE.rounds('sround', rounds, S.round)}<div class="picks" id="others">${others()}</div>`) : ''}
+    const head = '<p class="pickhd" aria-hidden="true"><span>Rival</span><span><span>Ganar</span><span>Empatar</span><span>Perder</span></span></p>';
+    return `${S.note ? `<p class="notice" role="status">${S.note}</p>` : ''}<div class="sim"><div class="sim-in">
+        <div class="tools"><button class="btn" type="button" data-pre="fav">Ganar de favoritos</button><button class="btn" type="button" data-pre="next">Ganar 5 próximos</button><button class="btn" type="button" data-pre="none">Borrar</button></div>
+        ${TE.section('¿Qué pasa si…? Nuestros partidos', `${head}<div class="picks">${near.map(pick).join('')}</div>${far.length ? TE.more(far.length === 1 ? 'El otro partido' : `Los otros ${far.length} partidos`, `<div class="picks">${far.map(pick).join('')}</div>`) : ''}`)}
+        ${rounds.length ? TE.section('Partidos de los demás', `${TE.rounds('sround', rounds, S.round)}<div class="picks" id="others">${others()}</div>`) : ''}
       </div><aside class="sim-out" aria-live="polite" id="sout">${out()}</aside></div><button class="simbar" type="button" id="sbar">${bar()}</button>`;
   };
   const others = () => pending().filter(m => !TE.isUs(m) && m.round === S.round).map(pick).join('');
 
+  /* Los nuestros: ganar, empatar o perder. Los demás: se toca al que gana, o la X. */
   function pick(m) {
-    const us = TE.isUs(m), s = us ? TE.side(m, TE.FOCUS) : null;
-    // valor interno 0/1/2 = local/empate/visitante; en los nuestros se muestra como ganar/empatar/perder
-    const o = us ? [[s.home ? 0 : 2, 'Ganar', s.txt[0]], [1, 'Empatar', s.txt[1]], [s.home ? 2 : 0, 'Perder', s.txt[2]]] : TE.pcts(m.fc.p).map((x, i) => [i, '1X2'[i], x]);
-    const name = us ? esc(TE.short(s.opp)) : `${esc(TE.short(m.home))} – ${esc(TE.short(m.away))}`;
-    return `<div class="pickrow"><span class="grow">${name}${us ? `<small>Jornada ${m.round}</small>` : ''}</span><div class="seg" role="group" aria-label="${name}, jornada ${m.round}" data-mid="${m.id}">${o.map(([v, l, p]) => `<button type="button" data-o="${v}" aria-pressed="${S.forced[m.id] === v}">${l}<small>${p}</small></button>`).join('')}</div></div>`;
+    const on = v => `type="button" data-o="${v}" aria-pressed="${S.forced[m.id] === v}"`; // valor interno 0/1/2 = local/empate/visitante
+    if (TE.isUs(m)) {
+      const s = TE.side(m, TE.FOCUS), name = esc(TE.short(s.opp)), o = [[s.home ? 0 : 2, 'Ganar', s.txt[0]], [1, 'Empatar', s.txt[1]], [s.home ? 2 : 0, 'Perder', s.txt[2]]];
+      return `<div class="pickrow"><span class="who">${TE.badge(s.opp, 'sm')}<span>${name} <small>J${m.round}</small></span></span><div class="seg" role="group" aria-label="${name}, jornada ${m.round}" data-mid="${m.id}">${o.map(([v, l, p]) => `<button ${on(v)}><span class="sr">${l}, </span>${p}</button>`).join('')}</div></div>`;
+    }
+    const t = TE.pcts(m.fc.p), h = esc(TE.short(m.home)), a = esc(TE.short(m.away));
+    return `<div class="pickrow all"><div class="seg" role="group" aria-label="${h} – ${a}, jornada ${m.round}" data-mid="${m.id}"><button ${on(0)}><span class="sr">Gana </span>${h}<small>${t[0]}</small></button><button ${on(1)}>X<small>${t[1]}</small></button><button ${on(2)}><span class="sr">Gana </span>${a}<small>${t[2]}</small></button></div></div>`;
   }
 
   function out() {
     if (S.error) return `<p class="error"><b>No se ha podido simular.</b> ${esc(S.error)}</p><button class="btn" type="button" id="retry">Reintentar</button>`;
     const r = S.last, b = S.base, g = TE.goalName();
-    const busy = S.running ? `<div class="busy"><i id="sprog"></i></div><button class="btn small" type="button" id="cancel">Cancelar</button>` : '';
+    const busy = S.running ? `<div class="busy"><i id="sprog"></i></div><button class="btn" type="button" id="cancel">Cancelar</button>` : '';
     if (!r || !b) return `<h2>Resultado</h2><p class="empty">${S.running ? 'Simulando…' : 'Simulación cancelada.'}</p>${busy || '<button class="btn" type="button" id="retry">Simular</button>'}`;
     const me = r.table.find(x => x.team === TE.FOCUS), ba = b.table.find(x => x.team === TE.FOCUS), n = count();
     const delta = (x, y, u, d) => { const v = x - y, t = TE.dec(Math.abs(v), d); if (!n || +t.replace(',', '.') === 0) return ''; return `<span class="${v > 0 ? 'up' : 'down'}">${v > 0 ? '▲' : '▼'} ${t}${u}</span>`; };
@@ -70,20 +73,20 @@
     const line = (l, v, d) => `<div><dt>${l}</dt><dd>${v} ${d}</dd></div>`;
     const mx = Math.max(...me.pos_probs, ...ba.pos_probs), bars = TE.wholePos(me), bars0 = TE.wholePos(ba);
     return `<h2>${n ? `Con ${TE.plural(n, 'resultado fijado', 'resultados fijados')}` : 'Tal y como está la liga'}</h2>
-      <p class="big"><b>${TE.prob(TE.goalP(me))}</b><span>de ${g}</span>${was(TE.goalP(me), TE.goalP(ba))}</p>
+      <p class="big"><b>${TE.prob(TE.goalP(me))}</b><span>de opciones de ${g}</span>${was(TE.goalP(me), TE.goalP(ba))}</p>
       <dl class="lines">${['title', 'podium', 'top5'].filter(k => k !== TE.goalKey()).map(k => line(TE.GOALS[k].name, TE.prob(TE.goalP(me, k)), was(TE.goalP(me, k), TE.goalP(ba, k)))).join('')}${line('Puntos finales', f1(me.exp_pts), delta(me.exp_pts, ba.exp_pts, '', 1))}${line('Puesto medio', f1(me.exp_pos), n && Math.abs(me.exp_pos - ba.exp_pos) >= 0.05 ? `<span class="${me.exp_pos < ba.exp_pos ? 'up' : 'down'}">antes ${f1(ba.exp_pos)}</span>` : '')}</dl>
-      <h3>Puesto final</h3><div class="poshist" role="img" aria-label="Puesto más probable: ${ord(me.pos_probs.indexOf(Math.max(...me.pos_probs)) + 1)}">${me.pos_probs.map((p, i) => `<div data-tip="${ord(i + 1)}: ${bars[i] || p <= 0 ? bars[i] : '<1'} %${n ? `<br>Sin fijar nada: ${bars0[i] || ba.pos_probs[i] <= 0 ? bars0[i] : '<1'} %` : ''}"><span>${bars[i] || ''}</span><i class="${i < 3 ? 'pod' : ''}" style="height:${p / mx * 80}px"></i><b>${i + 1}</b></div>`).join('')}</div>
-      <p class="note">Probabilidad en %. En dorado, el top 3.${n ? ' Puede salir algo menos que en «Partidos clave»: allí ganar cuenta además como señal de que somos mejores, y aquí solo se fija el resultado.' : ''}</p>
+      <h3>Puesto final</h3><div class="poshist" role="img" aria-label="Puesto más probable: ${ord(me.pos_probs.indexOf(Math.max(...me.pos_probs)) + 1)}">${me.pos_probs.map((p, i) => `<div data-tip="${ord(i + 1)}: ${bars[i] || p <= 0 ? bars[i] : '<1'} %${n ? `<br>Sin fijar nada: ${bars0[i] || ba.pos_probs[i] <= 0 ? bars0[i] : '<1'} %` : ''}"><span>${bars[i] || ''}</span><i class="${i < 3 ? 'pod' : ''}" style="height:${p / mx * 56}px"></i><b>${i + 1}</b></div>`).join('')}</div>
+      <p class="note">Probabilidad en %. En dorado, el top 3.${n ? ' Puede salir algo menos que en «Claves»: allí ganar cuenta además como señal de que somos mejores.' : ''}</p>
       ${busy}
       ${movers(r, b)}${n && !S.running ? `<div class="actions"><button class="btn main" type="button" id="sshare">${TE.ico('share')}Compartir</button><button class="btn" type="button" id="save">Guardar para comparar</button></div>` : ''}${saved()}
-      ${TE.more('Cómo queda la tabla', `<table class="compact"><thead><tr><th>Equipo</th><th class="n">Puntos</th><th class="n">Top 3</th></tr></thead><tbody>${r.table.map(x => `<tr class="${x.team === TE.FOCUS ? 'me' : ''}"><td>${TE.teamLink(x.team)}</td><td class="n">${f1(x.exp_pts)}</td><td class="n">${TE.prob(x.p_podium)}</td></tr>`).join('')}</tbody></table>`)}`;
+      ${TE.more('Cómo queda la tabla', `<table class="t low"><thead><tr><th>Equipo</th><th class="n">Puntos</th><th class="n">Top 3</th></tr></thead><tbody>${r.table.map(x => `<tr class="${x.team === TE.FOCUS ? 'me' : ''}"><td><a class="who" href="${TE.teamHref(x.team)}">${TE.badge(x.team, 'sm')}<span>${esc(TE.short(x.team))}</span></a></td><td class="n">${f1(x.exp_pts)}</td><td class="n">${TE.prob(x.p_podium)}</td></tr>`).join('')}</tbody></table>`)}`;
   }
 
   /* A quién más le cambia el final de liga lo que hemos fijado. Por debajo de punto y medio es ruido del sorteo. */
   function movers(r, b) {
     if (!count()) return '';
     const xs = r.table.filter(x => x.team !== TE.FOCUS).map(x => ({ t: x.team, z: TE.goalP(x), a: TE.goalP(b.table.find(y => y.team === x.team)) })).filter(x => Math.abs(x.z - x.a) >= 0.015 && TE.prob(x.z) !== TE.prob(x.a)).sort((x, y) => Math.abs(y.z - y.a) - Math.abs(x.z - x.a)).slice(0, 6);
-    const list = (l, a) => a.length ? `<h3>${l}</h3><ul class="rows tight">${a.map(x => `<li><span class="grow">${TE.teamLink(x.t)}</span><span class="ft"><small>${TE.prob(x.a)}</small>${TE.ico('right')}<b>${TE.prob(x.z)}</b></span></li>`).join('')}</ul>` : '';
+    const list = (l, a) => a.length ? `<h3>${l}</h3><ul class="rows">${a.map(x => `<li><span class="grow">${TE.teamLink(x.t)}</span><span class="ft"><small>${TE.prob(x.a)}</small>${TE.ico('right')}<b>${TE.prob(x.z)}</b></span></li>`).join('')}</ul>` : '';
     return list('Pierden opciones', xs.filter(x => x.z < x.a)) + list('Ganan opciones', xs.filter(x => x.z > x.a));
   }
   function shareText() {
@@ -102,7 +105,7 @@
 
   function saved() {
     if (!S.saved.length) return '';
-    return `<h3>Escenarios guardados</h3><table class="compact"><thead><tr><th>Escenario</th><th class="n">Top 3</th><th class="n">Campeón</th><th><span class="sr">Acciones</span></th></tr></thead><tbody>${S.saved.map((x, i) => `<tr><td><button class="link" type="button" data-load="${i}">${esc(x.name)}</button></td>${x.at === D.league.meta.generated_at ? `<td class="n">${TE.prob(x.podium)}</td><td class="n">${TE.prob(x.title)}</td>` : '<td class="n" colspan="2">datos antiguos, púlsalo</td>'}<td class="n"><button class="link" type="button" data-del="${i}" aria-label="Borrar ${esc(x.name)}">Borrar</button></td></tr>`).join('')}</tbody></table>`;
+    return `<h3>Escenarios guardados</h3><table class="t low"><thead><tr><th>Escenario</th><th class="n">Top 3</th><th class="n">Campeón</th><th><span class="sr">Acciones</span></th></tr></thead><tbody>${S.saved.map((x, i) => `<tr><td><button class="link" type="button" data-load="${i}">${esc(x.name)}</button></td>${x.at === D.league.meta.generated_at ? `<td class="n">${TE.prob(x.podium)}</td><td class="n">${TE.prob(x.title)}</td>` : '<td class="n" colspan="2">datos antiguos, púlsalo</td>'}<td class="n"><button class="link" type="button" data-del="${i}" aria-label="Borrar ${esc(x.name)}">Borrar</button></td></tr>`).join('')}</tbody></table>`;
   }
   function store() { try { localStorage.setItem(KEY, JSON.stringify(S.saved)); } catch (e) { /* sin almacenamiento: se conservan hasta cerrar */ } }
 
