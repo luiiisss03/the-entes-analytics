@@ -9,6 +9,17 @@
   // ------------------------------------------------------------ formato
   const dec = TE.dec = (v, d) => (+v).toFixed(d).replace('.', ',').replace('-', '−');
   TE.pct = (p, d = 0) => p == null ? '—' : p > 0 && p < 0.005 ? '<1\u00a0%' : p > 0.995 && p < 1 ? '>99\u00a0%' : dec(p * 100, d) + '\u00a0%';
+  /* Reparte `total` en enteros sin que se pierda ni sobre nada (restos mayores): 60,5 + 7,6 + 31,9 -> 60 + 8 + 32.
+     Todo lo que se lea como partes de un todo pasa por aquí; redondear cada cifra por su lado daba 99 o 101. */
+  TE.split = (ps, total = 100) => {
+    const s = ps.reduce((a, b) => a + b, 0) || 1, x = ps.map(p => p / s * total), n = x.map(Math.floor);
+    const left = Math.round(total - n.reduce((a, b) => a + b, 0));
+    x.map((v, i) => ({ i, r: v - n[i], v })).sort((a, b) => b.r - a.r || b.v - a.v).slice(0, left).forEach(o => n[o.i]++);
+    return n;
+  };
+  TE.pcts = ps => TE.split(ps).map((n, i) => n === 0 && ps[i] > 0 ? '<1\u00a0%' : n === 100 && ps[i] < 1 ? '>99\u00a0%' : n + '\u00a0%');
+  /* Probabilidad salida de una simulación: que no haya pasado nunca no significa que sea imposible. */
+  TE.prob = p => p == null ? '—' : p <= 0 ? '<1\u00a0%' : p >= 1 ? '>99\u00a0%' : TE.pct(p);
   TE.f1 = v => v == null ? '—' : dec(v, 1);
   TE.sign = v => v > 0 ? '+' + v : String(v).replace('-', '−');
   TE.ord = n => n + '.º';
@@ -39,6 +50,7 @@
     const home = m.home === t, o = { home, opp: home ? m.away : m.home, gf: home ? m.hg : m.ag, ga: home ? m.ag : m.hg };
     if (m.fc) {
       o.win = m.fc.p[home ? 0 : 2]; o.draw = m.fc.p[1]; o.loss = m.fc.p[home ? 2 : 0];
+      o.txt = TE.pcts(m.fc.p); if (!home) o.txt.reverse(); // ganar, empatar y perder, ya redondeados
       o.xf = m.fc.xg[home ? 0 : 1]; o.xa = m.fc.xg[home ? 1 : 0];
     }
     return o;
@@ -49,18 +61,23 @@
   TE.goalP = r => TE.goalKey() === 'title' ? r.p_title : r.p_podium;
   TE.ours = () => D.league.matches.filter(m => TE.isUs(m) && m.status === 'scheduled').sort((a, b) => a.round - b.round);
 
-  /* Resultado ajeno que más nos conviene en un partido. */
+  /* Qué nos conviene en un partido ajeno: los desenlaces que suben nuestras opciones y lo probables que son.
+     Se descarta lo que casi nunca pasa (menos de una vez de cada cuatro) y lo que no movería la cifra que se ve. */
   TE.wish = m => {
-    const x = TE.impact(m.id), g = TE.goalKey(); if (!x) return null;
-    const v = ['home', 'draw', 'away'].map(k => ({ k, n: x['n_' + k], p: x[`${g}_if_${k}`] })).filter(o => o.p != null).sort((a, b) => b.p - a.p);
-    if (v.length < 2) return null;
-    const best = v[0], worst = v[v.length - 1];
-    // si la diferencia cabe en el error de la simulación, no hay nada que recomendar
-    const se = Math.sqrt(best.p * (1 - best.p) / best.n + worst.p * (1 - worst.p) / worst.n);
-    if (best.p - worst.p < 3 * se) return null;
-    return { m, best: best.p, worst: worst.p, swing: best.p - worst.p,
-      txt: best.k === 'draw' ? 'empate' : 'gana ' + TE.short(best.k === 'home' ? m.home : m.away) };
+    const x = TE.impact(m.id), g = TE.goalKey(); if (!x || !m.fc) return null;
+    const now = TE.goalP(TE.pred(TE.FOCUS)), whole = TE.split(m.fc.p);
+    const good = ['home', 'draw', 'away'].map((k, i) => ({ k, n: x['n_' + k], p: x[`${g}_if_${k}`], odds: m.fc.p[i], shown: whole[i] })).filter(o => o.p != null && o.p > now);
+    if (!good.length || good.length === 3) return null;
+    const n = sum(good.map(o => o.n)), then = sum(good.map(o => o.n * o.p)) / n, odds = sum(good.map(o => o.odds)), gain = then - now;
+    // si la mejora cabe en el error de la simulación, no hay nada que recomendar
+    if (odds < TE.MIN_ODDS || gain < 3 * Math.sqrt(then * (1 - then) / n) || TE.pct(then) === TE.pct(now)) return null;
+    const h = TE.short(m.home), a = TE.short(m.away);
+    const txt = { home: `gane ${h}`, draw: 'empaten', away: `gane ${a}`, 'home+draw': `no gane ${a}`, 'draw+away': `no gane ${h}`, 'home+away': 'no empaten' }[good.map(o => o.k).join('+')];
+    return { m, now, then, odds, value: odds * gain, txt, shown: sum(good.map(o => o.shown)) + '\u00a0%' };
   };
+  TE.MIN_ODDS = 0.25;
+  TE.wishRow = (x, round) => `<li><span class="grow">${esc(TE.short(x.m.home))} – ${esc(TE.short(x.m.away))}<small>${round ? `Jornada ${x.m.round} · que` : 'Que'} ${esc(x.txt)} <span class="nb">(posible al ${x.shown})</span></small></span><span class="ft"><small>${TE.pct(x.now)}</small>${TE.ico('right')}<b>${TE.pct(x.then)}</b></span></li>`;
+  TE.wishes = (ms, n) => ms.filter(m => m.status === 'scheduled' && !TE.isUs(m)).map(TE.wish).filter(Boolean).sort((a, b) => b.value - a.value).slice(0, n);
 
   // ------------------------------------------------------------ comparación con la liga
   const TRAITS = [
@@ -104,7 +121,8 @@
       if (a.scored_first.n >= 4 && a.scored_first.w === a.scored_first.n) add(true, 'Si marca primero, gana', `${a.scored_first.w} de ${a.scored_first.n} partidos`);
       if (a.conceded_first.n >= 3 && a.conceded_first.w === 0) add(false, 'Si encaja primero, no remonta', `0 victorias en ${a.conceded_first.n} partidos`);
       const gf = sum(a.gf_bucket), ga = sum(a.ga_bucket);
-      if (gf >= 10 && last(a.gf_bucket) / gf >= 0.33) add(true, 'Peligro al final', `el ${TE.pct(last(a.gf_bucket) / gf)} de sus goles llega desde el 41’`);
+      const late = TE.teams().map(agg).filter(Boolean).map(x => last(x.gf_bucket) / x.matches_with_acta);
+      if (gf >= 10 && last(a.gf_bucket) / gf >= 0.33 && last(a.gf_bucket) / a.matches_with_acta >= sum(late) / late.length) add(true, 'Peligro al final', `el ${TE.pct(last(a.gf_bucket) / gf)} de sus goles llega desde el 41’`);
       if (ga >= 10 && last(a.ga_bucket) / ga >= 0.33) add(false, 'Se cae al final', `el ${TE.pct(last(a.ga_bucket) / ga)} de lo que encaja llega desde el 41’`);
     }
     const gap = TE.trait(TRAITS[0], t).rank - TE.row(t).pos;
@@ -127,18 +145,16 @@
   /* Barra victoria / empate / derrota siempre desde el punto de vista de un equipo. */
   TE.wdl = (s, flip) => { // flip: coloca nuestra victoria a la derecha, bajo nuestro nombre
     const o = [['w', 'Ganamos', s.win], ['d', 'Empate', s.draw], ['l', 'Perdemos', s.loss]]; if (flip) o.reverse();
-    const v = o.map(x => x[2]), names = o.map(x => x[1]);
-    return `<div class="wdl" role="img" aria-label="${names.map((n, i) => `${n} ${TE.pct(v[i])}`).join(', ')}">
+    const v = o.map(x => x[2]), names = o.map(x => x[1]), t = TE.pcts(v);
+    return `<div class="wdl" role="img" aria-label="${names.map((n, i) => `${n} ${t[i]}`).join(', ')}">
       <div class="wdl-bar">${v.map((p, i) => `<i class="${o[i][0]}" style="flex:${p}"></i>`).join('')}</div>
-      <div class="wdl-leg">${v.map((p, i) => `<span><b>${TE.pct(p)}</b> ${names[i]}</span>`).join('')}</div></div>`;
+      <div class="wdl-leg">${v.map((_, i) => `<span><b>${t[i]}</b><i class="${o[i][0]}"></i>${names[i]}</span>`).join('')}</div></div>`;
   };
   /* Dos extremos de una probabilidad: qué queda si sale mal y si sale bien. */
   TE.swing = (lo, hi, max, a = 'si perdemos', b = 'si ganamos') => {
     const x = v => Math.min(100, v / max * 100);
     return `<div class="swing" role="img" aria-label="${TE.pct(lo)} ${a}, ${TE.pct(hi)} ${b}"><span>${TE.pct(lo)}</span><div><i style="left:${x(lo)}%;width:${x(hi) - x(lo)}%"></i></div><b>${TE.pct(hi)}</b></div>`;
   };
-  /* De la opción que peor nos viene a la que mejor, en probabilidad de objetivo. */
-  TE.fromTo = x => `<span class="ft"><small>${TE.pct(x.worst)}</small>${TE.ico('right')}<b>${TE.pct(x.best)}</b></span>`;
   TE.results = (ms, t) => `<ul class="rows">${ms.map(m => { const x = TE.matchOf(t, m), link = x && TE.report(x.id); return `<li>${TE.matchLink(x || {}, `<i class="f ${m.r}" title="${RES[m.r]}">${m.r}</i><span class="grow">${esc(TE.short(m.opp))}<small>Jornada ${m.round}${m.admin ? ' · resultado administrativo' : ''}</small></span><b class="score">${m.gf}–${m.ga}</b>${link ? TE.ico('right') : ''}`, 'rowlink')}</li>`; }).join('')}</ul>`;
   TE.seg = (id, opts, cur, label) => `<div class="seg" id="${id}" role="group" aria-label="${label}">${opts.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === cur}">${l}</button>`).join('')}</div>`;
   TE.onSeg = (id, fn) => { const el = TE.$('#' + id); if (el) el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b.dataset.k); }); };
@@ -204,6 +220,7 @@
 
   // ------------------------------------------------------------ jugadores
   TE.players = t => (D.players?.players || []).filter(p => !t || p.team === t);
+  TE.ruling = s => esc(String(s || '').replace(/\s*\(\d+\)/g, '')); // «Cinco (5) partidos» -> «Cinco partidos»
   TE.suspended = t => (D.players?.sanctions || []).filter(x => x.team === t && x.pending_est > 0);
 
   // ------------------------------------------------------------ carga

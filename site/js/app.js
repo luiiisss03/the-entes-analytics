@@ -22,7 +22,10 @@
     $('#tabs').innerHTML = link(false); $('#bnav').innerHTML = link(true);
     try { $('#app').innerHTML = view(arg, sub); if (view.after) view.after(arg); } catch (e) { console.error(e); $('#app').innerHTML = `<h1>No se puede mostrar esta pantalla</h1><p>Recarga la página. Si sigue igual, avisa a quien lleva la web.</p>`; }
     const h = $('#app h1'); document.title = (r[0] && h ? h.textContent + ' · ' : '') + 'THE ENTES';
-    const sn = $('#app .subnav [aria-current]'); if (sn) sn.parentNode.scrollLeft = sn.offsetLeft - 40;
+    const sn = $('#app .subnav [aria-current]'); if (sn) { // el difuminado solo avisa cuando de verdad quedan pestañas a la derecha
+      const nav = sn.parentNode, edge = () => nav.classList.toggle('fade', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4);
+      nav.scrollLeft = sn.offsetLeft - 40; nav.addEventListener('scroll', edge, { passive: true }); edge();
+    }
     if (stay) window.scrollTo(0, y); else { window.scrollTo(0, 0); if (TE.ready && h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
     TE.ready = true;
   };
@@ -43,7 +46,7 @@
   });
   let w = window.innerWidth, rt;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (window.innerWidth !== w && TE.ready) { w = window.innerWidth; TE.render(true); } }, 200); });
-  /* Cambio de pantalla con fundido donde el navegador lo admite. */
+  /* Cambio de pantalla: la nueva aparece con un fundido corto, sin mezclarse con la anterior, donde el navegador lo admite. */
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function go() { if (document.startViewTransition && !calm.matches && !document.hidden) document.startViewTransition(() => TE.render()); else TE.render(); }
   TE.C.init();

@@ -59,7 +59,7 @@
   TE.matchText = m => {
     const ref = TE.isUs(m) ? TE.FOCUS : m.home, s = TE.story(m, ref), c = TE.isUs(m) && TE.oddsChange(m), sc = TE.scorersOf(m, ref);
     return [`*${TE.short(m.home)} ${m.hg}–${m.ag} ${TE.short(m.away)}*`, `Jornada ${m.round}`, '', ...(sc.length ? [`Goles de ${TE.short(ref)}: ${sc.map(x => TE.person(x.p.name) + (x.n > 1 ? ` (${x.n})` : '')).join(', ')}`] : []),
-      ...(s ? [`Al descanso: ${m.home === ref ? s.ht.join('–') : s.ht.slice().reverse().join('–')}`] : []), ...(c ? [`Opciones de ${TE.goalName()}: ${pct(c[0])} → ${pct(c[1])}`] : []), '', location.href.split('#')[0] + '#/partido/' + encodeURIComponent(m.id)].join('\n');
+      ...(s ? [`Al descanso: ${m.home === ref ? s.ht.join('–') : s.ht.slice().reverse().join('–')}`] : []), ...(c ? [`Opciones de ${TE.goalName()}: ${pct(c[0]) === pct(c[1]) ? pct(c[1]) : `${pct(c[0])} → ${pct(c[1])}`}`] : []), '', location.href.split('#')[0] + '#/partido/' + encodeURIComponent(m.id)].join('\n');
   };
   TE.share = async text => { if (navigator.share) { try { await navigator.share({ text }); } catch (e) { /* cancelado por el usuario */ } } else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); };
 })();

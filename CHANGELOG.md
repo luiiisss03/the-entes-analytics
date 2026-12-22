@@ -1,6 +1,28 @@
 # Cambios
 
-## 2.0.0 (rama `mejora/entes-2.0`, sin desplegar)
+## 2.0.1 (rama `mejora/coherencia-movil`, sin desplegar)
+
+### Cifras coherentes
+- Ganar, empatar y perder suman siempre 100 y son iguales en todas las pantallas. Antes se redondeaba cada cifra por su lado: 35 de los 141 partidos pendientes sumaban 99 o 101.
+- El simulador parte de la misma probabilidad que Inicio y Carrera. Antes variaba hasta un punto por hacer menos simulaciones.
+- Lo que no ha salido en ninguna simulación se muestra como «<1 %», no como «0 %», y al revés con «>99 %».
+- El calendario muestra también la probabilidad de empate.
+
+### Partidos ajenos realistas
+- Solo aparecen resultados con al menos un 25 % de posibilidades, ordenados por lo que de verdad aportan (probabilidad por mejora), con su probabilidad al lado.
+- Se dice el resultado completo que conviene («que no gane PEDALOS») en lugar de un «empate» suelto.
+- «Peligro al final» exige marcar por encima de la media en ese tramo, y un tramo solo se destaca si gana por dos goles o más.
+
+### Móvil
+- Los nombres de los equipos ya no se parten por la mitad.
+- Simulador: botones a todo el ancho, primero los cinco próximos partidos y se abre en la jornada que toca.
+- Sanciones: primero quién no puede jugar; las cumplidas y los partidos del equipo retirado quedan plegados.
+- Comprobado de 320 a 1440 px: sin desbordes, palabras partidas, texto con poco contraste ni botones pequeños.
+
+### Quitado
+- Notas del entrenador.
+
+## 2.0.0 (publicada el 22/12/2026)
 
 ### Estadística
 - Validación anidada por temporadas. Se publica por separado el rendimiento independiente y el obtenido dentro de la muestra.
@@ -39,7 +61,6 @@
 - **Cara a cara** entre dos equipos cualesquiera, minutos en los que coincide que uno marca y el otro encaja, y enfrentamientos de todas las temporadas.
 - **Informe de cada partido con acta:** marcador minuto a minuto, goles, alineaciones, tarjetas y cómo cambiaron las opciones de podio.
 - **Primer gol, remontadas, goles por parte y jugadores en cada acta** de los 15 equipos.
-- **Notas del entrenador**, guardadas solo en el dispositivo.
 - El simulador pasa a estar dentro de Carrera. Los cambios se leen como «antes 25 %» en lugar de «pt».
 - Estilo nuevo: paneles suaves, barra flotante en el móvil y fundido entre pantallas.
 
