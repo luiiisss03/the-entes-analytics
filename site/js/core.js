@@ -59,6 +59,33 @@
   TE.goalKey = () => D.analysis.race.goal === 'title' ? 'title' : 'podium';
   TE.goalName = () => TE.goalKey() === 'title' ? 'título' : 'podio';
   TE.goalP = r => TE.goalKey() === 'title' ? r.p_title : r.p_podium;
+  /* Qué toca hoy: preparar el partido, seguir la jornada o leer lo que ha pasado. */
+  TE.now = () => new Date();
+  TE.days = d => Math.round((new Date(d + 'T12:00:00') - new Date(TE.now().toDateString() + ' 12:00')) / 864e5);
+  TE.phase = () => {
+    const nm = D.analysis.next_match, d = nm && TE.match(nm.match.id).date, m = TE.lastOurs();
+    if (m && m.date && TE.days(m.date) >= -1) return 'after'; // el día del partido y el siguiente
+    return d && TE.days(d) <= 0 ? 'matchday' : 'week';
+  };
+  TE.wide = () => window.innerWidth >= 900;
+  TE.forecast = id => D.history?.matches?.matches?.[id];
+  /* Reparte `total` según unos pesos sin pasar del tope de cada parte. */
+  TE.shareOut = (total, w, cap) => {
+    const out = w.map(() => null); let left = total, open = w.map((_, i) => i);
+    while (open.length) {
+      const s = sum(open.map(i => w[i])), over = open.filter(i => left * w[i] / s > cap[i]);
+      if (!over.length) { TE.split(open.map(i => w[i]), left).forEach((v, j) => { out[open[j]] = v; }); break; }
+      over.forEach(i => { out[i] = cap[i]; left -= cap[i]; }); open = open.filter(i => out[i] == null);
+    }
+    return out;
+  };
+  /* Podio o título sin predicciones: se calcula una vez por cada actualización de datos. */
+  let exact;
+  TE.exact = () => {
+    const at = D.league.meta.generated_at; if (exact && exact.at === at) return exact;
+    const P = D.model.sim_params, base = Object.fromEntries(Object.entries(P.base).filter(([t]) => TE.teams().includes(t)).map(([t, b]) => [t, b.points]));
+    return exact = { at, podium: window.Exact.race(base, P.remaining, TE.FOCUS, 3), title: window.Exact.race(base, P.remaining, TE.FOCUS, 1) };
+  };
   TE.ours = () => D.league.matches.filter(m => TE.isUs(m) && m.status === 'scheduled').sort((a, b) => a.round - b.round);
 
   /* Qué nos conviene en un partido ajeno: los desenlaces que suben nuestras opciones y lo probables que son.
@@ -140,6 +167,8 @@
   TE.more = (label, body) => `<details class="more"><summary>${label}</summary><div>${body}</div></details>`;
   const RES = { G: 'Ganado', E: 'Empatado', P: 'Perdido' };
   TE.form = arr => `<span class="form" role="img" aria-label="Últimos resultados: ${arr.map(r => RES[r]).join(', ')}">${arr.map(r => `<i class="f ${r}">${r}</i>`).join('')}</span>`;
+  /* Apartado plegable que ya dice lo importante en el título. En el ordenador sale abierto: hay sitio. */
+  TE.fold = (title, value, body, o = {}) => `<details class="sec fold" ${o.open || TE.wide() ? 'open' : ''}><summary><h2>${title}</h2><span>${value}</span>${TE.ico('down')}</summary><div>${body}${o.src ? `<p class="srcl">${TE.src(o.src)}</p>` : ''}</div></details>`;
   TE.empty = t => `<p class="empty">${t}</p>`;
 
   /* Barra victoria / empate / derrota siempre desde el punto de vista de un equipo. */
@@ -169,7 +198,7 @@
   TE.shirt = (n, t, cls = '') => `<span class="shirt ${t === TE.FOCUS ? 'us' : ''} ${cls}" role="img" aria-label="${n == null ? 'Sin dorsal' : 'Dorsal ' + esc(n)}"><svg viewBox="0 0 44 40" aria-hidden="true"><path d="M15 2 4 7 1 17l8 3v18h26V20l8-3-3-10-11-5c-2 5-12 5-14 0z"/></svg><b>${n == null ? '–' : esc(n)}</b></span>`;
 
   // ------------------------------------------------------------ selector (sustituye a los desplegables del sistema)
-  const ICO = { swap: '<path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>', down: '<path d="m6 9 6 6 6-6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="m5 12 5 5 9-10"/>', left: '<path d="m15 6-6 6 6 6"/>', right: '<path d="m9 6 6 6-6 6"/>', share: '<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>', cal: '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>' };
+  const ICO = { swap: '<path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>', down: '<path d="m6 9 6 6 6-6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="m5 12 5 5 9-10"/>', left: '<path d="m15 6-6 6 6 6"/>', image: '<path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.2"/>', save: '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>', right: '<path d="m9 6 6 6-6 6"/>', share: '<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>', cal: '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>' };
   TE.ico = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
   /* items: [{ id, html, text, on, group }]. Hoja inferior en el móvil y ventana en el ordenador. */
   TE.sheet = function ({ title, items, onPick, search }) {
@@ -220,22 +249,55 @@
 
   // ------------------------------------------------------------ jugadores
   TE.players = t => (D.players?.players || []).filter(p => !t || p.team === t);
+  /* Partidos de un equipo con alineación en el acta, por fecha, y quién consta en cada uno. */
+  TE.sheets = t => {
+    const by = {}; TE.players(t).forEach(p => p.log.forEach(l => { (by[l.j] = by[l.j] || new Map()).set(p.id, l); }));
+    return Object.entries(by).map(([j, who]) => ({ round: +j, who, m: TE.matchOf(t, { round: +j }) })).filter(x => x.m).sort((a, b) => (a.m.date || '').localeCompare(b.m.date || '') || a.round - b.round);
+  };
+  /* Rachas de un jugador: partidos seguidos marcando (de los suyos) y seguidos sin constar (de los de su equipo). */
+  TE.runs = (p, sheets = TE.sheets(p.team)) => {
+    const tail = (a, f) => { let n = 0; while (n < a.length && f(a[a.length - 1 - n])) n++; return n; };
+    return { scoring: tail(sheets.filter(s => s.who.has(p.id)), s => s.who.get(p.id).g > 0), away: tail(sheets, s => !s.who.has(p.id)) };
+  };
+  /* Un cuadro por partido, los diez últimos: lleno si consta en el acta, con el número si marcó. */
+  TE.strip = (p, sheets = TE.sheets(p.team)) => {
+    const xs = sheets.slice(-10), n = xs.filter(s => s.who.has(p.id)).length;
+    return `<span class="strip" role="img" aria-label="Consta en ${n} de los últimos ${TE.plural(xs.length, 'partido', 'partidos')}">${xs.map(s => { const l = s.who.get(p.id); return `<i class="${l ? 'on' : ''}" data-tip="Jornada ${s.round}, ${esc(TE.short(s.m.home === p.team ? s.m.away : s.m.home))}: ${l ? (l.g ? TE.plural(l.g, 'gol', 'goles') : 'vino, sin marcar') : 'no consta'}">${l && l.g ? l.g : ''}</i>`; }).join('')}</span>`;
+  };
+  TE.stripNote = 'Cada cuadro es un partido, del más antiguo al último: lleno si consta en el acta y con el número si marcó.';
   TE.ruling = s => esc(String(s || '').replace(/\s*\(\d+\)/g, '')); // «Cinco (5) partidos» -> «Cinco partidos»
   TE.suspended = t => (D.players?.sanctions || []).filter(x => x.team === t && x.pending_est > 0);
 
   // ------------------------------------------------------------ carga
   TE.load = async function () {
-    const files = { league: 'league', model: 'model', predictions: 'pred', analysis: 'analysis', history: 'history', status: 'status', players: 'players', reports: 'reports' };
-    const v = Date.now() / 3.6e6 | 0;
+    const net = download(), old = await saved();
+    let got = old ? await Promise.race([net, new Promise(ok => setTimeout(ok, 6000))]) : await net; // con una copia a mano no se espera más
+    if (old && (!got || got.failed)) {
+      if (!got) net.then(n => { if (!n.failed) { use(n.data); if (TE.onFresh) TE.onFresh(); } });
+      got = { data: await old.json(), old: true };
+    }
+    use(got.data, got.old);
+  };
+  const files = { league: 'league', model: 'model', predictions: 'pred', analysis: 'analysis', history: 'history', status: 'status', players: 'players', reports: 'reports' };
+  const BOX = 'entes-datos', KEY = 'data/ultimos.json';
+  const saved = async () => { try { return window.caches && await (await caches.open(BOX)).match(KEY); } catch (e) { return null; } };
+  /* Baja todos los ficheros, preguntando siempre a la red: así se sabe si no hay conexión. Solo se guarda una copia si han llegado todos: nunca se mezclan dos actualizaciones. */
+  async function download() {
+    const v = Date.now() / 3.6e6 | 0, data = {}; let failed = false;
     await Promise.all(Object.entries(files).map(async ([f, k]) => {
-      try { const r = await fetch(`data/${f}.json?v=${v}`); D[k] = r.ok ? await r.json() : null; } catch (e) { D[k] = null; }
+      try { const r = await fetch(`data/${f}.json?v=${v}`, { cache: 'no-cache' }); data[k] = r.ok ? await r.json() : null; if (!r.ok) failed = true; } catch (e) { data[k] = null; failed = true; }
     }));
-    if (!D.league || !D.pred || !D.analysis || !D.model) throw new Error('faltan datos');
+    if (!failed && window.caches) { try { await (await caches.open(BOX)).put(KEY, new Response(JSON.stringify(data))); } catch (e) { /* sin sitio o en privado: funciona igual con conexión */ } }
+    return { data, failed };
+  }
+  function use(data, old) {
+    if (!data.league || !data.pred || !data.analysis || !data.model) throw new Error('faltan datos');
+    Object.assign(D, data); TE.offline = !!old; TE.loadedAt = Date.now();
     TE.FOCUS = D.league.meta.team;
     D.league.teams.forEach(t => {
       SHORT[t.name] = t.short;
       const s = t.short.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       CODE[t.name] = s; BY_CODE[s] = t.name;
     });
-  };
+  }
 })();

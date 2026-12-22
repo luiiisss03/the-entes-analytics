@@ -32,9 +32,9 @@
 
   function status() {
     const st = D.status || {}, upd = st.updated_at || D.league.meta.generated_at, seen = st.checked_at || upd;
-    const old = (Date.now() - new Date(seen)) / 3.6e6, stale = st.ok === false || old > 36, el = $('#upd');
+    const old = (Date.now() - new Date(seen)) / 3.6e6, stale = TE.offline || st.ok === false || old > 36, el = $('#upd');
     el.classList.toggle('stale', stale);
-    el.innerHTML = `<i></i><span><span class="lbl">${stale ? 'Datos sin actualizar desde el' : 'Actualizado el'} </span>${TE.dateTime(seen)}</span>`;
+    el.innerHTML = `<i></i><span>${TE.offline ? '<b>Sin conexión</b>' : `<span class="lbl">${stale ? 'Datos sin actualizar desde el' : 'Actualizado el'} </span>`}${TE.dateTime(seen)}</span>`;
     el.setAttribute('data-tip', `Último cambio en los datos: ${TE.dateTime(upd)}<br>Última comprobación: ${TE.dateTime(seen)}`);
     $('#comp').textContent = `Temporada ${D.league.meta.season}`;
     $('#foot').innerHTML = `<p>Datos: Federación de Fútbol de Madrid, delegación de Fuenlabrada.</p><p>${TE.src('off')} lo publica la Federación. ${TE.src('calc')} sale de resultados y actas. ${TE.src('pred')} es una estimación.</p>`;
@@ -46,9 +46,17 @@
   });
   let w = window.innerWidth, rt;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (window.innerWidth !== w && TE.ready) { w = window.innerWidth; TE.render(true); } }, 200); });
-  /* Cambio de pantalla: la nueva aparece con un fundido corto, sin mezclarse con la anterior, donde el navegador lo admite. */
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  function go() { if (document.startViewTransition && !calm.matches && !document.hidden) document.startViewTransition(() => TE.render()); else TE.render(); }
+  /* Cambio de pantalla: se pinta al momento y aparece con un fundido corto (en css, y sin él si se pide menos movimiento). */
+  function go() { const a = $('#app'); a.classList.remove('in'); TE.render(); void a.offsetWidth; a.classList.add('in'); }
+  /* Datos nuevos sin recargar: al recuperar la conexión o al volver a la web pasado un rato. */
+  const refresh = () => { status(); TE.render(true); };
+  let busy = false;
+  function reload() { if (busy || !TE.ready || document.querySelector('dialog[open]')) return; busy = true; const was = D.league.meta.generated_at, off = TE.offline; TE.load().then(() => { if (TE.offline !== off || D.league.meta.generated_at !== was) refresh(); else status(); }).catch(() => {}).finally(() => { busy = false; }); }
+  TE.onFresh = refresh;
+  window.addEventListener('online', reload);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - TE.loadedAt > 15 * 6e4) reload(); });
+  /* Copia para abrir sin cobertura. En el ordenador de desarrollo solo con ?sw, para no ver código antiguo. */
+  if ('serviceWorker' in navigator && (location.hostname !== 'localhost' || /[?&]sw/.test(location.search))) navigator.serviceWorker.register('sw.js?v=' + TE.VERSION).catch(e => console.warn('Sin copia para usar sin conexión:', e.message));
   TE.C.init();
   TE.load().then(() => { status(); TE.render(); window.addEventListener('hashchange', go); })
     .catch(e => { console.error(e); $('#app').innerHTML = '<h1>No se han podido cargar los datos</h1><p>Comprueba la conexión y recarga la página.</p>'; });
