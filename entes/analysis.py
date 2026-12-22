@@ -7,6 +7,7 @@ import math
 
 import numpy as np
 
+from . import league
 from .common import short_name
 from .model import Fit, match_forecast
 
@@ -131,6 +132,21 @@ def season_finishes(seasons: list[dict], team: str) -> list[dict]:
         if row:
             out.append({"season": s["season"], "pos": row["pos"], "points": row["points"], "played": row["played"],
                         "gf": row["gf"], "ga": row["ga"], "n_teams": len(s["standings"])})
+    return out
+
+
+def season_pace(seasons: list[dict], cfg: dict, rnd: int) -> dict[str, list[dict]]:
+    """Puntos de cada equipo tras la misma jornada en las temporadas anteriores.
+
+    De las cerradas solo se descarga la clasificación final, así que se suman los resultados hasta esa jornada. Solo se da
+    si sumando toda la temporada salen los puntos oficiales: si no, hubo una sanción y no consta desde cuándo contaba."""
+    out: dict[str, list[dict]] = {}
+    for s in seasons[:-1]:
+        official = {r["team"]: r["points"] for r in s["standings"]}
+        whole = {r["team"]: r["points"] for r in league.compute_table(s["matches"], s["teams"], cfg)}
+        for r in league.compute_table([m for m in s["matches"] if m["round"] <= rnd], s["teams"], cfg):
+            if r["played"] and official.get(r["team"]) == whole[r["team"]]:
+                out.setdefault(r["team"], []).append({"season": s["season"], "points": r["points"], "played": r["played"]})
     return out
 
 
