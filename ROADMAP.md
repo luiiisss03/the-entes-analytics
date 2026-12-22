@@ -8,7 +8,7 @@
 - **Comprobar el horario en el primer domingo.** Si GitHub se salta demasiadas ejecuciones, añadir un disparador externo gratuito que llame a `workflow_dispatch`, con un token limitado a Actions de este repositorio.
 
 ## Siguiente
-- Escudos de los rivales: la Federación pone la misma imagen a todos. Hacen falta las imágenes.
+- Escudos reales de los once rivales que llevan una ilustración nuestra (y de RON BOLA, retirado). Hacen falta las imágenes.
 - Confirmar el orden de los desempates con el reglamento.
 - Actas de temporadas anteriores (hay 647 enlaces, sin comprobar): goleadores históricos y trayectorias. Publica más datos de jugadores: requiere autorización.
 - Informe en PDF.

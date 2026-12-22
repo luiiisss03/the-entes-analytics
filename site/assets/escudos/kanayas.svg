@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+<!-- Ilustración propia de THE ENTES, no es el escudo oficial del club. Un antifaz con media sonrisa. -->
+<defs><clipPath id="c"><path id="s" d="M50 3c12 8 27 11 41 10 3 38-4 69-41 84C13 82 6 51 9 13c14 1 29-2 41-10z" transform="translate(50 50) scale(0.89) translate(-50 -50)"/></clipPath></defs>
+<path d="M50 3c12 8 27 11 41 10 3 38-4 69-41 84C13 82 6 51 9 13c14 1 29-2 41-10z" fill="#17121f" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+<g clip-path="url(#c)"><path d="M0 0h100v100H0z" fill="#6c3fc4"/>
+<path d="M0 0h50v100H0z" fill="#7b4dd6"/>
+<path d="M13 37c12-8 27-7 37 1 10-8 25-9 37-1 0 18-8 28-19 28-9 0-14-6-18-12-4 6-9 12-18 12-11 0-19-10-19-28z" fill="#17121f"/>
+<g fill="#fff"><path d="M23 45c7-5 15-3 19 5-6 6-16 6-19-5zM77 45c-7-5-15-3-19 5 6 6 16 6 19-5z"/></g>
+<path d="M37 74c10 7 21 5 28-5" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+</g></svg>

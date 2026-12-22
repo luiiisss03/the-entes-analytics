@@ -191,9 +191,16 @@
   TE.chartW = (half = true) => { const w = Math.min(1120, window.innerWidth - 32); return Math.max(300, Math.round(half && window.innerWidth >= 900 ? (w - 48) / 2 : w)); };
 
   // ------------------------------------------------------------ identidad: escudos y dorsales
-  /* Tres letras de marcador. La Federación no publica los escudos: solo usamos el nuestro. */
+  /* La Federación no publica los escudos. REAL: el que usa cada club en su perfil. DRAWN: ilustraciones nuestras mientras no
+     tengamos el suyo; en su ficha y al pie se dice que no son oficiales. Al recibir uno, se guarda en assets/escudos/, se pasa
+     a REAL (también en sw.js) y se sube la versión en index.html. Un equipo sin escudo lleva sus tres letras. */
+  const REAL = { arsenalgas: 'webp', lortu: 'webp', malacopa: 'webp' };
+  const DRAWN = ['a-d-ron-bola', 'adn-versalles-loranca', 'bubble-ham', 'calacas-y-birras', 'dallas-maverick', 'hacen-dano', 'kanayas', 'la-charca', 'matuja', 'naranjitos', 'pedalos', 'sporting-davila'];
+  TE.drawn = t => DRAWN.includes(TE.slug(t));
+  TE.crest = t => { const s = TE.slug(t), ext = Object.hasOwn(REAL, s) ? REAL[s] : TE.drawn(t) ? 'svg' : ''; return t === TE.FOCUS ? 'assets/escudo-512.png' : ext && `assets/escudos/${s}.${ext}?v=${TE.VERSION || 0}`; };
   TE.code = t => { const w = TE.short(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().split(/[^A-Z0-9]+/).filter(x => x && !['LA', 'EL', 'LOS', 'LAS', 'THE'].includes(x)); return (w[0] || '?').slice(0, 3); };
   TE.badge = (t, cls = '') => t === TE.FOCUS ? `<span class="badge own ${cls}"><img src="assets/escudo.png" alt=""></span>`
+    : TE.crest(t) ? `<span class="badge pic ${cls}"><img src="${TE.crest(t)}" alt="" decoding="async"></span>`
     : `<span class="badge ${cls}" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M3 4h34v20c0 9-8 14-17 18C11 38 3 33 3 24z"/></svg><b>${esc(TE.code(t))}</b></span>`;
   TE.shirt = (n, t, cls = '') => `<span class="shirt ${t === TE.FOCUS ? 'us' : ''} ${cls}" role="img" aria-label="${n == null ? 'Sin dorsal' : 'Dorsal ' + esc(n)}"><svg viewBox="0 0 44 40" aria-hidden="true"><path d="M15 2 4 7 1 17l8 3v18h26V20l8-3-3-10-11-5c-2 5-12 5-14 0z"/></svg><b>${n == null ? '–' : esc(n)}</b></span>`;
 

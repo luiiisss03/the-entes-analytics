@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+<!-- Ilustración propia de THE ENTES, no es el escudo oficial del club. Un sombrero vaquero sobre una estrella. -->
+<defs><clipPath id="c"><path id="s" d="M10 8c9 4 17 4 24 0 5 4 11 5 16 5s11-1 16-5c7 4 15 4 24 0v40c0 26-16 40-40 49C26 88 10 74 10 48z" transform="translate(50 50) scale(0.89) translate(-50 -50)"/></clipPath></defs>
+<path d="M10 8c9 4 17 4 24 0 5 4 11 5 16 5s11-1 16-5c7 4 15 4 24 0v40c0 26-16 40-40 49C26 88 10 74 10 48z" fill="#f0cf96" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+<g clip-path="url(#c)"><path d="M0 0h100v100H0z" fill="#8a3f1d"/>
+<path d="M50.0 37.0L56.5 53.1L73.8 54.3L60.5 65.4L64.7 82.2L50.0 73.0L35.3 82.2L39.5 65.4L26.2 54.3L43.5 53.1z" fill="#f0cf96" stroke="#f0cf96" stroke-width="3" stroke-linejoin="round"/>
+<g stroke="#5b2710" stroke-width="2.5" stroke-linejoin="round"><path d="M32 45c1-17 6-24 12-24 3 0 4 3 6 3s3-3 6-3c6 0 11 7 12 24-9 5-27 5-36 0z" fill="#fff6e4"/><path d="M15 38c6 5 12 6 17 5 10 4 26 4 36 0 5 1 11 0 17-5-2 12-15 18-35 18S17 50 15 38z" fill="#fff6e4"/></g>
+<path d="M32.5 38.500c9 4.5 26 4.5 35 0l.6 6c-10 4-26 4-36 0z" fill="#5b2710"/>
+</g></svg>

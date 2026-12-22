@@ -96,6 +96,7 @@ GitHub desactiva los flujos programados tras 60 días sin actividad; los commits
 | Probar el acceso a la Federación | `python -m entes.ffm_web` (pide usuario y contraseña sin mostrarla; no la guarda) |
 | Ver la web en local | `python -m http.server 8765 --directory site` y abrir http://127.0.0.1:8765 |
 | Escudo | `site/assets/escudo.png` (256 px) y `escudo-512.png`, fondo transparente |
+| Escudos de los rivales | `site/assets/escudos/`; las listas `REAL` y `DRAWN` de `site/js/core.js` dicen cuál es el oficial y cuál una ilustración nuestra. Para cambiar uno: guardar la imagen, moverlo de lista, ponerlo en `site/sw.js` y subir `?v=` en `index.html` |
 | Colores del equipo | `colors.primary` en `config/config.json` |
 | Criterios de desempate | `tiebreak.order` y `tiebreak.confirmed` en `config/config.json` |
 | Partido anulado que se va a repetir | `overrides.match_status`, p. ej. `"2:A.D.N. VERSALLES-LORANCA:BUBBLES HAM": {"status": "scheduled"}` |

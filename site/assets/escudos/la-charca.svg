@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+<!-- Ilustración propia de THE ENTES, no es el escudo oficial del club. Una rana asomada al agua. -->
+<defs><clipPath id="c"><path id="s" d="M50 4a46 46 0 1 1 0 92 46 46 0 0 1 0-92z" transform="translate(50 50) scale(0.89) translate(-50 -50)"/></clipPath></defs>
+<path d="M50 4a46 46 0 1 1 0 92 46 46 0 0 1 0-92z" fill="#b5e34a" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+<g clip-path="url(#c)"><path d="M0 0h100v100H0z" fill="#0d5f6b"/>
+<g fill="#86cb2f"><circle cx="31" cy="33" r="13"/><circle cx="69" cy="33" r="13"/><ellipse cx="50" cy="54" rx="34" ry="24"/></g>
+<g fill="#fff"><circle cx="31" cy="32" r="8.5"/><circle cx="69" cy="32" r="8.5"/></g><g fill="#12262b"><circle cx="32.5" cy="33" r="4.5"/><circle cx="67.5" cy="33" r="4.5"/><circle cx="45" cy="46" r="1.6"/><circle cx="55" cy="46" r="1.6"/></g>
+<path d="M28 54c12 12 32 12 44 0" fill="none" stroke="#23580f" stroke-width="4" stroke-linecap="round"/>
+<path d="M0 72c8-5 12-5 20 0s12 5 20 0 12-5 20 0 12 5 20 0 12-5 20 0v30H0z" fill="#3cc0d0"/><path d="M0 84c8-5 12-5 20 0s12 5 20 0 12-5 20 0 12 5 20 0 12-5 20 0v20H0z" fill="#1c94a5"/>
+</g></svg>

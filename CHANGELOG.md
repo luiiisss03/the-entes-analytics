@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.1.1 (publicada el 22/12/2026)
+- Escudos en toda la web y en la imagen del partido. ARSENALGAS, LORTU y MALACOPA llevan el suyo; los otros doce son ilustraciones propias, y así se dice en la ficha de cada equipo, al pie y en la imagen.
+- Los escudos también se ven sin cobertura.
+- Prueba nueva que arranca la página entera: un fallo en la cabecera o en el pie dejaba la web vacía sin que ninguna prueba lo notara.
+
 ## 2.1.0 (publicada el 22/12/2026)
 
 ### Inicio

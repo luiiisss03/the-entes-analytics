@@ -83,6 +83,12 @@ const run = f => vm.runInContext(fs.readFileSync(path.join(SITE, 'js', f), 'utf8
   for (const [, f] of used) if (!sw.includes(`'${f}'`)) errors.push(`${f} no está en la copia sin conexión`);
   if (used.length < 10 || new Set(used.map(x => x[2])).size !== 1) errors.push('los ficheros de la página no llevan todos la misma versión');
   for (const [, f] of sw.matchAll(/'((?:js|css|assets)\/[^']+)'/g)) if (!fs.existsSync(path.join(SITE, f))) errors.push(`la copia sin conexión pide ${f}, que no existe`);
+  // escudos: cada equipo tiene el suyo, el fichero existe y está en la copia sin conexión; los dibujados se declaran
+  if (!hostile) for (const { name: t } of D0.league.teams) if (t !== TE.FOCUS) {
+    const f = String(TE.crest(t)).split('?')[0]; if (!fs.existsSync(path.join(SITE, f)) || !fs.statSync(path.join(SITE, f)).isFile()) errors.push(`${t}: no existe su escudo (${f})`); else if (!sw.includes(`'${f}'`)) errors.push(`${f} no está en la copia sin conexión`);
+    if (TE.drawn(t) !== f.endsWith('.svg')) errors.push(`${t}: escudo dibujado sin declarar, o al revés`);
+    if (TE.teams().includes(t) && V.teams(TE.slug(t), '').includes('Escudo dibujado por nosotros') !== TE.drawn(t)) errors.push(`${t}: la ficha no dice bien si el escudo es oficial`);
+  }
   // sin partidos por jugar ni jugadores no debe romperse
   const D = TE.D, keep = [D.players, D.analysis.next_match, D.reports]; D.players = null; D.analysis.next_match = null; D.reports = null;
   for (const [k, f] of [['inicio', V.home], ['equipos', V.teams], ['jugadores', V.players], ['sanciones', () => V.league('sanciones')], ['plantilla', () => V.teams('', 'plantilla')], ['goles', () => V.teams('', 'goles')], ['partidos', () => V.teams('', 'partidos')], ['comparar', () => V.teams('', 'comparar')]]) tryIt(k + ' sin datos', () => f());
