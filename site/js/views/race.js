@@ -27,22 +27,22 @@
     const R = D.analysis.race, t = R.goal === 'title', lo = t ? 'title_if_loss' : 'podium_if_loss', hi = t ? 'title_if_win' : 'podium_if_win';
     const ds = R.decisive.filter(d => d[lo] != null && d[hi] != null).slice(0, 5); if (!ds.length) return '';
     const mx = Math.max(...ds.map(d => d[hi])) * 1.05;
-    return TE.section('Nuestros partidos clave', `<div class="swing-h"><span></span><span>Si perdemos → si ganamos</span></div><ul class="rows">${ds.map(d => `<li class="two"><span class="grow">${TE.teamLink(d.opp)}<small>Jornada ${d.round} · ${TE.date(d.date)}</small></span>${TE.swing(d[lo], d[hi], mx)}</li>`).join('')}</ul>
+    return TE.section('Nuestros partidos clave', `<div class="swing-h"><span></span><span>Si perdemos → si ganamos</span></div><ul class="rows">${ds.map(d => `<li class="two"><span class="grow">${TE.teamLink(d.opp)}<small>Jornada ${d.round} · ganamos ${`el ${TE.side(TE.match(d.id), TE.FOCUS).txt[0]}`} de las veces</small></span>${TE.swing(d[lo], d[hi], mx)}</li>`).join('')}</ul>
       <p class="note">Probabilidad de ${TE.goalName()} según el resultado de cada partido.</p>`, { src: 'pred' });
   }
 
   function ahead() {
     const all = Object.entries(D.pred.ahead).map(([t, p]) => ({ t, p })).sort((a, b) => a.p - b.p);
-    const li = a => `<ul class="bars">${a.map(x => `<li>${TE.teamLink(x.t)}<div><i style="width:${x.p * 100}%"></i></div><b>${pct(x.p)}</b></li>`).join('')}</ul>`;
+    const li = a => `<ul class="bars">${a.map(x => `<li>${TE.teamLink(x.t)}<div><i style="width:${x.p * 100}%"></i></div><b>${TE.prob(x.p)}</b></li>`).join('')}</ul>`;
     const near = all.filter(x => x.p < 0.9), rest = all.filter(x => x.p >= 0.9);
-    return TE.section('Acabar por delante de…', li(near.length ? near : all) + (near.length && rest.length ? TE.more(`Los ${rest.length} que tenemos muy por detrás`, li(rest)) : ''), { src: 'pred' });
+    return TE.section('Acabar por delante de…', li(near.length ? near : all) + (near.length && rest.length ? TE.more(rest.length === 1 ? 'El que tenemos muy por detrás' : `Los ${rest.length} que tenemos muy por detrás`, li(rest)) : ''), { src: 'pred' });
   }
 
   function wishes() {
-    const w = D.league.matches.filter(m => m.status === 'scheduled' && !TE.isUs(m)).map(TE.wish).filter(Boolean).sort((a, b) => b.swing - a.swing).slice(0, 5);
+    const w = TE.wishes(D.league.matches, 5).sort((a, b) => a.m.round - b.m.round); // los que más pesan, en el orden en que se juegan
     if (!w.length) return '';
-    return TE.section('Partidos ajenos que nos afectan', `<ul class="rows">${w.map(x => `<li><span class="grow">${esc(TE.short(x.m.home))} – ${esc(TE.short(x.m.away))}<small>Jornada ${x.m.round} · nos conviene: ${esc(x.txt)}</small></span>${TE.fromTo(x)}</li>`).join('')}</ul>
-      <p class="note">Nuestras opciones de ${TE.goalName()}: con el resultado que peor nos viene y con el que mejor.</p>`, { src: 'pred' });
+    return TE.section('Partidos ajenos que nos afectan', `<div class="swing-h"><span>Lo que nos conviene</span><span>Hoy → si ocurre</span></div><ul class="rows">${w.map(x => TE.wishRow(x, true)).join('')}</ul>
+      <p class="note">Nuestras opciones de ${TE.goalName()}. Solo resultados que pueden pasar de verdad: al menos una vez de cada cuatro.</p>`, { src: 'pred' });
   }
 
   function evolution() {

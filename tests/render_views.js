@@ -43,6 +43,19 @@ const run = f => vm.runInContext(fs.readFileSync(path.join(SITE, 'js', f), 'utf8
   if (new Set(TE.teams().map(TE.slug)).size !== TE.teams().length) errors.push('dos equipos comparten dirección');
   const ics = TE.icsText(), ev = (ics.match(/BEGIN:VEVENT/g) || []).length;
   if (ev !== TE.ours().filter(m => m.date).length || !ics.endsWith('END:VCALENDAR\r\n')) errors.push('calendario ICS incorrecto');
+  // coherencia de las cifras: lo que son partes de un todo suma 100 y es igual en todas las pantallas
+  const num = s => /</.test(s) ? 0 : />/.test(s) ? 100 : +s.match(/\d+/)[0], add = a => a.reduce((x, y) => x + y, 0);
+  for (const m of D0.league.matches) if (m.fc) {
+    const t = TE.pcts(m.fc.p); if (add(t.map(num)) !== 100) errors.push(`${m.id}: los porcentajes suman ${add(t.map(num))}`);
+    for (const [x, y] of [[m.home, t], [m.away, t.slice().reverse()]]) if (TE.side(m, x).txt.join() !== y.join()) errors.push(m.id + ': cifras distintas según la pantalla');
+  }
+  for (const r of D0.pred.table) { const w = TE.wholePos(r), k = v => Math.round(v * 100); if (add(w) !== 100 || w[0] !== k(r.p_title) || add(w.slice(0, 3)) !== k(r.p_podium)) errors.push(`${r.team}: los puestos no cuadran con el título y el podio`); }
+  if (TE.pcts([0.998, 0.001, 0.001]).join() !== '>99\u00a0%,<1\u00a0%,<1\u00a0%' || TE.prob(0) !== '<1\u00a0%' || TE.prob(1) !== '>99\u00a0%') errors.push('un caso poco probable se presenta como imposible o seguro');
+  // solo se recomienda animar a algo que puede pasar y que nos mejora
+  for (const x of TE.wishes(D0.league.matches, 999)) if (x.odds < 0.25 || !(x.then > x.now) || TE.pct(x.then) === TE.pct(x.now) || !x.txt) errors.push(`${x.m.id}: recomendación sin sentido (${x.txt}, ${x.odds})`);
+  // el simulador sin nada fijado da exactamente la predicción publicada, aunque su sorteo salga algo distinto
+  const raw = { table: D0.pred.table.map(r => { const p = r.pos_probs.map((v, i) => v * (1 + (i % 2 ? 0.05 : -0.05))); return { team: r.team, pos_probs: p, exp_pts: r.exp_pts + 0.4 }; }) };
+  for (const x of TE.align(raw, raw).table) { const o = TE.pred(x.team); if (Math.abs(TE.goalP(x) - TE.goalP(o)) > 1e-4 || Math.abs(x.exp_pts - o.exp_pts) > 1e-9) errors.push(`${x.team}: el simulador no parte de la predicción publicada`); }
   // sin partidos por jugar ni jugadores no debe romperse
   const D = TE.D, keep = [D.players, D.analysis.next_match, D.reports]; D.players = null; D.analysis.next_match = null; D.reports = null;
   for (const [k, f] of [['inicio', V.home], ['equipos', V.teams], ['jugadores', V.players], ['sanciones', () => V.league('sanciones')], ['plantilla', () => V.teams('', 'plantilla')], ['goles', () => V.teams('', 'goles')], ['partidos', () => V.teams('', 'partidos')], ['comparar', () => V.teams('', 'comparar')]]) tryIt(k + ' sin datos', () => f());

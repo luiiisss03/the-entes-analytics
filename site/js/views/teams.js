@@ -1,7 +1,7 @@
 /* EQUIPOS — todo sobre un equipo, el rival o el nuestro, para prepararlo con el entrenador. */
 (function () {
   const TE = window.TE, { D, C, esc, pct, f1, ord } = TE;
-  const S = { other: null }, NOTES = 'entes-notas';
+  const S = { other: null };
   const TABS = [['', 'Resumen'], ['comparar', 'Cara a cara'], ['plantilla', 'Plantilla'], ['goles', 'Goles'], ['partidos', 'Partidos']];
   const per = (v, n) => n ? v / n : 0, cards = p => p.yellow + p.red;
   let cur, tab;
@@ -12,7 +12,7 @@
     tab = TABS.some(([k]) => k === sub) ? sub : '';
     const r = TE.row(t), us = t === TE.FOCUS, base = `#/equipos/${TE.slug(t)}`;
     return `<header class="team-h">${TE.badge(t, 'xl')}<div class="grow"><h1>${esc(TE.short(t))}</h1>
-        <p class="lede">${ord(r.pos)} con ${r.points} puntos · ${r.won} ganados, ${r.drawn} empatados, ${r.lost} perdidos${r.sanction ? ` · ${TE.sign(r.sanction)} por sanción` : ''}</p></div>
+        <p class="lede">${ord(r.pos)} con ${r.points} puntos · ${TE.plural(r.won, 'ganado', 'ganados')}, ${TE.plural(r.drawn, 'empatado', 'empatados')}, ${TE.plural(r.lost, 'perdido', 'perdidos')}${r.sanction ? ` · ${TE.sign(r.sanction)} por sanción` : ''}</p></div>
         ${TE.pickBtn('tpick', 'Equipo', '<span>Cambiar de equipo</span>', 'swap')}</header>
       <nav class="subnav" aria-label="Secciones de ${esc(TE.short(t))}">${TABS.map(([k, l]) => `<a href="${base}${k ? '/' + k : ''}" ${k === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
       ${{ '': summary, plantilla: squad, goles: goals, partidos: matches, comparar: compare }[tab](t, us)}`;
@@ -21,17 +21,15 @@
     const go = s => { location.hash = `#/equipos/${s}${tab ? '/' + tab : ''}`; };
     TE.on('#tpick', 'click', () => TE.sheet({ title: 'Elige un equipo', items: TE.teamItems(cur), onPick: go }));
     TE.on('#opick', 'click', () => TE.sheet({ title: `Comparar a ${TE.short(cur)} con…`, items: TE.teamItems(other(cur), cur), onPick: s => { S.other = TE.teamBySlug(s); TE.render(true); TE.$('#opick').focus(); } }));
-    TE.on('#notes', 'input', e => { const n = notes(); n[TE.slug(cur)] = e.target.value; let ok = true; try { localStorage.setItem(NOTES, JSON.stringify(n)); } catch (err) { ok = false; } TE.$('#nstate').textContent = ok ? 'Guardado en este dispositivo.' : 'Este navegador no permite guardar.'; });
   };
-  function notes() { try { return JSON.parse(localStorage.getItem(NOTES)) || {}; } catch (e) { return {}; } }
 
   // ------------------------------------------------------------ resumen
-  function summary(t, us) { return TE.cols(reading(t) + scorers(t) + (us ? '' : pad(t)), (us ? '' : duel(t)) + traits(t)); }
+  function summary(t, us) { return TE.cols(reading(t) + scorers(t), (us ? '' : duel(t)) + traits(t)); }
 
   function reading(t) {
     const x = TE.reading(t), li = (a, c) => `<ul class="reads ${c}">${a.map(o => `<li><b>${esc(o.txt)}</b><small>${esc(o.why)}</small></li>`).join('')}</ul>`;
     const g = x.filter(o => o.good), b = x.filter(o => !o.good), us = t === TE.FOCUS;
-    return TE.section('Lo que hay que saber', x.length ? `${g.length ? `<h3>${us ? 'A favor' : 'Cuidado con'}</h3>${li(g, us ? 'pro' : 'con')}` : ''}${b.length ? `<h3>${us ? 'A mejorar' : 'Por dónde atacarle'}</h3>${li(b, us ? 'con' : 'pro')}` : ''}` : TE.empty('Ningún rasgo destaca con los datos que hay: está en la media de la liga en todo.'), { src: 'calc' });
+    return TE.section('Lo que hay que saber', x.length ? `${g.length ? `<h3>${us ? 'A favor' : 'Puntos fuertes'}</h3>${li(g, us ? 'pro' : 'con')}` : ''}${b.length ? `<h3>${us ? 'A mejorar' : 'Puntos débiles'}</h3>${li(b, us ? 'con' : 'pro')}` : ''}` : TE.empty('Ningún rasgo destaca con los datos que hay: está en la media de la liga en todo.'), { src: 'calc' });
   }
 
   function scorerRow(p, t) {
@@ -59,11 +57,7 @@
       return head + TE.empty('Pendiente de nueva fecha.');
     }).join('');
     const ahead = D.pred.ahead[t];
-    return TE.section('Contra nosotros', body + (ahead != null ? `<p class="foot">Acabamos por delante de ellos en el <b>${pct(ahead)}</b> de las simulaciones.</p>` : ''), { src: 'pred' });
-  }
-
-  function pad(t) {
-    return TE.section('Notas del entrenador', `<label class="sr" for="notes">Notas sobre ${esc(TE.short(t))}</label><textarea id="notes" class="field" rows="4" placeholder="Qué queremos hacer contra ellos">${esc(notes()[TE.slug(t)] || '')}</textarea><p class="note" id="nstate" aria-live="polite">Se guardan solo en este dispositivo: no se publican ni las ven los demás.</p>`);
+    return TE.section('Contra nosotros', body + (ahead != null ? `<p class="foot">Acabamos por delante de ellos en el <b>${TE.prob(ahead)}</b> de las simulaciones.</p>` : ''), { src: 'pred' });
   }
 
   // ------------------------------------------------------------ plantilla
@@ -73,23 +67,23 @@
     const core = ps.slice(0, 7), mx = Math.max(...sq.map(x => x.n), 7), avg = per(sq.reduce((a, x) => a + x.n, 0), sq.length);
     return `${TE.section('Los siete que más juegan', `<ul class="seven">${core.map(p => `<li><a href="#/jugadores/${p.id}">${TE.shirt(p.dorsal, t, 'big')}<b>${esc(TE.person(p.name).split(' ')[0])}</b><small>${p.apps} de ${p.team_matches}</small></a></li>`).join('')}</ul><p class="note">Por partidos en los que constan en el acta. La Federación no publica posiciones, suplentes ni cambios.</p>`, { src: 'calc', cls: 'wide' })}
       ${TE.cols(TE.section(`Los ${ps.length} jugadores`, `<table class="league people"><thead><tr><th>Jugador</th><th class="n">PJ</th><th class="n">Goles</th><th class="n">Tarj.</th></tr></thead><tbody>${ps.map(p => `<tr><td><a class="who" href="#/jugadores/${p.id}">${TE.shirt(p.dorsal, t)}<span>${esc(TE.person(p.name))}</span></a></td><td class="n">${p.apps}</td><td class="n"><b>${p.goals || '–'}</b></td><td class="n">${cards(p) || '–'}</td></tr>`).join('')}</tbody></table>`, { src: 'off' }),
-      TE.section('Sancionados', su.length ? `<ul class="rows">${su.map(x => { const p = ps.find(y => y.name === x.name); return `<li>${TE.shirt(p ? p.dorsal : null, t)}<span class="grow">${esc(TE.person(x.name))}<small>${esc(x.text || '')}</small></span><b class="score">${TE.plural(x.pending_est, 'partido', 'partidos')}</b></li>`; }).join('')}</ul><p class="note">Pendientes estimados: la Federación no publica cuáles se han cumplido.</p>` : TE.empty('Nadie con partidos pendientes.'), { src: 'calc' }) +
+      TE.section('Sancionados', su.length ? `<ul class="rows">${su.map(x => { const p = ps.find(y => y.name === x.name); return `<li>${TE.shirt(p ? p.dorsal : null, t)}<span class="grow">${esc(TE.person(x.name))}<small>${TE.ruling(x.text)}</small></span><b class="score">${TE.plural(x.pending_est, 'partido', 'partidos')}</b></li>`; }).join('')}</ul><p class="note">Pendientes estimados: la Federación no publica cuáles se han cumplido.</p>` : TE.empty('Nadie con partidos pendientes.'), { src: 'calc' }) +
       (sq.length ? TE.section('Cuántos van a cada partido', `<p class="big"><b>${f1(avg)}</b><span>jugadores de media</span></p><div class="vbars">${sq.map(x => `<div data-tip="Jornada ${x.round}: ${x.n} jugadores, ${x.gf}–${x.ga}"><b>${x.n}</b><i class="${x.gf > x.ga ? 'w' : x.gf < x.ga ? 'l' : 'd'}" style="height:${x.n / mx * 96}px"></i><small>J${x.round}</small></div>`).join('')}</div><p class="legend"><span><i class="w"></i>ganado</span><span><i class="d"></i>empatado</span><span><i class="l"></i>perdido</span></p><p class="note">Jugadores anotados en el acta de cada partido.</p>`, { src: 'calc' }) : ''))}`;
   }
 
   // ------------------------------------------------------------ goles
   function goals(t) {
     const a = TE.agg(t), r = D.reports?.teams[t]; if (!a) return TE.empty('Aún no hay actas suficientes de este equipo.');
-    const B = D.analysis.team_agg.buckets, mx = Math.max(1, ...a.gf_bucket, ...a.ga_bucket), best = k => { const v = Math.max(...a[k]), i = a[k].flatMap((x, j) => x === v ? [j] : []); return v && i.length === 1 ? B[i[0]] : null; }, bg = best('gf_bucket'), ba = best('ga_bucket'); // con empate no hay tramo que destacar
+    const B = D.analysis.team_agg.buckets, mx = Math.max(1, ...a.gf_bucket, ...a.ga_bucket), best = k => { const s = a[k].slice().sort((x, y) => y - x); return s[0] - s[1] >= 2 ? B[a[k].indexOf(s[0])] : null; }, bg = best('gf_bucket'), ba = best('ga_bucket'); // por un solo gol de diferencia no hay tramo que destacar
     const chart = `<div class="flow" role="img" aria-label="${B.map((b, i) => `Minuto ${b}: marca ${a.gf_bucket[i]} y encaja ${a.ga_bucket[i]}`).join('. ')}">${B.map((b, i) => `<div><span class="u"><b>${a.gf_bucket[i]}</b><i style="height:${a.gf_bucket[i] / mx * 88}px"></i></span><small>${b}</small><span class="d"><i style="height:${a.ga_bucket[i] / mx * 88}px"></i><b>${a.ga_bucket[i]}</b></span></div>`).join('')}</div>
       <p class="legend"><span><i class="g"></i>marca</span><span><i class="l"></i>encaja</span><span class="ends">minutos de partido</span></p>
-      ${bg || ba ? `<p>${[bg && `Marca más en el tramo <b>${bg}</b>`, ba && `encaja más en el <b>${ba}</b>`].filter(Boolean).join(' y ').replace(/^e/, 'E')}.</p>` : ''}<p class="note">De ${a.matches_with_acta} partidos con datos en el acta.</p>`;
+      ${bg || ba ? `<p>${[bg && `Marca más en el tramo <b>${bg}</b>`, ba && `encaja más en el ${bg ? '' : 'tramo '}<b>${ba}</b>`].filter(Boolean).join(' y ').replace(/^e/, 'E')}.</p>` : ''}<p class="note">De ${a.matches_with_acta} partidos con datos en el acta.</p>`;
     const sf = a.scored_first, cf = a.conceded_first, line = (l, v, s) => `<div><dt>${l}${s ? `<small>${s}</small>` : ''}</dt><dd>${v}</dd></div>`, of = (x, n) => n ? `${x} de ${n}` : '—';
-    const first = `<dl class="lines">${line('Marca el primer gol', of(sf.n, sf.n + cf.n), 'partidos')}${line('Gana cuando marca primero', of(sf.w, sf.n))}${line('Gana cuando encaja primero', of(cf.w, cf.n))}${r ? line('Remontadas', of(r.comebacks, r.trailed), `victorias tras ir perdiendo${r.best_comeback ? `, la mayor por ${r.best_comeback}` : ''}`) + line('Ventajas que se le escapan', of(r.lost_leads, r.led), 'no gana tras ir por delante') : ''}</dl>`;
+    const first = `<dl class="lines">${line('Marca el primer gol', of(sf.n, sf.n + cf.n), 'partidos')}${line('Gana cuando marca primero', of(sf.w, sf.n))}${line('Gana cuando encaja primero', of(cf.w, cf.n))}${r ? line('Remontadas', of(r.comebacks, r.trailed), `victorias tras ir perdiendo${r.best_comeback ? `, la mayor por ${r.best_comeback}` : ''}`) + line('Ventajas que se le escapan', of(r.lost_leads, r.led), 'no gana tras ir por delante') : ''}</dl>${r && r.n && r.n !== a.matches_with_acta ? `<p class="note">De ${r.n} partidos: aquí no cuentan los decididos en los despachos.</p>` : ''}`;
     const halves = r && r.n ? `<table class="compact halves"><thead><tr><th></th><th class="n">Marca</th><th class="n">Encaja</th></tr></thead><tbody>${['Primera parte', 'Segunda parte'].map((l, i) => `<tr><td>${l}</td><td class="n"><b>${f1(r.gf_half[i] / r.n)}</b></td><td class="n"><b>${f1(r.ga_half[i] / r.n)}</b></td></tr>`).join('')}</tbody></table><p class="note">Goles por partido. Primera parte: hasta el minuto ${D.reports.half}.</p>` : '';
     const ps = TE.players(t).filter(p => p.goals).sort((x, y) => y.goals - x.goals);
     return TE.cols(TE.section('Cuándo marca y cuándo encaja', chart, { src: 'calc' }) + (halves ? TE.section('Por partes', halves, { src: 'calc' }) : ''),
-      TE.section('El primer gol y las remontadas', first, { src: 'calc' }) + TE.section('Todos sus goleadores', ps.length ? `<ul class="rows people">${ps.slice(0, 8).map(p => scorerRow(p, t)).join('')}</ul>${ps.length > 8 ? TE.more(`Los otros ${ps.length - 8}`, `<ul class="rows people">${ps.slice(8).map(p => scorerRow(p, t)).join('')}</ul>`) : ''}` : TE.empty('Sin goles en las actas.'), { src: 'off' }));
+      TE.section('El primer gol y las remontadas', first, { src: 'calc' }) + TE.section('Todos sus goleadores', ps.length ? `<ul class="rows people">${ps.slice(0, 8).map(p => scorerRow(p, t)).join('')}</ul>${ps.length > 8 ? TE.more(ps.length === 9 ? 'El otro goleador' : `Los otros ${ps.length - 8} goleadores`, `<ul class="rows people">${ps.slice(8).map(p => scorerRow(p, t)).join('')}</ul>`) : ''}` : TE.empty('Sin goles en las actas.'), { src: 'off' }));
   }
 
   // ------------------------------------------------------------ partidos
@@ -97,7 +91,7 @@
     const st = D.analysis.team_stats[t], fin = D.analysis.finishes[t] || [], next = D.league.matches.filter(m => m.status === 'scheduled' && (m.home === t || m.away === t)).sort((a, b) => a.round - b.round);
     const tier = [['alto', 'De arriba'], ['medio', 'De la zona media'], ['bajo', 'De abajo']].filter(([k]) => st.by_tier[k]).map(([k, l]) => { const x = st.by_tier[k]; return `<tr><td>${l}</td><td class="n">${x.n}</td><td class="n"><b>${f1(x.ppg)}</b></td><td class="n">${f1(x.gf)}</td><td class="n">${f1(x.ga)}</td></tr>`; }).join('');
     return TE.cols(TE.section('Resultados', TE.results(st.matches.slice().reverse(), t) + '<p class="note">Pulsa un partido para ver su informe.</p>', { src: 'off' }),
-      TE.section('Lo que le queda', next.length ? `<ul class="rows">${next.slice(0, 5).map(m => `<li>${TE.badge(m.home === t ? m.away : m.home, 'sm')}<span class="grow">${TE.teamLink(m.home === t ? m.away : m.home)}<small>Jornada ${m.round} · ${TE.date(m.date)}</small></span>${m.fc ? `<span class="goals"><b>${pct(TE.side(m, t).win)}</b><small>de ganar</small></span>` : ''}</li>`).join('')}</ul>` : TE.empty('No le quedan partidos.'), { src: 'pred' }) +
+      TE.section('Lo que le queda', next.length ? `<ul class="rows">${next.slice(0, 5).map(m => `<li>${TE.badge(m.home === t ? m.away : m.home, 'sm')}<span class="grow">${TE.teamLink(m.home === t ? m.away : m.home)}<small>Jornada ${m.round} · ${TE.date(m.date)}</small></span>${m.fc ? `<span class="goals"><b>${TE.side(m, t).txt[0]}</b><small>de ganar</small></span>` : ''}</li>`).join('')}</ul>` : TE.empty('No le quedan partidos.'), { src: 'pred' }) +
       TE.section('Según a quién se enfrenta', `<table class="compact"><thead><tr><th>Rivales</th><th class="n">PJ</th><th class="n">Puntos</th><th class="n">Marca</th><th class="n">Encaja</th></tr></thead><tbody>${tier}</tbody></table><p class="note">Medias por partido, sin resultados administrativos.</p>`, { src: 'calc' }) +
       TE.section('Otras temporadas', `<ul class="rows">${fin.slice(0, -1).reverse().map(x => `<li><span class="grow">${x.season}</span><b class="score">${ord(x.pos)}, ${x.points} puntos</b></li>`).join('') || '<li>No jugó en este grupo.</li>'}</ul>`, { src: 'off' }));
   }
@@ -119,7 +113,7 @@
     const us = [t, o].includes(TE.FOCUS), riv = t === TE.FOCUS ? o : t;
     const past = us ? (D.reports?.h2h[riv] || []).slice().reverse() : D.league.matches.filter(m => [m.home, m.away].includes(t) && [m.home, m.away].includes(o) && m.hg != null).map(m => ({ ...m, season: D.league.meta.season }));
     const tally = past.reduce((a, m) => { const x = us ? TE.FOCUS : t, d = (m.home === x ? 1 : -1) * (m.hg - m.ag); a[d > 0 ? 0 : d < 0 ? 2 : 1]++; return a; }, [0, 0, 0]);
-    return `${head}${TE.cols(TE.section('Quién es mejor en qué', `<ul class="versus-l">${rows}</ul><p class="note">En dorado, el mejor de los dos en cada apartado.</p>`, { src: 'calc' }),
+    return `${head}${TE.cols(TE.section('Quién es mejor en qué', `<ul class="versus-l">${rows}</ul><p class="note">En dorado, el mejor de los dos en cada apartado.${rp(t)?.n && rp(o)?.n ? ` Los goles por parte salen de los partidos con goles en el acta (${rp(t).n} y ${rp(o).n}): por eso no suman justo los goles por partido.` : ''}</p>`, { src: 'calc' }),
       windows(t, o) + TE.section('Enfrentamientos', past.length ? `<p class="big"><b>${tally.join('–')}</b><span>${esc(TE.short(us ? TE.FOCUS : t))}: ganados, empatados y perdidos</span></p><ul class="rows">${past.map(x => `<li><span class="grow">${esc(TE.short(x.home))} – ${esc(TE.short(x.away))}<small>${x.season} · jornada ${x.round}</small></span><b class="score">${x.hg}–${x.ag}</b></li>`).join('')}</ul>` : TE.empty('Todavía no se han enfrentado en las temporadas que publica la Federación.'), { src: 'off' }))}`;
   }
 

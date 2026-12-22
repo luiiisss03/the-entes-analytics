@@ -6,7 +6,6 @@
 
 ## Para el final
 - **Comprobar el horario en el primer domingo.** Si GitHub se salta demasiadas ejecuciones, añadir un disparador externo gratuito que llame a `workflow_dispatch`, con un token limitado a Actions de este repositorio.
-- **Desplegar la 2.0.** Fusionar `mejora/entes-2.0` en main. La primera ejecución recalcula el modelo y rehace las reconstrucciones.
 
 ## Siguiente
 - Funcionar sin conexión con los últimos datos (service worker).
