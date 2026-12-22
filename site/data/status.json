@@ -1,11 +1,11 @@
 {
- "checked_at": "2026-12-22T17:43:40+01:00",
- "updated_at": "2026-12-22T17:43:40+01:00",
+ "checked_at": "2026-12-22T18:08:24+01:00",
+ "updated_at": "2026-12-22T18:08:24+01:00",
  "ok": true,
  "last_run": {
   "changed": true,
-  "requests": 10,
-  "seconds": 132.8,
+  "requests": 26,
+  "seconds": 135.9,
   "errors": 0
  },
  "sources": [
@@ -22,10 +22,10 @@
     "t22_jornada_06": "2026-12-22T17:10:27+01:00",
     "t22_jornada_07": "2026-12-22T17:10:29+01:00",
     "t22_jornada_08": "2026-12-22T17:10:31+01:00",
-    "t22_jornada_09": "2026-12-22T17:41:34+01:00",
-    "t22_jornada_10": "2026-12-22T17:41:36+01:00",
-    "t22_jornada_11": "2026-12-22T17:41:38+01:00",
-    "t22_jornada_12": "2026-12-22T17:41:40+01:00",
+    "t22_jornada_09": "2026-12-22T18:06:16+01:00",
+    "t22_jornada_10": "2026-12-22T18:06:17+01:00",
+    "t22_jornada_11": "2026-12-22T18:06:19+01:00",
+    "t22_jornada_12": "2026-12-22T18:06:21+01:00",
     "t22_jornada_13": "2026-12-22T14:42:22+01:00",
     "t22_jornada_14": "2026-12-22T14:42:24+01:00",
     "t22_jornada_15": "2026-12-22T14:42:26+01:00",
@@ -44,7 +44,7 @@
     "t22_jornada_28": "2026-12-22T14:42:52+01:00",
     "t22_jornada_29": "2026-12-22T14:42:54+01:00",
     "t22_jornada_30": "2026-12-22T14:42:56+01:00",
-    "t22_goleadores": "2026-12-22T17:41:46+01:00"
+    "t22_goleadores": "2026-12-22T18:06:28+01:00"
    }
   }
  ],
@@ -61,21 +61,6 @@
   }
  ],
  "changes": [
-  {
-   "at": "2026-12-21T18:26:46+01:00",
-   "kind": "horario",
-   "msg": "J29 MATUJA–BUBBLE HAM: 2027-05-30 10:00 NARANJO Nº 4 - Hierba Artificial"
-  },
-  {
-   "at": "2026-12-21T18:26:46+01:00",
-   "kind": "horario",
-   "msg": "J29 PEDALOS–MALACOPA: 2027-05-30 10:00 NARANJO Nº 2 A - Hierba Artificial"
-  },
-  {
-   "at": "2026-12-21T18:26:46+01:00",
-   "kind": "horario",
-   "msg": "J29 SPORTING DAVILA–KANAYAS: 2027-05-30 12:00 NARANJO Nº 4 - Hierba Artificial"
-  },
   {
    "at": "2026-12-21T18:26:46+01:00",
    "kind": "horario",
@@ -358,6 +343,21 @@
   },
   {
    "at": "2026-12-22T17:42:52+01:00",
+   "kind": "simulacion",
+   "msg": "60000 simulaciones · P(título) THE ENTES: 0.030"
+  },
+  {
+   "at": "2026-12-22T18:06:13+01:00",
+   "kind": "ffm",
+   "msg": "Sesión iniciada en la Federación"
+  },
+  {
+   "at": "2026-12-22T18:07:43+01:00",
+   "kind": "modelo",
+   "msg": "Evaluación independiente (anidada): Poisson RPS 0.1426 · Elo 0.1473 · combinado 0.1422 · base 0.2498 (n=213)"
+  },
+  {
+   "at": "2026-12-22T18:07:46+01:00",
    "kind": "simulacion",
    "msg": "60000 simulaciones · P(título) THE ENTES: 0.030"
   }
