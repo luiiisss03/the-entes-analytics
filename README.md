@@ -36,6 +36,7 @@ GitHub Actions (una vez al día; los domingos, una por hora)
 | `data/raw/ffm/` | caché de páginas descargadas de la Federación (fuera de git; en Actions se guarda cifrada) |
 | `data/history/` | histórico de predicciones, registro de pronósticos por partido, cambios detectados, errores |
 | `data/model_selection.json` | resultado de la última validación del modelo |
+| `site/sw.js` | copia para abrir la web sin cobertura (dentro se explica cómo desactivarla) |
 | `tests/` | pruebas (se ejecutan antes de cada actualización) |
 
 ## Fuente de datos: Federación de Fútbol de Madrid (única)

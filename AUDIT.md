@@ -12,7 +12,7 @@ Estado: ✅ corregido en esta rama · ⏸ requiere autorización · 📝 documen
 |---|---|
 | Código | 3.895 líneas (Python 2.546 · JS 853 · CSS 282) |
 | Datos publicados | league 169 KB · players 152 KB · history 83 KB · analysis 72 KB · predictions 64 KB · model 40 KB |
-| Pruebas | 11 (pytest) → **35** |
+| Pruebas | 11 (pytest) → **36** |
 | Tabla calculada vs oficial (2026/27) | 15/15 equipos idénticos (puntos, PJ, G/E/P, GF, GC) |
 | Selección del modelo | 2,4 s → 37 s (validación anidada completa) |
 | Simulador en el navegador | 60.000 simulaciones en 1,0 s (Web Worker) |

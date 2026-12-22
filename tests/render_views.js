@@ -13,12 +13,12 @@ if (hostile) {
   data.players.players.forEach(p => { p.name = BAD + ',' + BAD; });
   data.players.sanctions.forEach(s => { s.name = BAD; s.text = BAD; });
 }
-const win = { innerWidth: 375, addEventListener() {} };
+const win = { innerWidth: 375, addEventListener() {}, Exact: require('../site/js/exact.js') };
 const ctx = vm.createContext({ window: win, console, setTimeout, clearTimeout, Date, Math, URL, localStorage: { getItem: () => null, setItem() {} },
   document: { querySelector: () => null, querySelectorAll: () => [], addEventListener() {} }, location: { hash: '', href: 'http://x/' }, navigator: {},
   fetch: async u => ({ ok: true, json: async () => data[/data\/(\w+)\.json/.exec(u)[1]] }) });
 const run = f => vm.runInContext(fs.readFileSync(path.join(SITE, 'js', f), 'utf8'), ctx, { filename: f });
-['charts.js', 'core.js', ...fs.readdirSync(path.join(SITE, 'js/views')).map(f => 'views/' + f)].forEach(run);
+['charts.js', 'core.js', 'poster.js', ...fs.readdirSync(path.join(SITE, 'js/views')).map(f => 'views/' + f)].forEach(run);
 (async () => {
   const TE = win.TE, errors = []; let n = 0;
   await TE.load();
@@ -56,6 +56,33 @@ const run = f => vm.runInContext(fs.readFileSync(path.join(SITE, 'js', f), 'utf8
   // el simulador sin nada fijado da exactamente la predicción publicada, aunque su sorteo salga algo distinto
   const raw = { table: D0.pred.table.map(r => { const p = r.pos_probs.map((v, i) => v * (1 + (i % 2 ? 0.05 : -0.05))); return { team: r.team, pos_probs: p, exp_pts: r.exp_pts + 0.4 }; }) };
   for (const x of TE.align(raw, raw).table) { const o = TE.pred(x.team); if (Math.abs(TE.goalP(x) - TE.goalP(o)) > 1e-4 || Math.abs(x.exp_pts - o.exp_pts) > 1e-9) errors.push(`${x.team}: el simulador no parte de la predicción publicada`); }
+  // asistencia: los cuadros salen de las actas y cuadran con los partidos de cada jugador
+  for (const t of TE.teams()) {
+    const sh = TE.sheets(t);
+    for (const p of TE.players(t)) {
+      if (sh.length !== p.team_matches || sh.filter(s => s.who.has(p.id)).length !== p.apps) errors.push(`${t}, jugador ${p.id}: la asistencia no cuadra`);
+      const [a, b] = TE.withWithout(p); if (a.n + b.n !== sh.filter(s => s.m.status === 'played').length || a.g + a.e + a.p !== a.n || b.g + b.e + b.p !== b.n) errors.push(`${t}, jugador ${p.id}: partidos con y sin él mal contados`);
+    }
+  }
+  // el plan reparte justo los puntos que faltan, sin pedir más de los que se juegan
+  const plan = TE.plan(); if (plan && (add(plan.parts.map(x => x.pts)) !== plan.need || plan.parts.some(x => x.pts > x.max || x.pts < 0))) errors.push('el plan no suma los puntos que faltan');
+  if (TE.shareOut(14, [1, 5, 1], [6, 6, 6]).join() !== '4,6,4') errors.push('el reparto no respeta los topes');
+  // un escenario compartido llega igual que se envió, y lo ya jugado se descarta
+  const sc = Object.fromEntries(D0.league.matches.filter(m => m.status === 'scheduled' && m.fc).slice(0, 40).map((m, i) => [m.id, i % 3])), back = TE.unpackSim(decodeURIComponent(encodeURIComponent(TE.packSim(sc))));
+  if (JSON.stringify(back.forced) !== JSON.stringify(sc) || back.lost || TE.unpackSim('01-NADA1~basura').lost !== 2) errors.push('el enlace del simulador no conserva el escenario');
+  // la portada cambia con el día
+  const day = (d, want) => { TE.now = () => new Date(d); const h = V.home(); see('portada ' + d, h); if (TE.phase() !== want) errors.push(`portada del ${d}: ${TE.phase()} en vez de ${want}`); TE.now = () => new Date(); return h; };
+  const lastM = TE.lastOurs(), nextM = D0.analysis.next_match && TE.match(D0.analysis.next_match.match.id), noon = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toString(); };
+  if (lastM) { const h = day(noon(lastM.date, 1), 'after'); if (h.indexOf('Último partido') > h.indexOf('class="hero"') && h.includes('class="hero"')) errors.push('tras jugar, primero va el resultado'); }
+  // con dos partidos nuestros en pocos días las fases se pisan: no hay nada que comprobar
+  if (nextM && nextM.date && lastM && (new Date(nextM.date) - new Date(lastM.date)) / 864e5 > 5) { day(noon(nextM.date, 0), 'matchday'); day(noon(nextM.date, -3), 'week'); }
+  // aciertos del modelo: los tramos suman todos los partidos
+  const rec = TE.record(); if (add(rec.bands.map(b => b.n)) !== rec.n || add(rec.bands.map(b => b.hit)) !== rec.hit) errors.push('los aciertos del modelo no suman');
+  // la copia para usar sin conexión incluye todo lo que carga la página, con la misma versión
+  const page = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(SITE, 'sw.js'), 'utf8'), used = [...page.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)\?v=(\d+)"/g)];
+  for (const [, f] of used) if (!sw.includes(`'${f}'`)) errors.push(`${f} no está en la copia sin conexión`);
+  if (used.length < 10 || new Set(used.map(x => x[2])).size !== 1) errors.push('los ficheros de la página no llevan todos la misma versión');
+  for (const [, f] of sw.matchAll(/'((?:js|css|assets)\/[^']+)'/g)) if (!fs.existsSync(path.join(SITE, f))) errors.push(`la copia sin conexión pide ${f}, que no existe`);
   // sin partidos por jugar ni jugadores no debe romperse
   const D = TE.D, keep = [D.players, D.analysis.next_match, D.reports]; D.players = null; D.analysis.next_match = null; D.reports = null;
   for (const [k, f] of [['inicio', V.home], ['equipos', V.teams], ['jugadores', V.players], ['sanciones', () => V.league('sanciones')], ['plantilla', () => V.teams('', 'plantilla')], ['goles', () => V.teams('', 'goles')], ['partidos', () => V.teams('', 'partidos')], ['comparar', () => V.teams('', 'comparar')]]) tryIt(k + ' sin datos', () => f());
