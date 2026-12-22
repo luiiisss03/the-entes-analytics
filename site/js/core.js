@@ -40,7 +40,8 @@
   TE.pred = t => D.pred.table.find(r => r.team === t);
   TE.row = t => D.league.standings.find(r => r.team === t);
   TE.teams = () => D.league.teams.filter(t => !t.retired).map(t => t.name);
-  TE.teamLink = t => `<a class="team" href="#/equipos/${TE.slug(t)}">${esc(TE.short(t))}</a>`;
+  TE.teamHref = t => t === TE.FOCUS ? '#/nosotros' : `#/rivales/${TE.slug(t)}`;
+  TE.teamLink = t => `<a class="team" href="${TE.teamHref(t)}">${esc(TE.short(t))}</a>`;
   TE.isUs = m => m.home === TE.FOCUS || m.away === TE.FOCUS;
   TE.match = id => D.league.matches.find(m => m.id === id);
   TE.impact = id => D.pred.impact.find(x => x.id === id);
@@ -55,10 +56,19 @@
     }
     return o;
   };
-  /* Qué pasa con nuestro objetivo según el resultado de un partido. */
+  /* Los tres objetivos. Donde solo cabe uno se usa el principal: el título si está a tiro y, si no, el top 3. */
+  TE.GOALS = { title: { n: 1, slug: 'campeones', name: 'Campeones', of: 'título', be: 'ser campeones' }, podium: { n: 3, slug: 'top-3', name: 'Top 3', of: 'top 3', be: 'acabar en el top 3' }, top5: { n: 5, slug: 'top-5', name: 'Top 5', of: 'top 5', be: 'acabar en el top 5' } };
   TE.goalKey = () => D.analysis.race.goal === 'title' ? 'title' : 'podium';
-  TE.goalName = () => TE.goalKey() === 'title' ? 'título' : 'podio';
-  TE.goalP = r => TE.goalKey() === 'title' ? r.p_title : r.p_podium;
+  TE.goalName = (g = TE.goalKey()) => TE.GOALS[g].of;
+  TE.goalP = (r, g = TE.goalKey()) => g === 'title' ? r.p_title : g === 'podium' ? r.p_podium : Math.min(1, sum(r.pos_probs.slice(0, TE.GOALS[g].n)));
+  /* Opciones tras cada jornada. La última es la predicción publicada: la misma cifra que se lee en las demás pantallas. */
+  TE.oddsRounds = () => { const R = D.history?.predictions?.rounds || {}; return Object.keys(R).map(Number).filter(k => R[k].teams[TE.FOCUS]?.pos_probs).sort((a, b) => a - b); };
+  TE.oddsAt = (k, g) => TE.goalP(k === TE.oddsRounds().pop() && TE.pred(TE.FOCUS) || D.history.predictions.rounds[k].teams[TE.FOCUS], g);
+  /* Enteros que suman 100 y que cuadran con el título, el top 3 y el top 5 que se leen al lado. */
+  TE.wholePos = r => {
+    const cut = ['title', 'podium', 'top5'].map(g => Math.round(TE.goalP(r, g) * 100)), p = r.pos_probs;
+    return [cut[0], ...TE.split(p.slice(1, 3), cut[1] - cut[0]), ...TE.split(p.slice(3, 5), cut[2] - cut[1]), ...TE.split(p.slice(5), 100 - cut[2])];
+  };
   /* Qué toca hoy: preparar el partido, seguir la jornada o leer lo que ha pasado. */
   TE.now = () => new Date();
   TE.days = d => Math.round((new Date(d + 'T12:00:00') - new Date(TE.now().toDateString() + ' 12:00')) / 864e5);
@@ -79,7 +89,7 @@
     }
     return out;
   };
-  /* Podio o título sin predicciones: se calcula una vez por cada actualización de datos. */
+  /* Título o top 3 sin predicciones: se calcula una vez por cada actualización de datos. */
   let exact;
   TE.exact = () => {
     const at = D.league.meta.generated_at; if (exact && exact.at === at) return exact;
@@ -90,9 +100,9 @@
 
   /* Qué nos conviene en un partido ajeno: los desenlaces que suben nuestras opciones y lo probables que son.
      Se descarta lo que casi nunca pasa (menos de una vez de cada cuatro) y lo que no movería la cifra que se ve. */
-  TE.wish = m => {
-    const x = TE.impact(m.id), g = TE.goalKey(); if (!x || !m.fc) return null;
-    const now = TE.goalP(TE.pred(TE.FOCUS)), whole = TE.split(m.fc.p);
+  TE.wish = (m, g = TE.goalKey()) => {
+    const x = TE.impact(m.id); if (!x || !m.fc) return null;
+    const now = TE.goalP(TE.pred(TE.FOCUS), g), whole = TE.split(m.fc.p);
     const good = ['home', 'draw', 'away'].map((k, i) => ({ k, n: x['n_' + k], p: x[`${g}_if_${k}`], odds: m.fc.p[i], shown: whole[i] })).filter(o => o.p != null && o.p > now);
     if (!good.length || good.length === 3) return null;
     const n = sum(good.map(o => o.n)), then = sum(good.map(o => o.n * o.p)) / n, odds = sum(good.map(o => o.odds)), gain = then - now;
@@ -104,7 +114,7 @@
   };
   TE.MIN_ODDS = 0.25;
   TE.wishRow = (x, round) => `<li><span class="grow">${esc(TE.short(x.m.home))} – ${esc(TE.short(x.m.away))}<small>${round ? `Jornada ${x.m.round} · que` : 'Que'} ${esc(x.txt)} <span class="nb">(posible al ${x.shown})</span></small></span><span class="ft"><small>${TE.pct(x.now)}</small>${TE.ico('right')}<b>${TE.pct(x.then)}</b></span></li>`;
-  TE.wishes = (ms, n) => ms.filter(m => m.status === 'scheduled' && !TE.isUs(m)).map(TE.wish).filter(Boolean).sort((a, b) => b.value - a.value).slice(0, n);
+  TE.wishes = (ms, n, g) => ms.filter(m => m.status === 'scheduled' && !TE.isUs(m)).map(m => TE.wish(m, g)).filter(Boolean).sort((a, b) => b.value - a.value).slice(0, n);
 
   // ------------------------------------------------------------ comparación con la liga
   const TRAITS = [
@@ -128,33 +138,33 @@
 
   /* Rasgos de un equipo en frases. Cada una lleva la cifra que la sostiene; si no hay dato, no hay frase. */
   TE.reading = t => {
-    const st = D.analysis.team_stats[t], a = agg(t), out = [];
+    const st = D.analysis.team_stats[t], a = agg(t), out = [], say = (they, we) => t === TE.FOCUS ? we : they; // de nosotros se habla en primera persona
     const add = (good, txt, why) => out.push({ good, txt, why });
     const at = TE.trait(TRAITS[1], t), de = TE.trait(TRAITS[2], t);
     if (at.rank <= 3) add(true, at.rank === 1 ? 'El ataque más goleador de la liga' : `${TE.ord(at.rank)} ataque de la liga`, at.txt);
-    if (at.rank > at.n - 3) add(false, 'Le cuesta marcar', `${at.txt}, ${TE.ord(at.rank)} de ${at.n}`);
+    if (at.rank > at.n - 3) add(false, say('Le cuesta marcar', 'Nos cuesta marcar'), `${at.txt}, ${TE.ord(at.rank)} de ${at.n}`);
     if (de.rank <= 3) add(true, de.rank === 1 ? 'La defensa menos goleada' : `${de.rank}.ª mejor defensa de la liga`, de.txt);
-    if (de.rank > de.n - 3) add(false, 'Encaja mucho', `${de.txt}, ${TE.ord(de.rank)} de ${de.n}`);
-    if (st.form_pts >= 12) add(true, 'Llega en racha', `${st.form_pts} de los últimos 15 puntos`);
-    if (st.form_pts <= 4 && st.form.length >= 4) add(false, 'Llega en mal momento', `${st.form_pts} de los últimos 15 puntos`);
+    if (de.rank > de.n - 3) add(false, say('Encaja mucho', 'Encajamos mucho'), `${de.txt}, ${TE.ord(de.rank)} de ${de.n}`);
+    if (st.form_pts >= 12) add(true, say('Llega en racha', 'Llegamos en racha'), `${st.form_pts} de los últimos 15 puntos`);
+    if (st.form_pts <= 4 && st.form.length >= 4) add(false, say('Llega en mal momento', 'Llegamos en mal momento'), `${st.form_pts} de los últimos 15 puntos`);
     const hi = st.by_tier.alto;
-    if (hi && hi.n >= 3 && hi.ppg >= 1.5) add(true, 'Puntúa ante los de arriba', `${TE.f1(hi.ppg)} puntos por partido en ${hi.n} partidos`);
-    if (hi && hi.n >= 3 && hi.ppg <= 0.5) add(false, 'Sufre ante los de arriba', `${TE.f1(hi.ppg)} puntos por partido en ${hi.n} partidos`);
+    if (hi && hi.n >= 3 && hi.ppg >= 1.5) add(true, say('Puntúa ante los de arriba', 'Puntuamos ante los de arriba'), `${TE.f1(hi.ppg)} puntos por partido en ${hi.n} partidos`);
+    if (hi && hi.n >= 3 && hi.ppg <= 0.5) add(false, say('Sufre ante los de arriba', 'Sufrimos ante los de arriba'), `${TE.f1(hi.ppg)} puntos por partido en ${hi.n} partidos`);
     if (a) {
       const di = TE.trait(TRAITS[5], t);
-      if (di.rank > di.n - 2 && di.v >= 1) add(false, di.rank === di.n ? 'El equipo con más tarjetas' : 'Ve muchas tarjetas', di.txt);
+      if (di.rank > di.n - 2 && di.v >= 1) add(false, di.rank === di.n ? 'El equipo con más tarjetas' : say('Ve muchas tarjetas', 'Vemos muchas tarjetas'), di.txt);
       if (a.top_scorer_share < 0.22 && a.distinct_scorers >= 8) add(true, 'Marca cualquiera', `${a.distinct_scorers} goleadores distintos`);
-      if (a.top_scorer_share >= 0.35) add(false, 'Depende de un goleador', `marca el ${TE.pct(a.top_scorer_share)} de sus goles`);
-      if (a.scored_first.n >= 4 && a.scored_first.w === a.scored_first.n) add(true, 'Si marca primero, gana', `${a.scored_first.w} de ${a.scored_first.n} partidos`);
-      if (a.conceded_first.n >= 3 && a.conceded_first.w === 0) add(false, 'Si encaja primero, no remonta', `0 victorias en ${a.conceded_first.n} partidos`);
+      if (a.top_scorer_share >= 0.35) add(false, say('Depende de un goleador', 'Dependemos de un goleador'), `marca el ${TE.pct(a.top_scorer_share)} de ${say('sus', 'nuestros')} goles`);
+      if (a.scored_first.n >= 4 && a.scored_first.w === a.scored_first.n) add(true, say('Si marca primero, gana', 'Si marcamos primero, ganamos'), `${a.scored_first.w} de ${a.scored_first.n} partidos`);
+      if (a.conceded_first.n >= 3 && a.conceded_first.w === 0) add(false, say('Si encaja primero, no remonta', 'Si encajamos primero, no remontamos'), `0 victorias en ${a.conceded_first.n} partidos`);
       const gf = sum(a.gf_bucket), ga = sum(a.ga_bucket);
       const late = TE.teams().map(agg).filter(Boolean).map(x => last(x.gf_bucket) / x.matches_with_acta);
-      if (gf >= 10 && last(a.gf_bucket) / gf >= 0.33 && last(a.gf_bucket) / a.matches_with_acta >= sum(late) / late.length) add(true, 'Peligro al final', `el ${TE.pct(last(a.gf_bucket) / gf)} de sus goles llega desde el 41’`);
-      if (ga >= 10 && last(a.ga_bucket) / ga >= 0.33) add(false, 'Se cae al final', `el ${TE.pct(last(a.ga_bucket) / ga)} de lo que encaja llega desde el 41’`);
+      if (gf >= 10 && last(a.gf_bucket) / gf >= 0.33 && last(a.gf_bucket) / a.matches_with_acta >= sum(late) / late.length) add(true, 'Peligro al final', `el ${TE.pct(last(a.gf_bucket) / gf)} de ${say('sus', 'nuestros')} goles llega desde el 41’`);
+      if (ga >= 10 && last(a.ga_bucket) / ga >= 0.33) add(false, say('Se cae al final', 'Nos caemos al final'), `el ${TE.pct(last(a.ga_bucket) / ga)} de lo que ${say('encaja', 'encajamos')} llega desde el 41’`);
     }
     const gap = TE.trait(TRAITS[0], t).rank - TE.row(t).pos;
-    if (gap >= 3) add(false, 'Va por encima de su nivel', `${TE.ord(TE.row(t).pos)} en la tabla, ${TE.ord(TE.row(t).pos + gap)} según el modelo`);
-    if (gap <= -3) add(true, 'Es mejor de lo que dice la tabla', `${TE.ord(TE.row(t).pos)} en la tabla, ${TE.ord(TE.row(t).pos + gap)} según el modelo`);
+    if (gap >= 3) add(false, say('Va por encima de su nivel', 'Vamos por encima de nuestro nivel'), `${TE.ord(TE.row(t).pos)} en la tabla, ${TE.ord(TE.row(t).pos + gap)} según el modelo`);
+    if (gap <= -3) add(true, say('Es mejor de lo que dice la tabla', 'Somos mejores de lo que dice la tabla'), `${TE.ord(TE.row(t).pos)} en la tabla, ${TE.ord(TE.row(t).pos + gap)} según el modelo`);
     return out;
   };
 
@@ -170,6 +180,16 @@
   /* Apartado plegable que ya dice lo importante en el título. En el ordenador sale abierto: hay sitio. */
   TE.fold = (title, value, body, o = {}) => `<details class="sec fold" ${o.open || TE.wide() ? 'open' : ''}><summary><h2>${title}</h2><span>${value}</span>${TE.ico('down')}</summary><div>${body}${o.src ? `<p class="srcl">${TE.src(o.src)}</p>` : ''}</div></details>`;
   TE.empty = t => `<p class="empty">${t}</p>`;
+
+  /* Pestañas de una sección: [dirección, nombre]. Se quedan a la vista al bajar. */
+  TE.tabs = (label, base, tabs, cur) => `<nav class="subnav" aria-label="${label}">${tabs.map(([k, l]) => `<a href="#/${base}${k ? '/' + k : ''}" ${k === cur ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+  /* Clasificaciones: head [título, solo en pantallas anchas], una fila por equipo y la raya tras el tercero. */
+  TE.table = (head, rows, note) => `<div class="scroll"><table class="league"><thead><tr><th class="n">#</th><th>Equipo</th>${head.map(([l, w]) => `<th class="n ${w ? 'wide-only' : ''}">${l}</th>`).join('')}</tr></thead><tbody>${rows.map(([i, t, cells]) => `<tr class="${t === TE.FOCUS ? 'me' : ''} ${i === 3 ? 'cut' : ''}"><td class="pos">${i}</td><td><span class="who">${TE.badge(t, 'sm')}${TE.teamLink(t)}</span></td>${cells.map((c, j) => `<td class="n ${head[j][1] ? 'wide-only' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${note ? `<p class="note">${note}</p>` : ''}`;
+  /* Sancionados de uno o varios equipos, con los partidos que les quedan. */
+  TE.banned = ts => {
+    const li = t => TE.suspended(t).map(x => `<li>${TE.shirt((TE.players(t).find(p => p.name === x.name) || {}).dorsal, t)}<span class="grow">${esc(TE.person(x.name))}<small>${TE.ruling(x.text)}</small></span><b class="score">${TE.plural(x.pending_est, 'partido', 'partidos')}</b></li>`).join('');
+    return ts.map(t => { const x = li(t); return (ts.length > 1 ? `<h3>${esc(TE.short(t))}</h3>` : '') + (x ? `<ul class="rows">${x}</ul>` : TE.empty('Nadie con partidos pendientes.')); }).join('') + '<p class="note">Partidos pendientes estimados: la Federación no los publica.</p>';
+  };
 
   /* Barra victoria / empate / derrota siempre desde el punto de vista de un equipo. */
   TE.wdl = (s, flip) => { // flip: coloca nuestra victoria a la derecha, bajo nuestro nombre

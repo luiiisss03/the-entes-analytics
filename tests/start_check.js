@@ -3,10 +3,10 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), SITE = path.join(__dirname, '..', 'site');
 const page = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8'), scripts = [...page.matchAll(/<script[^>]* src="([^"]+)"/g)].map(x => x[1]);
 const els = {}, on = {}, errors = [];
-const make = () => ({ innerHTML: '', textContent: '', dataset: {}, style: {}, hidden: false, classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, addEventListener() {}, appendChild() {}, append() {}, focus() {}, getBoundingClientRect: () => ({ width: 0, height: 0 }) });
-const document = { documentElement: make(), body: make(), createElement: make, addEventListener() {}, querySelectorAll: () => [], querySelector: s => /^#[\w-]+$/.test(s) && [page, ...Object.values(els).map(e => e.innerHTML)].some(h => h.includes(`id="${s.slice(1)}"`)) ? els[s] ||= make() : null };
+const make = () => ({ innerHTML: '', textContent: '', dataset: {}, style: {}, hidden: false, classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, addEventListener() {}, appendChild() {}, append() {}, focus() {}, getBoundingClientRect: () => ({ width: 0, height: 0 }), querySelector: () => null, querySelectorAll: () => [] });
+const document = { documentElement: make(), body: make(), createElement: make, addEventListener() {}, querySelectorAll: () => [], querySelector: s => /^[#.][\w-]+$/.test(s) && [page, ...Object.values(els).map(e => e.innerHTML)].some(h => s[0] === '#' ? h.includes(`id="${s.slice(1)}"`) : new RegExp(`class="(?:[^"]* )?${s.slice(1)}[ "]`).test(h)) ? els[s] ||= make() : null };
 const location = { hash: '', hostname: 'localhost', search: '', href: 'http://localhost/' };
-const win = { innerWidth: 390, scrollY: 0, scrollTo() {}, addEventListener: (k, f) => { on[k] = f; }, matchMedia: () => ({ matches: false, addEventListener() {} }) };
+const win = { history: { replaceState() {} }, innerWidth: 390, scrollY: 0, scrollTo() {}, addEventListener: (k, f) => { on[k] = f; }, matchMedia: () => ({ matches: false, addEventListener() {} }) };
 const ctx = vm.createContext(Object.assign(win, { window: win, document, location, URL, Intl, setTimeout, clearTimeout, navigator: {}, localStorage: { getItem: () => null, setItem() {} },
   console: { ...console, error: e => errors.push(String(e && e.message || e)), warn() {} },
   fetch: async u => { const f = path.join(SITE, String(u).split('?')[0]), ok = fs.existsSync(f); return { ok, status: ok ? 200 : 404, json: async () => JSON.parse(fs.readFileSync(f, 'utf8')) }; } }));
@@ -15,7 +15,13 @@ for (const s of scripts) { document.currentScript = { src: s }; vm.runInContext(
   for (let i = 0; i < 100 && !win.TE.ready && !errors.length; i++) await new Promise(r => setTimeout(r, 20));
   const bad = where => { const h = (els['#app'] || {}).innerHTML || ''; if (!/<h1/.test(h) || /No se (puede|han podido)/.test(h)) errors.push(`${where}: no se pinta`); };
   bad('inicio');
-  for (const h of ['equipos', 'carrera', 'liga', 'jugadores']) { location.hash = '#/' + h; if (on.hashchange) on.hashchange(); bad(h); }
+  const go = h => { location.hash = h; if (on.hashchange) on.hashchange(); }, TE = win.TE, us = TE.slug(TE.FOCUS), riv = TE.slug(TE.teams().find(t => t !== TE.FOCUS));
+  for (const h of ['partidos', 'nosotros', 'rivales', 'prediccion', 'liga/goleadores']) { go('#/' + h); bad(h); }
+  // los enlaces de las versiones anteriores llevan a su sitio de ahora
+  const p = TE.players(TE.FOCUS)[0], q = TE.players().find(x => x.team !== TE.FOCUS), old = { '': '#/', '#/': '#/', '#/equipos': '#/rivales', [`#/rival/${riv}`]: `#/rivales/${riv}`, [`#/equipos/${riv}/plantilla`]: `#/rivales/${riv}/jugadores`, [`#/equipos/${riv}/comparar`]: `#/rivales/${riv}/comparar`, [`#/equipos/${us}`]: '#/nosotros', [`#/equipos/${us}/goles`]: '#/nosotros/goles', [`#/equipos/${us}/partidos`]: '#/partidos/jugados',
+    '#/carrera': '#/prediccion', '#/simulador': '#/prediccion/simulador', '#/simulador/11-KANTHE2~12-X0': '#/prediccion/simulador/11-KANTHE2~12-X0', '#/liga': '#/', '#/liga/tabla': '#/', '#/liga/calendario': '#/partidos/liga', '#/liga/sanciones': '#/liga/sanciones', '#/jugadores': '#/liga/goleadores', '#/partido/2026-10-THEBUB': '#/partido/2026-10-THEBUB', '#/nada': '#/', '#/%E0%A4%A': '#/' };
+  for (const [a, b] of Object.entries(old)) { const r = decodeURIComponent(TE.route(a).hash); if (r !== b) errors.push(`${a} lleva a ${r} y no a ${b}`); go(a); bad(a || 'portada'); }
+  if (TE.route('#/jugadores/' + p.id).nav !== 'nosotros' || TE.route('#/jugadores/' + q.id).nav !== 'rivales') errors.push('la ficha de un jugador no marca su sección');
   for (const id of ['#foot', '#upd', '#tabs', '#bnav']) if (!els[id] || !els[id].innerHTML || /undefined|NaN|null/.test(els[id].innerHTML)) errors.push(`${id}: vacío o con restos`);
   process.stdout.write(JSON.stringify({ scripts: scripts.length, errors, pie: (els['#foot'] || make()).innerHTML.replace(/<[^>]+>/g, ' ') })); process.exit(0);
 })();

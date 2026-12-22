@@ -2,18 +2,35 @@
 (function () {
   const TE = window.TE, { D, esc, pct } = TE;
 
-  TE.views.match = function (id) {
-    const m = TE.match(id); if (!m) return `<h1>Partido no encontrado</h1><p><a href="#/liga/calendario">Ver el calendario</a></p>`;
-    const r = TE.report(id), ref = TE.isUs(m) ? TE.FOCUS : m.home, s = TE.story(m, ref);
-    const side = t => `<a class="side" href="#/equipos/${TE.slug(t)}">${TE.badge(t, 'lg')}<b>${esc(TE.short(t))}</b></a>`;
+  const PLAYED = [['', 'Cómo fue'], ['goles', 'Goles'], ['equipos', 'Quién jugó'], ['pronostico', 'Pronóstico']], NEXT = [['', 'El rival'], ['goleadores', 'Quién marca'], ['bajas', 'Sancionados']];
+
+  /* Antes de jugar, la previa del rival; después, el informe. */
+  TE.views.match = function (id, tab) {
+    const m = TE.match(id); if (!m) return `<h1>Partido no encontrado</h1><p><a href="#/partidos/liga">Ver el calendario</a></p>`;
+    return TE.isUs(m) && m.status === 'scheduled' ? preview(m, tab) : report(m, tab);
+  };
+  TE.views.match.after = function (id) {
+    const m = TE.match(id); if (!m) return; if (TE.isUs(m) && m.status === 'scheduled') return TE.hero.after(m);
+    TE.on('#mshare', 'click', () => TE.share(TE.matchText(m)));
+    TE.on('#mimg', 'click', async e => { const b = e.currentTarget; b.disabled = true; try { await TE.posterSheet(m); } catch (err) { console.error(err); b.insertAdjacentHTML('afterend', '<p role="alert">No se ha podido crear la imagen.</p>'); } b.disabled = false; });
+  };
+  const pick = (tabs, tab) => tabs.some(([k]) => k === tab) ? tab : '', url = m => 'partido/' + encodeURIComponent(m.id);
+
+  function preview(m, tab) {
+    tab = pick(NEXT, tab); const t = m.home === TE.FOCUS ? m.away : m.home, s = m.fc && TE.side(m, TE.FOCUS);
+    return `<h1 class="sr">Previa: ${esc(TE.short(m.home))} – ${esc(TE.short(m.away))}</h1>${TE.hero(m, null, true)}${TE.tabs('Secciones de la previa', url(m), NEXT, tab)}
+      ${{ '': () => TE.teamReading(t) + (s ? `<p class="note">Goles previstos por el modelo: ${TE.f1(s.xf)} nuestros y ${TE.f1(s.xa)} suyos.</p>` : ''), goleadores: () => TE.teamScorers(t, 8), bajas: () => TE.section('Quién no puede jugar', TE.banned([TE.FOCUS, t]), { src: 'calc' }) }[tab]()}`;
+  }
+
+  function report(m, tab) {
+    const r = TE.report(m.id), ref = TE.isUs(m) ? TE.FOCUS : m.home, s = TE.story(m, ref), tabs = PLAYED.filter(([k]) => k !== 'pronostico' || TE.forecast(m.id)?.o != null); tab = pick(tabs, tab);
+    const side = t => `<a class="side" href="${TE.teamHref(t)}">${TE.badge(t, 'lg')}<b>${esc(TE.short(t))}</b></a>`;
     return `<section class="hero match"><h1 class="sr">${esc(TE.short(m.home))} – ${esc(TE.short(m.away))}</h1><p class="when">Jornada ${m.round} <span>${TE.date(m.date, true)}</span> <span>${esc(m.venue || '')}</span></p>
         <div class="board">${side(m.home)}<strong>${m.hg != null ? `${m.hg}–${m.ag}` : m.time || 'vs.'}</strong>${side(m.away)}</div>${s ? `<p class="proj">Al descanso, ${m.home === ref ? s.ht.join('–') : s.ht.slice().reverse().join('–')}</p>` : ''}
         ${s ? `<div class="actions"><button class="btn main" type="button" id="mimg">${TE.ico('image')}Crear imagen</button><button class="btn" type="button" id="mshare">${TE.ico('share')}Compartir</button></div>` : ''}</section>
-      ${r && s ? TE.cols(TE.section('Cómo fue el marcador', chart(m, s, ref) + facts(m, s, ref), { src: 'calc' }) + expected(m, ref) + change(m) + TE.section('Goles', goals(m, r), { src: 'off' }), TE.section('Quién jugó', squads(m, r), { src: 'off' })) : TE.empty(m.hg != null ? 'La Federación no ha publicado los goles en el acta de este partido.' : 'Este partido aún no se ha jugado.')}`;
-  };
-  TE.views.match.after = function (id) { TE.on('#mshare', 'click', () => TE.share(TE.matchText(TE.match(id))));
-    TE.on('#mimg', 'click', async e => { const b = e.currentTarget; b.disabled = true; try { await TE.posterSheet(TE.match(id)); } catch (err) { console.error(err); b.insertAdjacentHTML('afterend', '<p role="alert">No se ha podido crear la imagen.</p>'); } b.disabled = false; });
-  };
+      ${r && s ? TE.tabs('Secciones del informe', url(m), tabs, tab) + { '': () => TE.section('Cómo fue el marcador', chart(m, s, ref) + facts(m, s, ref), { src: 'calc' }), goles: () => TE.section('Goles', goals(m, r), { src: 'off' }), equipos: () => TE.section('Quién jugó', squads(m, r), { src: 'off' }), pronostico: () => TE.cols(expected(m, ref), change(m)) }[tab]()
+        : `<div class="sec gap">${TE.empty(m.hg != null ? 'La Federación no ha publicado los goles en el acta de este partido.' : 'Este partido aún no se ha jugado.')}</div>`}`;
+  }
 
   /* Lo que se esperaba antes de jugar frente a lo que pasó. */
   function expected(m, ref) {
@@ -61,7 +78,7 @@
     }).join('')}</div>`;
   }
 
-  TE.oddsChange = m => { const R = D.history?.predictions?.rounds || {}, k = `p_${TE.goalKey()}`, a = R[m.round - 1]?.teams[TE.FOCUS]?.[k], b = R[m.round]?.teams[TE.FOCUS]?.[k]; return a != null && b != null ? [a, b] : null; };
+  TE.oddsChange = m => { const ks = TE.oddsRounds(); return ks.includes(m.round - 1) && ks.includes(m.round) ? [TE.oddsAt(m.round - 1), TE.oddsAt(m.round)] : null; };
   function change(m) {
     const c = TE.isUs(m) && TE.oddsChange(m); if (!c) return '';
     return TE.section('Qué cambió esa jornada', `<div class="ba"><div><small>Antes</small><b>${pct(c[0])}</b></div>${TE.ico('right')}<div><small>Después</small><b class="${c[1] > c[0] ? 'up' : c[1] < c[0] ? 'down' : ''}">${pct(c[1])}</b></div><p>de opciones de ${TE.goalName()}, contando todos los resultados de la jornada</p></div>`, { src: 'pred' });
