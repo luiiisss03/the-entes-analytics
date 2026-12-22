@@ -29,6 +29,13 @@ def test_external_text_is_escaped():
     assert _render("--hostil")["errors"] == []
 
 
+@node
+def test_exact_points_match_every_possible_outcome():
+    out = subprocess.run(["node", str(ROOT / "tests" / "exact_check.js")], capture_output=True, text=True, encoding="utf-8", timeout=120)
+    r = json.loads(out.stdout)
+    assert r["cases"] == 1500 and r["bad"] == 0 and r["loose"] == 0
+
+
 def test_assets_exist_and_share_version():
     html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
     refs = re.findall(r'(?:src|href)="((?:js|css|assets)/[^"?]+)(?:\?v=(\d+))?"', html)

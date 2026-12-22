@@ -1,5 +1,30 @@
 # Cambios
 
+## 2.1.0 (rama `mejora/secciones-2.1`, sin desplegar)
+
+### Inicio
+- Cambia con la semana: antes, el partido; el día de partido, el resto de la jornada; después, cómo ha ido.
+- En el móvil ocupa la mitad: puesto y opciones a la vista, y lo demás plegado con el dato importante en el título.
+
+### Equipos y jugadores
+- Asistencia de cada jugador a los últimos diez partidos, con los goles de cada uno. La plantilla entera se lee así.
+- Rachas: quién lleva partidos marcando, quién no falta nunca y quién lleva tiempo sin aparecer.
+- Resultados del equipo con y sin cada jugador, avisando cuando son pocos partidos.
+
+### Carrera y simulador
+- «¿Depende de nosotros?»: cuentas exactas de podio y título, sin predicciones. Comprobadas contra todos los desenlaces posibles de 1500 ligas pequeñas.
+- El plan de cinco en cinco partidos hasta el objetivo.
+- Los escenarios se comparten con un enlace y se ve qué rivales ganan o pierden opciones.
+
+### Liga y partidos
+- Puesto jornada a jornada, comparado con el equipo que se elija.
+- Aciertos del modelo, separando lo calculado después de lo pronosticado antes de jugar, y las mayores sorpresas.
+- Informe de partido: lo que se esperaba frente a lo que pasó, e imagen para compartir.
+
+### Toda la web
+- Se abre sin cobertura con los últimos datos y lo avisa. Al volver la conexión se pone al día sola.
+- Cambiar de pantalla es inmediato: antes la animación retenía la anterior cerca de medio segundo.
+
 ## 2.0.1 (publicada el 22/12/2026)
 
 ### Cifras coherentes
