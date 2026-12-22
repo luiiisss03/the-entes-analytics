@@ -11,7 +11,9 @@
     tip = document.createElement('div'); tip.className = 'tip'; document.body.appendChild(tip);
     const show = e => {
       const el = e.target.closest('[data-tip]'); if (!el) { tip.style.opacity = 0; return; }
-      tip.innerHTML = el.getAttribute('data-tip'); tip.style.opacity = 1;
+      // el texto del atributo ya llega sin escapar: se pinta como texto (solo se admiten saltos <br>)
+      tip.replaceChildren(...el.getAttribute('data-tip').split(/<br\s*\/?>/i).flatMap((l, i) => i ? [document.createElement('br'), l] : [l]));
+      tip.style.opacity = 1;
       const x = (e.touches ? e.touches[0].clientX : e.clientX), y = (e.touches ? e.touches[0].clientY : e.clientY);
       const w = tip.offsetWidth, h = tip.offsetHeight;
       tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x - w / 2)) + 'px';
