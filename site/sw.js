@@ -2,7 +2,7 @@
    (js/core.js), todos a la vez, para no mezclar ficheros de dos actualizaciones.
    Para desactivarlo: publicar este fichero con solo «self.registration.unregister()» dentro de «activate». */
 const V = new URL(self.location).searchParams.get('v') || '0', BOX = 'entes-web-' + V;
-const CODE = ['css/app.css', 'js/charts.js', 'js/exact.js', 'js/core.js', 'js/poster.js', 'js/views/home.js', 'js/views/teams.js', 'js/views/match.js', 'js/views/race.js', 'js/views/sim.js', 'js/views/league.js', 'js/views/players.js', 'js/app.js', 'js/sim-worker.js', 'js/simcore.js'];
+const CODE = ['css/app.css', 'js/charts.js', 'js/exact.js', 'js/core.js', 'js/poster.js', 'js/views/home.js', 'js/views/fixtures.js', 'js/views/teams.js', 'js/views/match.js', 'js/views/forecast.js', 'js/views/sim.js', 'js/views/league.js', 'js/views/players.js', 'js/app.js', 'js/sim-worker.js', 'js/simcore.js'];
 const CRESTS = ['assets/escudos/a-d-ron-bola.svg', 'assets/escudos/adn-versalles-loranca.svg', 'assets/escudos/arsenalgas.webp', 'assets/escudos/bubble-ham.svg', 'assets/escudos/calacas-y-birras.svg', 'assets/escudos/dallas-maverick.svg', 'assets/escudos/hacen-dano.svg', 'assets/escudos/kanayas.svg', 'assets/escudos/la-charca.svg', 'assets/escudos/lortu.webp', 'assets/escudos/malacopa.webp', 'assets/escudos/matuja.svg', 'assets/escudos/naranjitos.svg', 'assets/escudos/pedalos.svg', 'assets/escudos/sporting-davila.svg'];
 const FILES = ['./', 'manifest.webmanifest', 'assets/escudo.png', 'assets/escudo-512.png', ...[...CODE, ...CRESTS].map(f => `${f}?v=${V}`)];
 

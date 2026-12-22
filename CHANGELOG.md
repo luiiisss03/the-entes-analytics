@@ -1,5 +1,22 @@
 # Cambios
 
+## 3.0.0 (publicada el 22/12/2026)
+
+### Estructura nueva
+- Cinco secciones: Inicio, Partidos, Nosotros, Rivales y Predicción. Cada una se divide en pestañas cortas que siguen a la vista al bajar.
+- Inicio es el próximo partido y la clasificación. El día después de jugar, primero va el resultado.
+- Partidos: los que nos quedan, los jugados y toda la liga. Antes de jugar, cada partido enseña la previa; después, el informe.
+- Nosotros tiene su sección: plantilla, rachas, cómo somos y goles. Rivales se elige tocando el escudo.
+- Los enlaces de las versiones anteriores llevan a su sitio de ahora.
+
+### Predicción
+- Opciones de ser campeones, top 3 y top 5, con los puntos que harían falta para cada cosa.
+- Qué falta, el plan y los partidos clave se ven para el objetivo que se elija.
+- La liga entera con las tres opciones de cada equipo, y la evolución jornada a jornada.
+
+### Fuera
+- Clasificaciones de forma y nivel, «Acabar por delante de…», «Según a quién se enfrenta», «Por partes», «Cuántos van a cada partido», «Las mayores sorpresas» y «Los siete que más juegan». De los aciertos del modelo queda una frase en Predicción. Los datos se conservan.
+
 ## 2.1.1 (publicada el 22/12/2026)
 - Escudos en toda la web y en la imagen del partido. ARSENALGAS, LORTU y MALACOPA llevan el suyo; los otros doce son ilustraciones propias, y así se dice en la ficha de cada equipo, al pie y en la imagen.
 - Los escudos también se ven sin cobertura.
