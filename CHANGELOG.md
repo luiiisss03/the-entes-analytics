@@ -1,6 +1,6 @@
 # Cambios
 
-## 2.0.1 (rama `mejora/coherencia-movil`, sin desplegar)
+## 2.0.1 (publicada el 22/12/2026)
 
 ### Cifras coherentes
 - Ganar, empatar y perder suman siempre 100 y son iguales en todas las pantallas. Antes se redondeaba cada cifra por su lado: 35 de los 141 partidos pendientes sumaban 99 o 101.
