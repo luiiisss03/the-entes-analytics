@@ -24,6 +24,7 @@
 ### Toda la web
 - Se abre sin cobertura con los últimos datos y lo avisa. Al volver la conexión se pone al día sola.
 - Cambiar de pantalla es inmediato: antes la animación retenía la anterior cerca de medio segundo.
+- Las 359 pantallas caben sin desplazamiento lateral de 320 a 1440 px. Seis fichas de jugador se salían en el móvil.
 
 ## 2.0.1 (publicada el 22/12/2026)
 
