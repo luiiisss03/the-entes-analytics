@@ -66,8 +66,8 @@ def check(d: Path = SITE_DATA) -> list[str]:
         for r in tab:
             if abs(sum(r["pos_probs"]) - 1) > 1e-3:
                 errors.append(f"predicciones: posiciones de {r['team']} no suman 1")
-            if not 0 <= r["p_title"] <= r["p_podium"] + 1e-9 <= 1 + 1e-9:
-                errors.append(f"predicciones: P(título) > P(podio) en {r['team']}")
+            if not 0 <= r["p_title"] <= r["p_podium"] + 1e-9 <= r.get("p_top5", 1) + 2e-9 <= 1 + 3e-9:
+                errors.append(f"predicciones: P(título), P(top 3) y P(top 5) no van de menor a mayor en {r['team']}")
         for k in range(n):
             if abs(sum(r["pos_probs"][k] for r in tab) - 1) > 1e-3:
                 errors.append(f"predicciones: la posición {k + 1} no suma 1")

@@ -159,7 +159,10 @@ def simulate(fit: Fit, teams: list[str], base: dict, played: list[dict], remaini
     return out
 
 
-def summarize(sim: dict, focus: str, top_n_podium: int = 3) -> dict:
+GOALS = {"title": 1, "podium": 3, "top5": 5}  # objetivos y puestos que los cumplen
+
+
+def summarize(sim: dict, focus: str) -> dict:
     teams, pos, pts, gd = sim["teams"], sim["pos"], sim["pts"], sim["gd"]
     S, T = pos.shape
     ix = {t: i for i, t in enumerate(teams)}
@@ -174,14 +177,13 @@ def summarize(sim: dict, focus: str, top_n_podium: int = 3) -> dict:
             "pos_p5": int(np.percentile(pos[:, i], 5)) + 1, "pos_p95": int(np.percentile(pos[:, i], 95)) + 1,
             "exp_pts": float(pts[:, i].mean()), "pts_q": [float(x) for x in q],
             "exp_gd": float(gd[:, i].mean()),
-            "p_title": float(pdist[0]), "p_podium": float(pdist[:top_n_podium].sum()),
+            **{f"p_{g}": float(pdist[:k].sum()) for g, k in GOALS.items()},
             "p_top4": float(pdist[:4].sum()), "p_bottom3": float(pdist[-3:].sum()),
         })
     table.sort(key=lambda r: r["exp_pos"])
     f = ix[focus]
     fpos = pos[:, f]
-    podium = fpos < top_n_podium
-    title = fpos == 0
+    hit = {g: fpos < k for g, k in GOALS.items()}
     # probabilidad de terminar por delante de cada equipo
     ahead = {t: float((fpos < pos[:, ix[t]]).mean()) for t in teams if t != focus}
     # curva de puntos -> probabilidad (objetivos de puntos)
@@ -190,26 +192,24 @@ def summarize(sim: dict, focus: str, top_n_podium: int = 3) -> dict:
     for x in range(int(fp_.min()), int(fp_.max()) + 1):
         sel = fp_ == x
         if sel.sum() >= 30:
-            curve.append({"pts": x, "n": int(sel.sum()), "p_title": float(title[sel].mean()),
-                          "p_podium": float(podium[sel].mean())})
+            curve.append({"pts": x, "n": int(sel.sum()), **{f"p_{g}": float(h[sel].mean()) for g, h in hit.items()}})
     targets = {}
-    for lab, keyp in (("podium", "p_podium"), ("title", "p_title")):
+    for g in GOALS:
         for thr in (0.5, 0.8, 0.95):
-            xs = [c["pts"] for c in curve if c[keyp] >= thr]
-            targets[f"{lab}_{int(thr * 100)}"] = min(xs) if xs else None
-    # impacto de cada partido pendiente en las opciones de podio / título
+            xs = [c["pts"] for c in curve if c[f"p_{g}"] >= thr]
+            targets[f"{g}_{int(thr * 100)}"] = min(xs) if xs else None
+    # impacto de cada partido pendiente en las opciones de cada objetivo
     impact = []
     for mid, oc in sim["outcome"].items():
         row = {"id": mid}
         for o, lab in ((0, "home"), (1, "draw"), (2, "away")):
             sel = oc == o
             row[f"n_{lab}"] = int(sel.sum())
-            row[f"podium_if_{lab}"] = float(podium[sel].mean()) if sel.sum() >= 500 else None
-            row[f"title_if_{lab}"] = float(title[sel].mean()) if sel.sum() >= 500 else None
-        vals = [row[f"podium_if_{x}"] for x in ("home", "draw", "away") if row[f"podium_if_{x}"] is not None]
-        row["swing_podium"] = (max(vals) - min(vals)) if len(vals) >= 2 else 0.0
-        vals = [row[f"title_if_{x}"] for x in ("home", "draw", "away") if row[f"title_if_{x}"] is not None]
-        row["swing_title"] = (max(vals) - min(vals)) if len(vals) >= 2 else 0.0
+            for g, h in hit.items():
+                row[f"{g}_if_{lab}"] = float(h[sel].mean()) if sel.sum() >= 500 else None
+        for g in GOALS:
+            vals = [row[f"{g}_if_{x}"] for x in ("home", "draw", "away") if row[f"{g}_if_{x}"] is not None]
+            row[f"swing_{g}"] = (max(vals) - min(vals)) if len(vals) >= 2 else 0.0
         impact.append(row)
     hist = np.bincount(fp_ - fp_.min())
     return {"table": table, "focus": focus, "ahead": ahead, "points_curve": curve, "targets": targets,
