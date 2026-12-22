@@ -183,7 +183,7 @@
       ${C.outcomeBar([fc.p_home, fc.p_draw, fc.p_away], ['Gana ' + short(H), 'Empate', 'Gana ' + short(A)], H === FOCUS ? 'home' : 'away')}
       <div class="oleg"><span>${esc(short(H))}</span><span>Empate</span><span>${esc(short(A))}</span></div>
       <div class="scores">${fc.scores.slice(0, 4).map(s => `<span class="sc"><b>${s.h}-${s.a}</b>${pct(s.p, 1)}</span>`).join('')}</div>
-      <div class="match-foot"><span>Goles esperados ${f1(fc.xg_home)} – ${f1(fc.xg_away)}</span>${location.hash.startsWith('#/rival') ? '' : '<a href="#/rival">Análisis del rival</a>'}</div>`, { cls });
+      <div class="match-foot"><span data-tip="Goles que el modelo proyecta para cada equipo a partir de los resultados de la temporada. No es un xG: la Federación no publica datos de tiros.">Goles proyectados ${f1(fc.xg_home)} – ${f1(fc.xg_away)}</span>${location.hash.startsWith('#/rival') ? '' : '<a href="#/rival">Análisis del rival</a>'}</div>`, { cls });
   }
 
   // ------------------------------------------------------------ RIVAL
@@ -208,7 +208,7 @@
       { label: 'Goles a favor / partido', a: su.gf_pm, b: so.gf_pm, fmt: f1 },
       { label: 'Goles en contra / partido', a: su.ga_pm, b: so.ga_pm, better: 'low', fmt: f1 },
       { label: 'Puntos últimos 5', a: su.form_pts, b: so.form_pts },
-      { label: 'Ataque (goles esperados vs medio)', a: ru.gf_exp, b: rt.gf_exp, fmt: f1 },
+      { label: 'Ataque (goles proyectados vs rival medio)', a: ru.gf_exp, b: rt.gf_exp, fmt: f1 },
       { label: 'Defensa (encajados esperados)', a: ru.ga_exp, b: rt.ga_exp, better: 'low', fmt: f1 },
       { label: 'Rating Elo', a: nm.elo.us || 1500, b: nm.elo.them || 1500, fmt: v => Math.round(v) },
     ];

@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import unicodedata
 from pathlib import Path
@@ -37,7 +38,9 @@ def write_json(path: Path, obj, compact: bool = False) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     txt = json.dumps(obj, ensure_ascii=False, separators=(",", ":") if compact else None,
                      indent=None if compact else 1, default=str)
-    path.write_text(txt, encoding="utf-8")
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(txt, encoding="utf-8")
+    os.replace(tmp, path)  # escritura atómica: nunca queda un JSON a medias
 
 
 def sha(obj) -> str:

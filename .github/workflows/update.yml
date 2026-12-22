@@ -58,6 +58,16 @@ jobs:
           if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.force }}" = "true" ]; then ARGS="--force"; fi
           if [ -z "$FFM_USER" ] || [ -z "$FFM_PASS" ]; then echo "::error::Faltan los secretos FFM_USER / FFM_PASS"; fi
           python -m entes.pipeline $ARGS || echo "::warning::La Federación no respondió; se conservan los últimos datos válidos"
+      - name: Validar antes de publicar
+        id: validate
+        run: |
+          if python -m entes.validate; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Los datos nuevos no pasan la validación: se descartan y la web conserva los últimos válidos"
+            git checkout -- data site
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Guardar caché cifrada
         if: always()
         env:
@@ -76,6 +86,9 @@ jobs:
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Avisar si la validación falló
+        if: steps.validate.outputs.ok == 'false'
+        run: exit 1
 
   deploy:
     needs: update
