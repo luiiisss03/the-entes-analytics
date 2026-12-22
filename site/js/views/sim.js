@@ -23,14 +23,27 @@
   const pending = () => D.league.matches.filter(m => m.status === 'scheduled' && m.fc);
   const count = () => Object.keys(S.forced).length;
 
-  TE.views.sim = function () {
+  /* Un escenario cabe en un enlace: jornada y equipos de cada partido con su resultado (0 local, 1 empate, 2 visitante). */
+  TE.packSim = forced => Object.entries(forced).map(([id, v]) => id.slice(5) + v).join('~');
+  TE.unpackSim = code => {
+    const by = Object.fromEntries(pending().map(m => [m.id.slice(5), m.id])), forced = {}; let lost = 0;
+    String(code).split('~').filter(Boolean).forEach(x => { const id = by[x.slice(0, -1)], v = +x.slice(-1); if (id && [0, 1, 2].includes(v)) forced[id] = v; else lost++; });
+    return { forced, lost };
+  };
+
+  TE.views.sim = function (code) {
+    if (S.at !== D.league.meta.generated_at) { S.at = D.league.meta.generated_at; S.base = S.last = S.raw = null; S.done = {}; } // han llegado datos nuevos
+    if (code) {
+      const x = TE.unpackSim(code), n = Object.keys(x.forced).length; S.forced = x.forced; S.stale = true;
+      S.note = !n ? 'Los partidos de este enlace ya se han jugado.' : `Escenario recibido: ${TE.plural(n, 'resultado fijado', 'resultados fijados')}.${x.lost ? ` ${x.lost === 1 ? 'Otro ya se ha jugado' : `Otros ${x.lost} ya se han jugado`}.` : ''}`;
+    }
     // los partidos guardados que ya se han jugado dejan de poder fijarse
     const ids = new Set(pending().map(m => m.id)); Object.keys(S.forced).forEach(id => { if (!ids.has(id)) delete S.forced[id]; });
     const rounds = [...new Set(pending().filter(m => !TE.isUs(m)).map(m => m.round))].sort((a, b) => a - b);
     if (!rounds.includes(S.round)) S.round = rounds.find(r => r > D.league.meta.last_round) || rounds[0]; // los aplazados quedan a la izquierda
     const ours = TE.ours().filter(m => m.fc), near = ours.slice(0, 5), far = ours.slice(5);
     return `<div class="page"><div><h1>Simulador</h1><p class="lede">Elige qué pasa en los partidos que quedan. El resto de la liga se simula ${N.toLocaleString('es-ES')} veces.</p></div></div>${TE.raceNav('sim')}
-      <div class="sim"><div class="sim-in">
+      ${S.note ? `<p class="notice" role="status">${S.note}</p>` : ''}<div class="sim"><div class="sim-in">
         <div class="tools"><button class="btn" type="button" data-pre="fav">Ganar donde somos favoritos</button><button class="btn" type="button" data-pre="next">Ganar los 5 próximos</button><button class="btn" type="button" data-pre="none">Quitar todo</button></div>
         ${TE.section('Nuestros partidos', `<div class="picks">${near.map(pick).join('')}</div>${far.length ? TE.more(far.length === 1 ? 'El otro partido' : `Los otros ${far.length} partidos`, `<div class="picks">${far.map(pick).join('')}</div>`) : ''}`)}
         ${rounds.length ? TE.section('Otros partidos', `${TE.rounds('sround', rounds, S.round)}<div class="picks" id="others">${others()}</div>`) : ''}
@@ -68,9 +81,23 @@
       <h3>Puesto final</h3><div class="poshist" role="img" aria-label="Puesto más probable: ${ord(me.pos_probs.indexOf(Math.max(...me.pos_probs)) + 1)}">${me.pos_probs.map((p, i) => `<div data-tip="${ord(i + 1)}: ${bars[i] || p <= 0 ? bars[i] : '<1'} %${n ? `<br>Sin fijar nada: ${bars0[i] || ba.pos_probs[i] <= 0 ? bars0[i] : '<1'} %` : ''}"><span>${bars[i] || ''}</span><i class="${i < 3 ? 'pod' : ''}" style="height:${p / mx * 80}px"></i><b>${i + 1}</b></div>`).join('')}</div>
       <p class="note">Probabilidad en %. En dorado, el podio.${n ? ' Puede salir algo menos que en Inicio: allí ganar cuenta además como señal de que somos mejores, y aquí solo se fija el resultado.' : ''}</p>
       ${busy}
-      ${n && !S.running ? '<button class="btn" type="button" id="save">Guardar para comparar</button>' : ''}${saved()}
+      ${movers(r, b)}${n && !S.running ? `<div class="actions"><button class="btn main" type="button" id="sshare">${TE.ico('share')}Compartir</button><button class="btn" type="button" id="save">Guardar para comparar</button></div>` : ''}${saved()}
       ${TE.more('Cómo queda la tabla', `<table class="compact"><thead><tr><th>Equipo</th><th class="n">Puntos</th><th class="n">Podio</th></tr></thead><tbody>${r.table.map(x => `<tr class="${x.team === TE.FOCUS ? 'me' : ''}"><td>${TE.teamLink(x.team)}</td><td class="n">${f1(x.exp_pts)}</td><td class="n">${TE.prob(x.p_podium)}</td></tr>`).join('')}</tbody></table>`)}`;
   }
+
+  /* A quién más le cambia el final de liga lo que hemos fijado. Por debajo de punto y medio es ruido del sorteo. */
+  function movers(r, b) {
+    if (!count()) return '';
+    const xs = r.table.filter(x => x.team !== TE.FOCUS).map(x => ({ t: x.team, z: TE.goalP(x), a: TE.goalP(b.table.find(y => y.team === x.team)) })).filter(x => Math.abs(x.z - x.a) >= 0.015 && TE.prob(x.z) !== TE.prob(x.a)).sort((x, y) => Math.abs(y.z - y.a) - Math.abs(x.z - x.a)).slice(0, 6);
+    const list = (l, a) => a.length ? `<h3>${l}</h3><ul class="rows tight">${a.map(x => `<li><span class="grow">${TE.teamLink(x.t)}</span><span class="ft"><small>${TE.prob(x.a)}</small>${TE.ico('right')}<b>${TE.prob(x.z)}</b></span></li>`).join('')}</ul>` : '';
+    return list('Pierden opciones', xs.filter(x => x.z < x.a)) + list('Ganan opciones', xs.filter(x => x.z > x.a));
+  }
+  function shareText() {
+    const p = r => TE.prob(TE.goalP(r.table.find(x => x.team === TE.FOCUS))), ks = Object.keys(S.forced).map(TE.match).sort((a, b) => a.round - b.round);
+    const say = m => { const v = S.forced[m.id]; if (!TE.isUs(m)) return v === 1 ? `empatan ${TE.short(m.home)} y ${TE.short(m.away)}` : `${TE.short(v ? m.away : m.home)} gana a ${TE.short(v ? m.home : m.away)}`; const s = TE.side(m, TE.FOCUS); return v === 1 ? `empatamos con ${TE.short(s.opp)}` : (v === 0) === s.home ? `ganamos a ${TE.short(s.opp)}` : `perdemos con ${TE.short(s.opp)}`; };
+    return ['*¿Y si…?*', ...ks.slice(0, 6).map(m => `• ${say(m)}`), ...(ks.length > 6 ? [`• y ${ks.length - 6} más`] : []), '', `Opciones de ${TE.goalName()}: ${p(S.last)} (hoy, ${p(S.base)})`, '', `${location.href.split('#')[0]}#/simulador/${encodeURIComponent(TE.packSim(S.forced))}`].join('\n');
+  }
+  TE.simText = (forced, last, base) => { const k = [S.forced, S.last, S.base]; [S.forced, S.last, S.base] = [forced, last, base]; const t = shareText(); [S.forced, S.last, S.base] = k; return t; };
 
   function bar() {
     if (S.error) return 'No se ha podido simular';
@@ -111,7 +138,9 @@
   const later = () => { clearTimeout(timer); timer = setTimeout(() => go(), 350); };
   const sync = () => TE.$$('.sim-in [data-mid]').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', S.forced[g.dataset.mid] === +b.dataset.o)));
 
-  TE.views.sim.after = function () {
+  TE.views.sim.after = function (code) {
+    if (code) history.replaceState(null, '', '#/simulador'); // el enlace se aplica una vez: después manda lo que se toque
+    S.note = '';
     TE.$('.sim-in').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || b.closest('#sround')) return;
       if (b.dataset.pre) {
@@ -130,6 +159,7 @@
     TE.$('#sout').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.id === 'retry') { S.error = ''; go(); }
+      if (b.id === 'sshare') TE.share(shareText());
       if (b.id === 'cancel') { clearTimeout(timer); if (worker) worker.terminate(); worker = null; S.running = false; S.forced = { ...S.done }; sync(); paint(); } // vuelve a lo último calculado
       if (b.id === 'save') {
         const me = S.last.table.find(x => x.team === TE.FOCUS), ks = Object.keys(S.forced), one = ks.length === 1 && TE.match(ks[0]);
@@ -139,6 +169,6 @@
       if (b.dataset.load) { S.forced = { ...S.saved[+b.dataset.load].forced }; const ids = new Set(pending().map(m => m.id)); Object.keys(S.forced).forEach(i => { if (!ids.has(i)) delete S.forced[i]; }); const x = S.saved[+b.dataset.load]; sync(); go(x); }
       if (b.dataset.del) { S.saved.splice(+b.dataset.del, 1); store(); paint(); }
     });
-    if (!S.last || S.running) go();
+    if (!S.last || S.running || S.stale) { S.stale = false; go(); }
   };
 })();

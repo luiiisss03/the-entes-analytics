@@ -1,4 +1,4 @@
-/* EQUIPOS — todo sobre un equipo, el rival o el nuestro, para prepararlo con el entrenador. */
+/* EQUIPOS — todo sobre un equipo, el rival o el nuestro. */
 (function () {
   const TE = window.TE, { D, C, esc, pct, f1, ord } = TE;
   const S = { other: null };
@@ -32,12 +32,15 @@
     return TE.section('Lo que hay que saber', x.length ? `${g.length ? `<h3>${us ? 'A favor' : 'Puntos fuertes'}</h3>${li(g, us ? 'pro' : 'con')}` : ''}${b.length ? `<h3>${us ? 'A mejorar' : 'Puntos débiles'}</h3>${li(b, us ? 'con' : 'pro')}` : ''}` : TE.empty('Ningún rasgo destaca con los datos que hay: está en la media de la liga en todo.'), { src: 'calc' });
   }
 
-  function scorerRow(p, t) {
-    return `<li><a class="rowlink" href="#/jugadores/${p.id}">${TE.shirt(p.dorsal, t)}<span class="grow">${esc(TE.person(p.name))}<small>${TE.plural(p.apps, 'partido', 'partidos')} · ${f1(p.gpm)} por partido</small></span><span class="goals"><b>${p.goals}</b><small>${p.goals === 1 ? 'gol' : 'goles'}</small></span></a></li>`;
+  /* Quién es, cuánto viene y cuánto marca: lo que hace falta para saber a quién nos vamos a encontrar. */
+  function row(p, t, sh, extra = '') {
+    const r = TE.runs(p, sh), say = r.away >= 2 ? `lleva ${r.away} sin venir` : r.scoring >= 2 ? `ha marcado en sus ${r.scoring} últimos` : '';
+    return `<li><a class="rowlink" href="#/jugadores/${p.id}">${TE.shirt(p.dorsal, t)}<span class="grow">${esc(TE.person(p.name))}<small>${[`${p.apps} de ${TE.plural(p.team_matches, 'partido', 'partidos')}`, say, extra].filter(Boolean).join(' · ')}</small>${TE.strip(p, sh)}</span><span class="goals"><b>${p.goals}</b><small>${p.goals === 1 ? 'gol' : 'goles'}</small></span></a></li>`;
   }
   function scorers(t) {
     const ps = TE.players(t).filter(p => p.goals).sort((a, b) => b.goals - a.goals || b.gpm - a.gpm);
-    return TE.section('Quién marca', ps.length ? `<ul class="rows people">${ps.slice(0, 5).map(p => scorerRow(p, t)).join('')}</ul><a class="go" href="#/equipos/${TE.slug(t)}/plantilla">Ver la plantilla entera</a>` : TE.empty('Aún no hay goles en las actas.'), { src: 'off' });
+    const sh = TE.sheets(t);
+    return TE.section('Quién marca y si suele venir', ps.length ? `<ul class="rows people">${ps.slice(0, 5).map(p => row(p, t, sh)).join('')}</ul><p class="note">${TE.stripNote}</p><a class="go" href="#/equipos/${TE.slug(t)}/plantilla">Ver la plantilla entera</a>` : TE.empty('Aún no hay goles en las actas.'), { src: 'off' });
   }
 
   function traits(t) {
@@ -62,11 +65,12 @@
 
   // ------------------------------------------------------------ plantilla
   function squad(t) {
-    const ps = TE.players(t).slice().sort((a, b) => b.apps - a.apps || b.goals - a.goals), n = ps[0] ? ps[0].team_matches : 0, su = TE.suspended(t), sq = D.reports?.teams[t]?.squad || [];
+    const ps = TE.players(t).slice().sort((a, b) => b.apps - a.apps || b.goals - a.goals), n = ps[0] ? ps[0].team_matches : 0, su = TE.suspended(t), sq = TE.sheets(t).map(s => { const x = TE.side(s.m, t); return { round: s.round, n: s.who.size, gf: x.gf, ga: x.ga }; }); // los mismos partidos que la asistencia
     if (!ps.length) return TE.empty('Aún no hay actas con jugadores de este equipo.');
+    const sh = TE.sheets(t), often = ps.filter(p => p.apps / p.team_matches >= 0.4), rare = ps.filter(p => !often.includes(p)), li = xs => `<ul class="rows people">${xs.map(p => row(p, t, sh, cards(p) ? TE.plural(cards(p), 'tarjeta', 'tarjetas') : '')).join('')}</ul>`;
     const core = ps.slice(0, 7), mx = Math.max(...sq.map(x => x.n), 7), avg = per(sq.reduce((a, x) => a + x.n, 0), sq.length);
     return `${TE.section('Los siete que más juegan', `<ul class="seven">${core.map(p => `<li><a href="#/jugadores/${p.id}">${TE.shirt(p.dorsal, t, 'big')}<b>${esc(TE.person(p.name).split(' ')[0])}</b><small>${p.apps} de ${p.team_matches}</small></a></li>`).join('')}</ul><p class="note">Por partidos en los que constan en el acta. La Federación no publica posiciones, suplentes ni cambios.</p>`, { src: 'calc', cls: 'wide' })}
-      ${TE.cols(TE.section(`Los ${ps.length} jugadores`, `<table class="league people"><thead><tr><th>Jugador</th><th class="n">PJ</th><th class="n">Goles</th><th class="n">Tarj.</th></tr></thead><tbody>${ps.map(p => `<tr><td><a class="who" href="#/jugadores/${p.id}">${TE.shirt(p.dorsal, t)}<span>${esc(TE.person(p.name))}</span></a></td><td class="n">${p.apps}</td><td class="n"><b>${p.goals || '–'}</b></td><td class="n">${cards(p) || '–'}</td></tr>`).join('')}</tbody></table>`, { src: 'off' }),
+      ${TE.cols(TE.section('Quién suele venir', `${li(often.length ? often : ps)}${often.length && rare.length ? TE.more(rare.length === 1 ? 'El otro, que ha venido poco' : `Los otros ${rare.length}, que han venido poco`, li(rare)) : ''}<p class="note">${TE.stripNote}</p>`, { src: 'calc' }),
       TE.section('Sancionados', su.length ? `<ul class="rows">${su.map(x => { const p = ps.find(y => y.name === x.name); return `<li>${TE.shirt(p ? p.dorsal : null, t)}<span class="grow">${esc(TE.person(x.name))}<small>${TE.ruling(x.text)}</small></span><b class="score">${TE.plural(x.pending_est, 'partido', 'partidos')}</b></li>`; }).join('')}</ul><p class="note">Pendientes estimados: la Federación no publica cuáles se han cumplido.</p>` : TE.empty('Nadie con partidos pendientes.'), { src: 'calc' }) +
       (sq.length ? TE.section('Cuántos van a cada partido', `<p class="big"><b>${f1(avg)}</b><span>jugadores de media</span></p><div class="vbars">${sq.map(x => `<div data-tip="Jornada ${x.round}: ${x.n} jugadores, ${x.gf}–${x.ga}"><b>${x.n}</b><i class="${x.gf > x.ga ? 'w' : x.gf < x.ga ? 'l' : 'd'}" style="height:${x.n / mx * 96}px"></i><small>J${x.round}</small></div>`).join('')}</div><p class="legend"><span><i class="w"></i>ganado</span><span><i class="d"></i>empatado</span><span><i class="l"></i>perdido</span></p><p class="note">Jugadores anotados en el acta de cada partido.</p>`, { src: 'calc' }) : ''))}`;
   }
@@ -81,9 +85,9 @@
     const sf = a.scored_first, cf = a.conceded_first, line = (l, v, s) => `<div><dt>${l}${s ? `<small>${s}</small>` : ''}</dt><dd>${v}</dd></div>`, of = (x, n) => n ? `${x} de ${n}` : '—';
     const first = `<dl class="lines">${line('Marca el primer gol', of(sf.n, sf.n + cf.n), 'partidos')}${line('Gana cuando marca primero', of(sf.w, sf.n))}${line('Gana cuando encaja primero', of(cf.w, cf.n))}${r ? line('Remontadas', of(r.comebacks, r.trailed), `victorias tras ir perdiendo${r.best_comeback ? `, la mayor por ${r.best_comeback}` : ''}`) + line('Ventajas que se le escapan', of(r.lost_leads, r.led), 'no gana tras ir por delante') : ''}</dl>${r && r.n && r.n !== a.matches_with_acta ? `<p class="note">De ${r.n} partidos: aquí no cuentan los decididos en los despachos.</p>` : ''}`;
     const halves = r && r.n ? `<table class="compact halves"><thead><tr><th></th><th class="n">Marca</th><th class="n">Encaja</th></tr></thead><tbody>${['Primera parte', 'Segunda parte'].map((l, i) => `<tr><td>${l}</td><td class="n"><b>${f1(r.gf_half[i] / r.n)}</b></td><td class="n"><b>${f1(r.ga_half[i] / r.n)}</b></td></tr>`).join('')}</tbody></table><p class="note">Goles por partido. Primera parte: hasta el minuto ${D.reports.half}.</p>` : '';
-    const ps = TE.players(t).filter(p => p.goals).sort((x, y) => y.goals - x.goals);
+    const sh = TE.sheets(t), ps = TE.players(t).filter(p => p.goals).sort((x, y) => y.goals - x.goals);
     return TE.cols(TE.section('Cuándo marca y cuándo encaja', chart, { src: 'calc' }) + (halves ? TE.section('Por partes', halves, { src: 'calc' }) : ''),
-      TE.section('El primer gol y las remontadas', first, { src: 'calc' }) + TE.section('Todos sus goleadores', ps.length ? `<ul class="rows people">${ps.slice(0, 8).map(p => scorerRow(p, t)).join('')}</ul>${ps.length > 8 ? TE.more(ps.length === 9 ? 'El otro goleador' : `Los otros ${ps.length - 8} goleadores`, `<ul class="rows people">${ps.slice(8).map(p => scorerRow(p, t)).join('')}</ul>`) : ''}` : TE.empty('Sin goles en las actas.'), { src: 'off' }));
+      TE.section('El primer gol y las remontadas', first, { src: 'calc' }) + TE.section('Todos sus goleadores', ps.length ? `<ul class="rows people">${ps.slice(0, 8).map(p => row(p, t, sh)).join('')}</ul>${ps.length > 8 ? TE.more(ps.length === 9 ? 'El otro goleador' : `Los otros ${ps.length - 8} goleadores`, `<ul class="rows people">${ps.slice(8).map(p => row(p, t, sh)).join('')}</ul>`) : ''}` : TE.empty('Sin goles en las actas.'), { src: 'off' }));
   }
 
   // ------------------------------------------------------------ partidos

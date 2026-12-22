@@ -1,7 +1,7 @@
 /* LIGA — clasificación (oficial, prevista, forma y nivel), calendario y sanciones. */
 (function () {
   const TE = window.TE, { D, C, esc, pct, f1, ord } = TE;
-  const S = { tab: 'tabla', mode: 'oficial', round: null };
+  const S = { tab: 'tabla', mode: 'oficial', round: null, vs: null };
 
   TE.views.league = function (tab) {
     if (['tabla', 'calendario', 'sanciones'].includes(tab)) S.tab = tab; else S.tab = 'tabla';
@@ -11,6 +11,7 @@
       ${{ tabla, calendario, sanciones }[S.tab]()}`;
   };
   TE.views.league.after = function () {
+    TE.on('#vpick', 'click', () => TE.sheet({ title: 'Comparar nuestro camino con…', items: TE.teamItems(versus(), TE.FOCUS), onPick: s => { S.vs = TE.teamBySlug(s); TE.render(true); TE.$('#vpick').focus({ preventScroll: true }); } }));
     TE.onSeg('mode', k => { S.mode = k; TE.render(true); TE.$(`#mode [data-k="${k}"]`).focus(); });
     TE.onRounds('rsel', r => { S.round = r; TE.render(true); TE.$(`#rsel [data-k="${r}"]`).focus({ preventScroll: true }); });
   };
@@ -27,14 +28,43 @@
     const bad = D.league.integrity.mismatched_teams, sanc = D.league.standings.filter(s => s.sanction);
     return TE.section('Clasificación oficial', table([['PJ'], ['G', 1], ['E', 1], ['P', 1], ['GF', 1], ['GC', 1], ['Dif.'], ['Últimos cinco', 1], ['Puntos']],
       D.league.standings.map(s => tr(s.pos, s.team, [[s.played], [s.won, 1], [s.drawn, 1], [s.lost, 1], [s.gf, 1], [s.ga, 1], [TE.sign(s.gf - s.ga)], [TE.form(D.analysis.team_stats[s.team]?.form || []), 1], [`<b>${s.points}</b>`]])).join(''),
-      `${sanc.length ? `Puntos descontados por sanción: ${sanc.map(s => `${esc(TE.short(s.team))} ${TE.sign(s.sanction)}`).join(', ')}. ` : ''}${bad.length ? `Atención: nuestro recuento no cuadra con el oficial en ${bad.map(t => esc(TE.short(t))).join(', ')}.` : 'Comprobada: coincide con el recuento de todos los resultados.'}`), { src: 'off', cls: 'wide' });
+      `${sanc.length ? `Puntos descontados por sanción: ${sanc.map(s => `${esc(TE.short(s.team))} ${TE.sign(s.sanction)}`).join(', ')}. ` : ''}${bad.length ? `Atención: nuestro recuento no cuadra con el oficial en ${bad.map(t => esc(TE.short(t))).join(', ')}.` : 'Comprobada: coincide con el recuento de todos los resultados.'}`), { src: 'off', cls: 'wide' }) + path();
+  }
+
+  /* Puesto jornada a jornada: nosotros y otro equipo; el resto, de fondo. */
+  const versus = () => { if (S.vs) return S.vs; const xs = D.league.standings.map(s => s.team).filter(t => TE.teams().includes(t)), i = xs.indexOf(TE.FOCUS); return xs[i > 0 ? i - 1 : 1]; };
+  function path() {
+    const E = D.league.evolution || {}, v = versus(), n = TE.teams().length, us = E[TE.FOCUS] || []; if (us.length < 2) return '';
+    const line = (t, o) => ({ name: TE.code(t), points: E[t].map(x => ({ x: x.r, y: x.pos, tip: `${TE.short(t)}, jornada ${x.r}: ${ord(x.pos)} con ${TE.plural(x.pts, 'punto', 'puntos')}` })), ...o }), many = us.length > 16;
+    const rest = Object.keys(E).filter(t => t !== v && t !== TE.FOCUS).map(t => line(t, { color: 'var(--surface-3)', width: 1.5, label: false, dots: false }));
+    const best = Math.min(...us.map(x => x.pos)), worst = Math.max(...us.map(x => x.pos));
+    return TE.section('El puesto, jornada a jornada', `<p>${best === worst ? `Siempre hemos sido ${ord(best)}` : `Nuestro mejor puesto ha sido el ${ord(best)} y el peor, el ${ord(worst)}`}. Ahora somos ${ord(us[us.length - 1].pos)}.</p>
+      <div class="legend"><span><i class="us"></i>${esc(TE.short(TE.FOCUS))}</span><span><i class="them"></i>${esc(TE.short(v))}</span><span><i style="background:var(--surface-3)"></i>los demás</span></div>
+      ${C.lines([...rest, line(v, { color: 'var(--them)', width: 3, dots: !many }), line(TE.FOCUS, { color: 'var(--us)', width: 3, dots: !many })], { width: TE.chartW(false) - (TE.wide() ? 44 : 32), height: TE.wide() ? 330 : 270, pr: 42, invert: true, ymin: 1, ymax: n, yticks: [1, 3, 6, 9, 12, n].filter((y, i, a) => a.indexOf(y) === i && y <= n), yfmt: ord, xfmt: x => 'J' + x, band: [0.6, 3.4], label: `Nuestro puesto tras cada jornada: ${us.map(x => ord(x.pos)).join(', ')}. ${TE.short(v)}: ${E[v].map(x => ord(x.pos)).join(', ')}` })}
+      ${TE.pickBtn('vpick', 'Comparar con', `${TE.badge(v, 'sm')}<span>${esc(TE.short(v))}</span>`)}<p class="note">La franja es el podio. Los puestos se reconstruyen con los resultados que hoy son oficiales, sanciones incluidas.</p>`, { src: 'calc', cls: 'wide' });
   }
   function prevista() {
     const n = TE.teams().length;
     return TE.section('Cómo acabaría la liga', table([['Puntos'], ['Entre (90 %)', 1], ['Título'], ['Podio']],
       D.pred.table.map((r, i) => tr(i + 1, r.team, [[`<b>${Math.round(r.exp_pts)}</b>`], [`${Math.round(r.pts_q[0])}–${Math.round(r.pts_q[4])}`, 1], [TE.prob(r.p_title)], [TE.prob(r.p_podium)]])).join(''),
       `Media de ${D.pred.n_sims.toLocaleString('es-ES')} simulaciones de lo que queda de liga. La columna del título suma 100 % y la del podio 300 %, porque hay tres plazas.`) +
-      TE.more('Probabilidad de cada puesto', `<div class="scroll">${C.heat(D.pred.table.map(r => ({ label: TE.short(r.team), values: r.pos_probs, strong: r.team === TE.FOCUS })), Array.from({ length: n }, (_, i) => String(i + 1)), { cell: 44, labelWidth: 150, tip: (r, j, v) => `${r.label}, ${ord(j + 1)}: ${pct(v, 1)}`, cellText: v => v >= 0.05 ? Math.round(v * 100) : '', label: 'Probabilidad de cada puesto final por equipo' })}</div><p class="note">En %. Solo se escriben las casillas del 5 % o más.</p>`), { src: 'pred', cls: 'wide' });
+      TE.more('Probabilidad de cada puesto', `<div class="scroll">${C.heat(D.pred.table.map(r => ({ label: TE.short(r.team), values: r.pos_probs, strong: r.team === TE.FOCUS })), Array.from({ length: n }, (_, i) => String(i + 1)), { cell: 44, labelWidth: 150, tip: (r, j, v) => `${r.label}, ${ord(j + 1)}: ${pct(v, 1)}`, cellText: v => v >= 0.05 ? Math.round(v * 100) : '', label: 'Probabilidad de cada puesto final por equipo' })}</div><p class="note">En %. Solo se escriben las casillas del 5 % o más.</p>`), { src: 'pred', cls: 'wide' }) + record();
+  }
+
+  /* ¿Se puede fiar uno del modelo? Lo que dijo, frente a lo que pasó. */
+  TE.record = function () {
+    const xs = Object.entries(D.history?.matches?.matches || {}).map(([id, x]) => ({ id, ...x })), done = xs.filter(x => x.o != null && TE.match(x.id)), live = done.filter(x => x.source === 'en vivo');
+    const hit = a => a.filter(x => x.hit).length, top = x => Math.max(...x.p), band = (l, a, b) => { const y = done.filter(x => top(x) >= a && top(x) < b); return { l, n: y.length, hit: hit(y) }; };
+    return { n: done.length, hit: hit(done), home: done.filter(x => x.o === 0).length, live: live.length, liveHit: hit(live), first: Math.min(...xs.filter(x => x.source === 'en vivo').map(x => x.round)),
+      bands: [band('Más del 70 %', 0.7, 2), band('Entre el 50 y el 70 %', 0.5, 0.7), band('Menos del 50 %', 0, 0.5)].filter(x => x.n), odd: done.slice().sort((a, b) => a.p[a.o] - b.p[b.o]).slice(0, 3) };
+  };
+  function record() {
+    const R = TE.record(); if (R.n < 10) return '';
+    const live = R.live ? `De los hechos antes de jugar, ha acertado <b>${R.liveHit} de ${R.live}</b>.` : isFinite(R.first) ? `Los pronósticos hechos antes de jugar empiezan a contar en la jornada ${R.first}.` : '';
+    return TE.cols(TE.section('¿Acierta el modelo?', `<p class="big"><b>${R.hit} de ${R.n}</b><span>veces ganó su favorito, el ${pct(R.hit / R.n)}</span></p><p>Apostando siempre por el equipo de casa habrían sido ${R.home}. ${live}</p>
+      <table class="compact"><thead><tr><th>Si el favorito tenía</th><th class="n">Partidos</th><th class="n">Ganó</th></tr></thead><tbody>${R.bands.map(b => `<tr><td>${b.l}</td><td class="n">${b.n}</td><td class="n"><b>${pct(b.hit / b.n)}</b></td></tr>`).join('')}</tbody></table>
+      <p class="note">${R.live === R.n ? 'Todos los pronósticos se hicieron antes de jugar.' : 'Los partidos ya jugados se han calculado después, usando solo lo que se sabía antes de cada jornada.'}</p>`, { src: 'calc' }),
+      TE.section('Las mayores sorpresas', `<ul class="rows">${R.odd.map(x => { const m = TE.match(x.id); return `<li>${TE.matchLink(m, `<span class="grow">${esc(TE.short(m.home))} – ${esc(TE.short(m.away))}<small>Jornada ${m.round} · ${x.o === 1 ? 'el empate' : 'esa victoria'} tenía un ${TE.pcts(x.p)[x.o]}</small></span><b class="score">${m.hg}–${m.ag}</b>${TE.report(m.id) ? TE.ico('right') : ''}`, 'rowlink')}</li>`; }).join('')}</ul>`, { src: 'calc' }));
   }
   function forma() {
     const st = D.analysis.team_stats, ts = TE.teams().sort((a, b) => st[b].form_pts - st[a].form_pts || (st[b].gf_last5 - st[b].ga_last5) - (st[a].gf_last5 - st[a].ga_last5));

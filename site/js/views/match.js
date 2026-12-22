@@ -8,10 +8,22 @@
     const side = t => `<a class="side" href="#/equipos/${TE.slug(t)}">${TE.badge(t, 'lg')}<b>${esc(TE.short(t))}</b></a>`;
     return `<section class="hero match"><h1 class="sr">${esc(TE.short(m.home))} – ${esc(TE.short(m.away))}</h1><p class="when">Jornada ${m.round} <span>${TE.date(m.date, true)}</span> <span>${esc(m.venue || '')}</span></p>
         <div class="board">${side(m.home)}<strong>${m.hg != null ? `${m.hg}–${m.ag}` : m.time || 'vs.'}</strong>${side(m.away)}</div>${s ? `<p class="proj">Al descanso, ${m.home === ref ? s.ht.join('–') : s.ht.slice().reverse().join('–')}</p>` : ''}
-        ${s ? `<div class="actions"><button class="btn" type="button" id="mshare">${TE.ico('share')}Compartir</button></div>` : ''}</section>
-      ${r && s ? TE.cols(TE.section('Cómo fue el marcador', chart(m, s, ref) + facts(m, s, ref), { src: 'calc' }) + change(m) + TE.section('Goles', goals(m, r), { src: 'off' }), TE.section('Quién jugó', squads(m, r), { src: 'off' })) : TE.empty(m.hg != null ? 'La Federación no ha publicado los goles en el acta de este partido.' : 'Este partido aún no se ha jugado.')}`;
+        ${s ? `<div class="actions"><button class="btn main" type="button" id="mimg">${TE.ico('image')}Crear imagen</button><button class="btn" type="button" id="mshare">${TE.ico('share')}Compartir</button></div>` : ''}</section>
+      ${r && s ? TE.cols(TE.section('Cómo fue el marcador', chart(m, s, ref) + facts(m, s, ref), { src: 'calc' }) + expected(m, ref) + change(m) + TE.section('Goles', goals(m, r), { src: 'off' }), TE.section('Quién jugó', squads(m, r), { src: 'off' })) : TE.empty(m.hg != null ? 'La Federación no ha publicado los goles en el acta de este partido.' : 'Este partido aún no se ha jugado.')}`;
   };
-  TE.views.match.after = function (id) { TE.on('#mshare', 'click', () => TE.share(TE.matchText(TE.match(id)))); };
+  TE.views.match.after = function (id) { TE.on('#mshare', 'click', () => TE.share(TE.matchText(TE.match(id))));
+    TE.on('#mimg', 'click', async e => { const b = e.currentTarget; b.disabled = true; try { await TE.posterSheet(TE.match(id)); } catch (err) { console.error(err); b.insertAdjacentHTML('afterend', '<p role="alert">No se ha podido crear la imagen.</p>'); } b.disabled = false; });
+  };
+
+  /* Lo que se esperaba antes de jugar frente a lo que pasó. */
+  function expected(m, ref) {
+    const x = TE.forecast(m.id); if (!x || x.o == null) return '';
+    const t = TE.pcts(x.p), p = x.p[x.o], word = p >= 0.5 ? 'Lo esperado' : p >= 0.3 ? 'Dentro de lo normal' : p >= 0.15 ? 'Una sorpresa' : 'Una gran sorpresa';
+    const flip = m.away === ref, two = (a, b, s) => flip ? b + s + a : a + s + b, names = [`Gana ${TE.short(m.home)}`, 'Empate', `Gana ${TE.short(m.away)}`];
+    return TE.section('Lo que se esperaba', `<p class="big word"><b>${word}</b></p><ul class="bars">${names.map((n, i) => `<li><span class="${i === x.o ? 'hit' : ''}">${esc(n)}${i === x.o ? '<small>es lo que pasó</small>' : ''}</span><div><i class="${i === x.o ? '' : 'g'}" style="width:${x.p[i] * 100}%"></i></div><b>${t[i]}</b></li>`).join('')}</ul>
+      <p class="foot">Goles previstos para ${esc(TE.short(ref))}: ${two(TE.f1(x.xg[0]), TE.f1(x.xg[1]), ' a favor y ')} en contra. Fueron ${two(m.hg, m.ag, ' y ')}.</p>
+      <p class="note">${x.source === 'en vivo' ? 'Pronóstico hecho antes del partido.' : 'Calculado después, usando solo lo que se sabía antes de jugarlo.'}</p>`, { src: 'pred' });
+  }
 
   function facts(m, s, t) {
     const n = esc(TE.short(t)), me = m.home === t, w = me ? m.hg - m.ag : m.ag - m.hg, out = [];
