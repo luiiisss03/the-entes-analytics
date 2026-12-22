@@ -14,11 +14,11 @@
     const ids = new Set(pending().map(m => m.id)); Object.keys(S.forced).forEach(id => { if (!ids.has(id)) delete S.forced[id]; });
     const rounds = [...new Set(pending().filter(m => !TE.isUs(m)).map(m => m.round))].sort((a, b) => a - b);
     if (!rounds.includes(S.round)) S.round = rounds[0];
-    return `<div class="page"><div><h1>Simulador</h1><p class="lede">Elige qué pasa en los partidos que quedan. El resto de la liga se simula ${N.toLocaleString('es-ES')} veces.</p></div></div>
+    return `<div class="page"><div><h1>Simulador</h1><p class="lede">Elige qué pasa en los partidos que quedan. El resto de la liga se simula ${N.toLocaleString('es-ES')} veces.</p></div></div>${TE.raceNav('sim')}
       <div class="sim"><div class="sim-in">
         <div class="tools"><button class="btn" type="button" data-pre="fav">Ganar los que somos favoritos</button><button class="btn" type="button" data-pre="next">Ganar los 5 próximos</button><button class="btn" type="button" data-pre="none">Quitar todo</button></div>
         ${TE.section('Nuestros partidos', `<div class="picks">${TE.ours().filter(m => m.fc).map(pick).join('')}</div>`)}
-        ${rounds.length ? TE.section('Otros partidos', `<label class="pick">Jornada<select id="sround">${rounds.map(r => `<option ${r === S.round ? 'selected' : ''}>${r}</option>`).join('')}</select></label><div class="picks" id="others">${others()}</div>`) : ''}
+        ${rounds.length ? TE.section('Otros partidos', `${TE.rounds('sround', rounds, S.round)}<div class="picks" id="others">${others()}</div>`) : ''}
       </div><aside class="sim-out" aria-live="polite" id="sout">${out()}</aside></div><button class="simbar" type="button" id="sbar">${bar()}</button>`;
   };
   const others = () => pending().filter(m => !TE.isUs(m) && m.round === S.round).map(pick).join('');
@@ -38,11 +38,12 @@
     if (!r || !b) return `<h2>Resultado</h2><p class="empty">${S.running ? 'Simulando…' : 'Simulación cancelada.'}</p>${busy || '<button class="btn" type="button" id="retry">Simular</button>'}`;
     const me = r.table.find(x => x.team === TE.FOCUS), ba = b.table.find(x => x.team === TE.FOCUS), n = count();
     const delta = (x, y, u, d) => { const v = x - y, t = TE.dec(Math.abs(v), d); if (!n || +t.replace(',', '.') === 0) return ''; return `<span class="${v > 0 ? 'up' : 'down'}">${v > 0 ? '▲' : '▼'} ${t}${u}</span>`; };
+    const was = (x, y) => n && pct(x) !== pct(y) ? `<span class="${x > y ? 'up' : 'down'}">antes ${pct(y)}</span>` : '';
     const line = (l, v, d) => `<div><dt>${l}</dt><dd>${v} ${d}</dd></div>`;
     const mx = Math.max(...me.pos_probs, ...ba.pos_probs);
     return `<h2>${n ? `Con ${TE.plural(n, 'resultado fijado', 'resultados fijados')}` : 'Tal y como está la liga'}</h2>
-      <p class="big"><b>${pct(TE.goalP(me))}</b><span>de ${g}</span>${delta(Math.round(TE.goalP(me) * 100), Math.round(TE.goalP(ba) * 100), ' pt', 0)}</p>
-      <dl class="lines">${line('Campeones', pct(me.p_title), delta(Math.round(me.p_title * 100), Math.round(ba.p_title * 100), ' pt', 0))}${line('Puntos finales', f1(me.exp_pts), delta(me.exp_pts, ba.exp_pts, '', 1))}${line('Puesto medio', f1(me.exp_pos), n && Math.abs(me.exp_pos - ba.exp_pos) >= 0.05 ? `<span class="${me.exp_pos < ba.exp_pos ? 'up' : 'down'}">antes ${f1(ba.exp_pos)}</span>` : '')}</dl>
+      <p class="big"><b>${pct(TE.goalP(me))}</b><span>de ${g}</span>${was(TE.goalP(me), TE.goalP(ba))}</p>
+      <dl class="lines">${line('Campeones', pct(me.p_title), was(me.p_title, ba.p_title))}${line('Puntos finales', f1(me.exp_pts), delta(me.exp_pts, ba.exp_pts, '', 1))}${line('Puesto medio', f1(me.exp_pos), n && Math.abs(me.exp_pos - ba.exp_pos) >= 0.05 ? `<span class="${me.exp_pos < ba.exp_pos ? 'up' : 'down'}">antes ${f1(ba.exp_pos)}</span>` : '')}</dl>
       <h3>Puesto final</h3><div class="poshist" role="img" aria-label="Puesto más probable: ${ord(me.pos_probs.indexOf(Math.max(...me.pos_probs)) + 1)}">${me.pos_probs.map((p, i) => `<div data-tip="${ord(i + 1)}: ${pct(p)}${n ? '<br>Sin fijar nada: ' + pct(ba.pos_probs[i]) : ''}"><span>${p >= 0.005 ? Math.round(p * 100) : ''}</span><i class="${i < 3 ? 'pod' : ''}" style="height:${p / mx * 80}px"></i><b>${i + 1}</b></div>`).join('')}</div>
       <p class="note">Probabilidad en %. En dorado, el podio.${n ? ' Puede salir algo menos que en Inicio o Carrera: allí, ganar cuenta además como señal de que somos mejores; aquí solo se fija el resultado.' : ''}</p>
       ${busy}
@@ -53,8 +54,8 @@
   function bar() {
     if (S.error) return 'No se ha podido simular';
     if (!S.last || !S.base) return 'Simulando…';
-    const p = r => TE.goalP(r.table.find(x => x.team === TE.FOCUS)), d = Math.round(p(S.last) * 100) - Math.round(p(S.base) * 100);
-    return `<b>${pct(p(S.last))}</b> de ${TE.goalName()}${count() && d ? ` <span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)} pt</span>` : ''}<span class="r">${S.running ? 'Simulando…' : 'Ver detalle'}</span>`;
+    const p = r => TE.goalP(r.table.find(x => x.team === TE.FOCUS)), d = p(S.last) - p(S.base);
+    return `<b>${pct(p(S.last))}</b> de ${TE.goalName()}${count() && pct(p(S.last)) !== pct(p(S.base)) ? ` <span class="${d > 0 ? 'up' : 'down'}">antes ${pct(p(S.base))}</span>` : ''}<span class="r">${S.running ? 'Simulando…' : 'Ver detalle'}</span>`;
   }
 
   function saved() {
@@ -91,7 +92,7 @@
 
   TE.views.sim.after = function () {
     TE.$('.sim-in').addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
+      const b = e.target.closest('button'); if (!b || b.closest('#sround')) return;
       if (b.dataset.pre) {
         S.forced = {};
         const win = (m, s) => S.forced[m.id] = s.home ? 0 : 2, ours = TE.ours().filter(m => m.fc).map(m => [m, TE.side(m, TE.FOCUS)]);
@@ -104,7 +105,7 @@
       sync(); later();
     });
     TE.$('#sbar').addEventListener('click', () => TE.$('#sout').scrollIntoView({ block: 'center' }));
-    const sr = TE.$('#sround'); if (sr) sr.addEventListener('change', () => { S.round = +sr.value; TE.$('#others').innerHTML = others(); });
+    TE.onRounds('sround', r => { S.round = r; TE.$$('#sround button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === r)); TE.$('#others').innerHTML = others(); });
     TE.$('#sout').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.id === 'retry') { S.error = ''; go(); }

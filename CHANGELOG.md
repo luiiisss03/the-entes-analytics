@@ -32,8 +32,25 @@
 - Las ayudas emergentes se pintan como texto (corrige una vía de XSS).
 - Código dividido en `core.js` y una vista por fichero en `js/views/`.
 
+### Web: segunda vuelta, para trabajar con el entrenador
+- **Selector de equipo propio** (hoja deslizante en el móvil, ventana en el ordenador) con puesto, nombre y racha. Ya no quedan desplegables del sistema.
+- **Dorsales** en goleadores, plantillas, sanciones, informes y buscador.
+- **Ficha de equipo en cinco pestañas:** Resumen, Cara a cara, Plantilla, Goles y Partidos.
+- **Cara a cara** entre dos equipos cualesquiera, minutos en los que coincide que uno marca y el otro encaja, y enfrentamientos de todas las temporadas.
+- **Informe de cada partido con acta:** marcador minuto a minuto, goles, alineaciones, tarjetas y cómo cambiaron las opciones de podio.
+- **Primer gol, remontadas, goles por parte y jugadores en cada acta** de los 15 equipos.
+- **Notas del entrenador**, guardadas solo en el dispositivo.
+- El simulador pasa a estar dentro de Carrera. Los cambios se leen como «antes 25 %» en lugar de «pt».
+- Estilo nuevo: paneles suaves, barra flotante en el móvil y fundido entre pantallas.
+
+### Datos
+- **Actualización diaria, y cada hora los domingos.** Cada comprobación queda anotada aunque no haya novedades.
+- Los goles de los jugadores coinciden con la lista oficial (430 goles, 125 goleadores). Antes faltaban 3, de un partido jugado y después dado por perdido.
+- «Partidos jugados de…» cuenta solo las actas con alineación.
+- Los nombres de los árbitros ya no se publican: ninguna pantalla los usaba.
+
 ### Pruebas
-- De 11 a 28.
+- De 11 a 35, con pruebas del horario, las remontadas y los goles oficiales.
 - `tests/test_web.py`: pinta todas las pantallas con los datos reales y comprueba que los textos externos salen escapados.
 - Nuevas: coherencia Python–JavaScript, ausencia de información futura, invariantes Monte Carlo, incomparecencias, reproducibilidad y validación previa.
 

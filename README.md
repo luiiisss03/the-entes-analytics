@@ -1,7 +1,7 @@
 # THE ENTES ANALYTICS
 
 Centro de inteligencia deportiva de **THE ENTES** (Fútbol 7 · Liga Senior Domingos Mañana · Grupo A · Fuenlabrada).
-Web estática + motor estadístico en Python, actualizada cada hora por GitHub Actions y publicada en GitHub Pages.
+Web estática + motor estadístico en Python, actualizada cada día (y cada hora los domingos) por GitHub Actions y publicada en GitHub Pages.
 No necesita ningún ordenador encendido.
 
 Documentación: [AUDIT.md](AUDIT.md) · [VALIDATION.md](VALIDATION.md) · [SECURITY.md](SECURITY.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md)
@@ -9,20 +9,22 @@ Documentación: [AUDIT.md](AUDIT.md) · [VALIDATION.md](VALIDATION.md) · [SECUR
 ## Arquitectura
 
 ```
-GitHub Actions (cada hora, minuto 17)
+GitHub Actions (una vez al día; los domingos, una por hora)
+  ├─ entes/schedule.py  decide si toca: GitHub se salta ejecuciones, así que se piden de más y aquí se descartan las que sobran
   └─ python -m entes.pipeline
        1. ffm_web.py   inicia sesión en la Federación (Novanet, Fuenlabrada) con los secretos FFM_USER/FFM_PASS
                        y descarga jornadas, clasificación, actas, goleadores y sanciones (2 s entre peticiones,
                        solo lo que puede haber cambiado; el resto sale de la caché)
        2. players.py   estadísticas de jugadores y agregados por equipo a partir de las actas
        3. league.py    normaliza nombres, etiqueta partidos (disputado / administrativo / anulado / fijo / pendiente)
-       4. ¿cambió algo? (hash de los datos)  ── no ──> fin (≈40 s, sin commit)
+       4. ¿cambió algo? (hash de los datos)  ── no ──> fin (solo se anota la comprobación)
        5. backtest.py  validación walk-forward y selección de hiperparámetros
        6. model.py     Poisson-Gamma con contracción bayesiana · Elo de contraste
        7. simulate.py  60.000 temporadas (numpy, ≈4 s)
        8. analysis.py  forma, rachas, niveles, dificultad de calendario, rival, rivales directos, alertas
       10. JSON en site/data/ + históricos en data/history/
       11. players.py  datos de jugadores en site/data/players.json
+      12. reports.py  informe de cada partido, remontadas y enfrentamientos en site/data/reports.json
   └─ commit de los cambios + despliegue de site/ en GitHub Pages
 ```
 
@@ -42,14 +44,14 @@ Todo sale de https://fuenlabrada.ffmadrid.es/nfg/ con la sesión de la cuenta de
 
 | Dato | Página | Frecuencia |
 |---|---|---|
-| Resultados, fechas, horas, campos, equipos retirados | `NFG_CmpJornada` (una por jornada) | jornada en curso y siguientes: cada hora · cerradas: una vez al día |
+| Resultados, fechas, horas, campos, equipos retirados | `NFG_CmpJornada` (una por jornada) | jornada en curso y siguientes: en cada ejecución · cerradas: una vez al día |
 | Clasificación oficial tras cada jornada (sanciones de puntos incluidas) | `NFG_VisClasificacion` | igual |
-| Actas: alineaciones con dorsal, goles con minuto (y penalti), tarjetas, árbitro | `NFG_CmpPartido` | al publicarse; revisión cada 6 h durante una semana |
-| Goleadores oficiales | `NFG_CMP_Goleadores` | cada hora |
-| Sanciones a jugadores y a equipos (incomparecencias, partidos por perdidos…) | `NFG_ConsultaSanciones` | jornadas recientes: cada 3 h |
+| Actas: alineaciones con dorsal, goles con minuto (y penalti), tarjetas, árbitro | `NFG_CmpPartido` | al publicarse; las de las dos últimas jornadas se revisan en cada ejecución |
+| Goleadores oficiales | `NFG_CMP_Goleadores` | en cada ejecución |
+| Sanciones a jugadores y a equipos (incomparecencias, partidos por perdidos…) | `NFG_ConsultaSanciones` | jornadas recientes: en cada ejecución |
 | Temporadas 2023/24 – 2025/26 | mismas páginas | una vez al mes |
 
-Una actualización sin novedades hace unas 10 peticiones. Si la sesión caduca se vuelve a iniciar; si la Federación no
+Una actualización hace unas 45 peticiones (medido el 22/12/2026: 44 en 92 s). Si la sesión caduca se vuelve a iniciar; si la Federación no
 responde se usa la última copia y la web lo indica. Un marcador adjudicado cuyo acta no registra goles se trata como
 resultado administrativo: cuenta en la tabla pero no para estimar fuerzas.
 

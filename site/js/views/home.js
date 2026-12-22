@@ -3,21 +3,32 @@
   const TE = window.TE, { D, esc, pct, f1, ord } = TE;
 
   TE.views.home = function () {
-    const nm = D.analysis.next_match;
-    return `<h1 class="sr">Inicio</h1>${nm ? hero(nm) : TE.empty('No hay más partidos programados.')}
-      ${TE.cols(standing() + absences(nm), stake(nm) + (nm ? others(nm.match.round) : ''))}`;
+    const nm = D.analysis.next_match, m = TE.lastOurs(), fresh = m && days(m.date) >= -1; // el día del partido y el siguiente manda el resultado
+    return `<h1 class="sr">Inicio</h1>${fresh ? last(m, true) : ''}${nm ? hero(nm) : TE.empty('No hay más partidos programados.')}
+      ${TE.cols(standing() + (fresh ? '' : last(m)), stake(nm) + (nm ? others(nm.match.round) : '') + absences(nm))}`;
   };
+  const days = d => Math.round((new Date(d + 'T12:00:00') - new Date(new Date().toDateString() + ' 12:00')) / 864e5);
+  const until = d => { const n = d ? days(d) : -1; return n < 0 ? '' : n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : `Faltan ${n} días`; };
+
+  function last(m, wide) {
+    if (!m) return '';
+    const s = TE.side(m, TE.FOCUS), sc = TE.scorersOf(m, TE.FOCUS), c = TE.oddsChange(m), r = s.gf > s.ga ? 'G' : s.gf < s.ga ? 'P' : 'E';
+    return TE.section('Último partido', `<div class="lastm"><i class="f ${r}">${r}</i><span class="grow"><b>${esc(TE.short(m.home))} – ${esc(TE.short(m.away))}</b><small>Jornada ${m.round} · ${TE.date(m.date)}</small></span><strong>${m.hg}–${m.ag}</strong></div>
+      ${sc.length ? `<ul class="scl">${sc.map(x => `<li>${TE.shirt(x.p.dorsal, TE.FOCUS, 'sm')}${esc(TE.person(x.p.name))}${x.n > 1 ? ` <b>×${x.n}</b>` : ''}</li>`).join('')}</ul>` : ''}
+      ${c ? `<p class="foot">Las opciones de ${TE.goalName()} pasaron del ${pct(c[0])} al <b>${pct(c[1])}</b> esa jornada.</p>` : ''}
+      ${TE.report(m.id) ? `<a class="go" href="#/partido/${encodeURIComponent(m.id)}">Ver el informe</a>` : ''}`, { src: 'off', cls: wide ? 'wide' : '' });
+  }
 
   function hero(nm) {
     const m = TE.match(nm.match.id), s = TE.side(m, TE.FOCUS);
-    const t = x => `<div class="${x === TE.FOCUS ? 'us' : ''}"><b>${esc(TE.short(x))}</b><small>${ord(TE.row(x).pos)} · ${TE.row(x).points} puntos</small></div>`;
+    const t = x => `<div class="${x === TE.FOCUS ? 'us' : ''}">${TE.badge(x, 'lg')}<b>${esc(TE.short(x))}</b><small>${ord(TE.row(x).pos)} · ${TE.row(x).points} puntos</small></div>`;
     return `<section class="hero">
-      <p class="when">Jornada ${m.round} <span>${TE.date(m.date, true)}${m.time ? ', ' + m.time : ''}</span> <span>${esc(m.venue || 'Campo por confirmar')}</span></p>
+      ${until(m.date) ? `<p class="count">${until(m.date)}</p>` : ''}<p class="when">Jornada ${m.round} <span>${TE.date(m.date, true)}${m.time ? ', ' + m.time : ''}</span> <span>${esc(m.venue || 'Campo por confirmar')}</span></p>
       <div class="versus">${t(m.home)}<em>contra</em>${t(m.away)}</div>
       ${TE.wdl(s, !s.home)}
       <p class="proj" data-tip="Media de goles que el modelo da a cada equipo a partir de los resultados. No es un xG: la Federación no publica datos de tiros.">Goles proyectados: ${f1(s.xf)} nuestros y ${f1(s.xa)} suyos</p>
       <div class="actions"><a class="btn main" href="#/equipos/${TE.slug(s.opp)}">Analizar a ${esc(TE.short(s.opp))}</a>
-        <button class="btn" type="button" id="share">Compartir</button><button class="btn" type="button" id="ics">Añadir al calendario</button></div>
+        <button class="btn" type="button" id="share">${TE.ico('share')}Compartir</button><button class="btn" type="button" id="ics">${TE.ico('cal')}Añadir al calendario</button></div>
     </section>`;
   }
 
@@ -44,13 +55,13 @@
   function others(round) {
     const w = D.league.matches.filter(m => m.round === round && m.status === 'scheduled' && !TE.isUs(m)).map(TE.wish).filter(x => x && x.swing >= 0.005).sort((a, b) => b.swing - a.swing).slice(0, 3);
     if (!w.length) return '';
-    return TE.section('A quién animar esta jornada', `<ul class="rows">${w.map(x => `<li><span class="grow">${esc(TE.short(x.m.home))} – ${esc(TE.short(x.m.away))}<small>Nos conviene: ${esc(x.txt)}</small></span><b class="score" data-tip="Diferencia entre el mejor y el peor resultado para nuestra probabilidad de ${TE.goalName()}">${TE.dec(x.swing * 100, 1)} pt</b></li>`).join('')}</ul>
-      <p class="note">Puntos porcentuales de ${TE.goalName()} que nos jugamos en cada partido ajeno.</p>`, { src: 'pred' });
+    return TE.section('A quién animar esta jornada', `<ul class="rows">${w.map(x => `<li><span class="grow">${esc(TE.short(x.m.home))} – ${esc(TE.short(x.m.away))}<small>Nos conviene: ${esc(x.txt)}</small></span>${TE.fromTo(x)}</li>`).join('')}</ul>
+      <p class="note">Nuestras opciones de ${TE.goalName()}: con el resultado que peor nos viene y con el que mejor.</p>`, { src: 'pred' });
   }
 
   function absences(nm) {
     if (!D.players || !nm) return '';
-    const list = t => { const s = TE.suspended(t); return `<h3>${esc(TE.short(t))}</h3>` + (s.length ? `<ul class="rows">${s.map(x => `<li><span class="grow">${esc(TE.person(x.name))}<small>${esc(x.text || '')}</small></span><b class="score">${x.pending_est}</b></li>`).join('')}</ul>` : TE.empty('Nadie con partidos pendientes.')); };
+    const list = t => { const s = TE.suspended(t); return `<h3>${esc(TE.short(t))}</h3>` + (s.length ? `<ul class="rows">${s.map(x => `<li>${TE.shirt((TE.players(t).find(p => p.name === x.name) || {}).dorsal, t)}<span class="grow">${esc(TE.person(x.name))}<small>${esc(x.text || '')}</small></span><b class="score">${TE.plural(x.pending_est, 'partido', 'partidos')}</b></li>`).join('')}</ul>` : TE.empty('Nadie con partidos pendientes.')); };
     return TE.section('Sancionados', list(TE.FOCUS) + list(nm.opponent) + '<p class="note">Partidos pendientes estimados: la Federación no publica cuáles se han cumplido.</p>', { src: 'calc' });
   }
 
@@ -60,12 +71,12 @@
     TE.$('#ics').addEventListener('click', ics);
   };
 
-  async function share(nm) {
+  function share(nm) {
     const m = TE.match(nm.match.id), s = TE.side(m, TE.FOCUS), r = TE.row(s.opp);
     const text = [`*Jornada ${m.round}: ${TE.short(m.home)} – ${TE.short(m.away)}*`, `${TE.date(m.date, true)}${m.time ? ', ' + m.time : ''}`, m.venue || 'Campo por confirmar', '',
       `Son ${ord(r.pos)} con ${r.points} puntos.`, `Pronóstico: victoria ${pct(s.win)}, empate ${pct(s.draw)}, derrota ${pct(s.loss)}.`,
       ...TE.reading(s.opp).slice(0, 3).map(x => `• ${x.txt} (${x.why})`), '', location.href.split('#')[0] + '#/equipos/' + TE.slug(s.opp)].join('\n');
-    if (navigator.share) { try { await navigator.share({ text }); } catch (e) { /* cancelado por el usuario */ } } else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    TE.share(text);
   }
 
   /* Calendario con todos nuestros partidos pendientes que ya tienen fecha. */

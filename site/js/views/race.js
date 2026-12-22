@@ -4,9 +4,11 @@
 
   TE.views.race = function () {
     const g = TE.goalName(), now = TE.goalP(TE.pred(TE.FOCUS));
-    return `<div class="page"><div><h1>Carrera por el ${g}</h1><p class="lede">Hoy tenemos un ${pct(now)} de opciones de ${g === 'podio' ? 'acabar entre los tres primeros' : 'ser campeones'}.</p></div></div>
+    return `<div class="page"><div><h1>Carrera por el ${g}</h1><p class="lede">Hoy tenemos un ${pct(now)} de opciones de ${g === 'podio' ? 'acabar entre los tres primeros' : 'ser campeones'}.</p></div></div>${TE.raceNav('')}
       ${need()}${TE.cols(key() + wishes(), ahead() + evolution())}${detail()}`;
   };
+
+  TE.raceNav = k => `<nav class="subnav" aria-label="Secciones de la carrera">${[['', 'carrera', 'Qué necesitamos'], ['sim', 'simulador', 'Simulador']].map(([x, h, l]) => `<a href="#/${h}" ${x === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
 
   function need() {
     const r = TE.row(TE.FOCUS), p = TE.pred(TE.FOCUS), tg = D.analysis.race.targets, g = TE.goalKey();
@@ -39,8 +41,8 @@
   function wishes() {
     const w = D.league.matches.filter(m => m.status === 'scheduled' && !TE.isUs(m)).map(TE.wish).filter(Boolean).sort((a, b) => b.swing - a.swing).slice(0, 5);
     if (!w.length) return '';
-    return TE.section('Partidos ajenos que nos afectan', `<ul class="rows">${w.map(x => `<li><span class="grow">${esc(TE.short(x.m.home))} – ${esc(TE.short(x.m.away))}<small>Jornada ${x.m.round} · nos conviene: ${esc(x.txt)}</small></span><b class="score">${TE.dec(x.swing * 100, 1)} pt</b></li>`).join('')}</ul>
-      <p class="note">Puntos porcentuales de ${TE.goalName()} entre el mejor y el peor resultado para nosotros.</p>`, { src: 'pred' });
+    return TE.section('Partidos ajenos que nos afectan', `<ul class="rows">${w.map(x => `<li><span class="grow">${esc(TE.short(x.m.home))} – ${esc(TE.short(x.m.away))}<small>Jornada ${x.m.round} · nos conviene: ${esc(x.txt)}</small></span>${TE.fromTo(x)}</li>`).join('')}</ul>
+      <p class="note">Nuestras opciones de ${TE.goalName()}: con el resultado que peor nos viene y con el que mejor.</p>`, { src: 'pred' });
   }
 
   function evolution() {

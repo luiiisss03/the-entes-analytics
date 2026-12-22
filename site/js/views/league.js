@@ -12,8 +12,7 @@
   };
   TE.views.league.after = function () {
     TE.onSeg('mode', k => { S.mode = k; TE.render(true); TE.$(`#mode [data-k="${k}"]`).focus(); });
-    const rs = TE.$('#rsel'); if (rs) rs.addEventListener('change', () => { S.round = +rs.value; TE.render(true); TE.$('#rsel').focus(); });
-    TE.$$('[data-step]').forEach(b => b.addEventListener('click', () => { S.round += +b.dataset.step; TE.render(true); TE.$(`[data-step="${b.dataset.step}"]`).focus(); }));
+    TE.onRounds('rsel', r => { S.round = r; TE.render(true); TE.$(`#rsel [data-k="${r}"]`).focus({ preventScroll: true }); });
   };
 
   // ---- clasificación
@@ -22,7 +21,7 @@
     return `<div class="tools">${TE.seg('mode', modes, S.mode, 'Tipo de clasificación')}</div>${{ oficial, prevista, forma, nivel }[S.mode]()}`;
   }
   const table = (head, rows, note) => `<div class="scroll"><table class="league"><thead><tr><th class="n">#</th><th>Equipo</th>${head.map(([l, w]) => `<th class="n ${w ? 'wide-only' : ''}">${l}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="note">${note}</p>`;
-  const tr = (i, t, cells) => `<tr class="${t === TE.FOCUS ? 'me' : ''} ${i === 3 ? 'cut' : ''}"><td class="pos">${i}</td><td>${TE.teamLink(t)}</td>${cells.map(([v, w]) => `<td class="n ${w ? 'wide-only' : ''}">${v}</td>`).join('')}</tr>`;
+  const tr = (i, t, cells) => `<tr class="${t === TE.FOCUS ? 'me' : ''} ${i === 3 ? 'cut' : ''}"><td class="pos">${i}</td><td><span class="who">${TE.badge(t, 'sm')}${TE.teamLink(t)}</span></td>${cells.map(([v, w]) => `<td class="n ${w ? 'wide-only' : ''}">${v}</td>`).join('')}</tr>`;
 
   function oficial() {
     const bad = D.league.integrity.mismatched_teams, sanc = D.league.standings.filter(s => s.sanction);
@@ -54,11 +53,11 @@
     if (S.round == null) S.round = Math.min(D.league.meta.last_round + 1, rs[rs.length - 1]);
     const ms = D.league.matches.filter(m => m.round === S.round).sort((a, b) => ((a.date || '9') + (a.time || '99')).localeCompare((b.date || '9') + (b.time || '99')));
     const why = m => m.status === 'fixed' ? 'Rival retirado' : m.status === 'void' ? 'Sin resultado oficial' : m.status === 'admin' ? 'Resultado administrativo' : m.admin_reason && m.status === 'scheduled' ? m.admin_reason : '';
-    const row = m => `<li class="fx ${TE.isUs(m) ? 'me' : ''}"><div class="h">${TE.teamLink(m.home)}</div><b class="s">${m.hg != null ? `${m.hg}–${m.ag}` : m.time || '–'}</b><div>${TE.teamLink(m.away)}</div>
+    const row = m => `<li class="fx ${TE.isUs(m) ? 'me' : ''}"><a class="h team" href="#/equipos/${TE.slug(m.home)}">${esc(TE.short(m.home))}${TE.badge(m.home, 'sm')}</a><b class="s">${m.hg != null ? (TE.report(m.id) ? `<a href="#/partido/${encodeURIComponent(m.id)}" aria-label="Informe: ${m.hg} a ${m.ag}">${m.hg}–${m.ag}</a>` : `${m.hg}–${m.ag}`) : m.time || '–'}</b><a class="team" href="#/equipos/${TE.slug(m.away)}">${TE.badge(m.away, 'sm')}${esc(TE.short(m.away))}</a>
       <small>${[TE.date(m.date), m.venue && esc(m.venue), esc(why(m))].filter(Boolean).join(' · ')}</small>
       ${m.fc && m.status === 'scheduled' ? `<div class="odds" role="img" aria-label="${esc(TE.short(m.home))} ${pct(m.fc.p[0])}, empate ${pct(m.fc.p[1])}, ${esc(TE.short(m.away))} ${pct(m.fc.p[2])}"><span>${pct(m.fc.p[0])}</span><div>${m.fc.p.map((p, i) => `<i style="flex:${p}" class="${m.fc.p[i] === Math.max(...m.fc.p) ? 'fav' : ''}"></i>`).join('')}</div><span>${pct(m.fc.p[2])}</span></div>` : ''}</li>`;
-    return `<div class="tools"><button class="btn" type="button" data-step="-1" ${S.round === rs[0] ? 'disabled' : ''}>Anterior</button><label class="pick inline">Jornada<select id="rsel">${rs.map(r => `<option ${r === S.round ? 'selected' : ''}>${r}</option>`).join('')}</select></label><button class="btn" type="button" data-step="1" ${S.round === rs[rs.length - 1] ? 'disabled' : ''}>Siguiente</button></div>
-      <ul class="fixtures">${ms.map(row).join('')}</ul>${ms.some(m => m.fc && m.status === 'scheduled') ? '<p class="note">Los porcentajes son la probabilidad de victoria de cada equipo según el modelo.</p>' : ''}`;
+    return `${TE.rounds('rsel', rs, S.round)}
+      <ul class="fixtures">${ms.map(row).join('')}</ul>${ms.some(m => m.fc && m.status === 'scheduled') ? '<p class="note">Los porcentajes son la probabilidad de victoria de cada equipo según el modelo.</p>' : ms.some(m => TE.report(m.id)) ? '<p class="note">Pulsa un marcador para ver el informe del partido.</p>' : ''}`;
   }
 
   // ---- sanciones
@@ -66,7 +65,7 @@
     const L = D.league, adm = L.matches.filter(m => m.status === 'admin' || m.status === 'void'), ret = L.teams.filter(t => t.retired);
     const pl = (D.players?.sanctions || []).slice().sort((a, b) => b.pending_est - a.pending_est || b.round - a.round), tb = L.meta.tiebreak;
     const names = { points: 'puntos', h2h_points: 'puntos entre los empatados', h2h_goal_diff: 'diferencia de goles entre ellos', goal_diff: 'diferencia de goles general', goals_for: 'goles a favor', fair_play: 'deportividad' };
-    return TE.cols(TE.section('Jugadores', pl.length ? `<ul class="rows">${pl.map(x => `<li><span class="grow"><b>${esc(TE.person(x.name))}</b> <span class="mut">${esc(TE.short(x.team))}</span><small>Jornada ${x.round} · ${esc(x.text || '')}</small></span><b class="score ${x.pending_est > 0 ? 'down' : ''}">${x.pending_est > 0 ? TE.plural(x.pending_est, 'pendiente', 'pendientes') : 'cumplida'}</b></li>`).join('')}</ul><p class="note">«Pendiente» y «cumplida» son estimaciones: contamos los partidos jugados por el equipo desde la sanción.</p>` : TE.empty('Sin sanciones a jugadores.'), { src: 'off' }),
+    return TE.cols(TE.section('Jugadores', pl.length ? `<ul class="rows">${pl.map(x => `<li>${TE.shirt((TE.players(x.team).find(p => p.name === x.name) || {}).dorsal, x.team)}<span class="grow"><b>${esc(TE.person(x.name))}</b> <span class="mut">${esc(TE.short(x.team))}</span><small>Jornada ${x.round} · ${esc(x.text || '')}</small></span><b class="score ${x.pending_est > 0 ? 'down' : ''}">${x.pending_est > 0 ? TE.plural(x.pending_est, 'pendiente', 'pendientes') : 'cumplida'}</b></li>`).join('')}</ul><p class="note">«Pendiente» y «cumplida» son estimaciones: contamos los partidos jugados por el equipo desde la sanción.</p>` : TE.empty('Sin sanciones a jugadores.'), { src: 'off' }),
       TE.section('Equipos', L.club_sanctions.length ? `<ul class="rows">${L.club_sanctions.map(s => `<li><span class="grow"><b>${esc(TE.short(s.team))}</b><small>Jornada ${s.round} · ${esc(s.type)}</small></span></li>`).join('')}</ul>` : TE.empty('Sin sanciones a equipos.'), { src: 'off' }) +
       TE.section('Resultados administrativos', (ret.length ? `<p>${ret.map(t => esc(t.name)).join(', ')} se ha retirado: sus partidos se dan por ganados 3–0 al rival.</p>` : '') + `<ul class="rows">${adm.map(m => `<li><span class="grow">${esc(TE.short(m.home))} – ${esc(TE.short(m.away))}<small>Jornada ${m.round} · ${esc(m.admin_reason || '')}</small></span><b class="score">${m.hg != null ? `${m.hg}–${m.ag}` : '–'}</b></li>`).join('')}</ul><p class="note">Cuentan en la tabla, pero no para medir el nivel de los equipos.</p>`, { src: 'off' }) +
       TE.section('Cómo se deshacen los empates', `<ol class="crit">${tb.order.map(k => `<li>${names[k] || k}</li>`).join('')}</ol>${tb.confirmed ? '' : '<p class="note"><b>Orden provisional.</b> No hemos localizado el reglamento. Los dos primeros criterios coinciden con las clasificaciones oficiales de cuatro temporadas; el resto es lo habitual en las ligas españolas.</p>'}`));

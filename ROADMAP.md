@@ -5,12 +5,13 @@
 - La contraseña de la Federación no se cambia.
 
 ## Para el final
-- **Actualización realmente horaria.** Un disparador externo gratuito que llame a `workflow_dispatch`, con un token de GitHub limitado a Actions de este repositorio.
+- **Comprobar el horario en el primer domingo.** Si GitHub se salta demasiadas ejecuciones, añadir un disparador externo gratuito que llame a `workflow_dispatch`, con un token limitado a Actions de este repositorio.
 - **Desplegar la 2.0.** Fusionar `mejora/entes-2.0` en main. La primera ejecución recalcula el modelo y rehace las reconstrucciones.
 
 ## Siguiente
 - Funcionar sin conexión con los últimos datos (service worker).
-- Informe posterior al partido e informe en PDF.
+- Actas de temporadas anteriores (hay 647 enlaces, sin comprobar): goleadores históricos y trayectorias. Publica más datos de jugadores: requiere autorización.
+- Informe en PDF.
 - Historial de aciertos en vivo frente a reconstruidos.
 - Escenarios matemáticos: cuándo se asegura o se pierde un puesto.
 - Medir Lighthouse, LCP, INP y CLS (aún no medido).
