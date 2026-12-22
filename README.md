@@ -4,6 +4,8 @@ Centro de inteligencia deportiva de **THE ENTES** (Fútbol 7 · Liga Senior Domi
 Web estática + motor estadístico en Python, actualizada cada hora por GitHub Actions y publicada en GitHub Pages.
 No necesita ningún ordenador encendido.
 
+Documentación: [AUDIT.md](AUDIT.md) · [VALIDATION.md](VALIDATION.md) · [SECURITY.md](SECURITY.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md)
+
 ## Arquitectura
 
 ```
@@ -60,11 +62,13 @@ petición del club, con muy pocas peticiones y espaciadas. Si la Federación lo 
 - Estimación por máxima verosimilitud penalizada (MAP): el prior parte de la fuerza de la temporada anterior (arrastre) y contrae hacia la media (controla la incertidumbre de muestras pequeñas). Ponderación temporal exponencial para el rendimiento reciente.
 - Distribución Poisson-Gamma (sobredispersión: goleadas típicas del F7 amateur) y factor de empate (Poisson sobreestimaba los empates).
 - Solo se estiman fuerzas con resultados deportivos; los administrativos cuentan en la tabla pero no en el modelo.
-- Probabilidad de incomparecencia por equipo (Beta-binomial con el historial reciente).
+- Probabilidad de incomparecencia por equipo (Beta-binomial con el historial reciente). Quien no se presenta pierde 0-3 y sufre un descuento de 3 puntos, como en las resoluciones de la Federación.
 - Simulación: 60.000 temporadas; en cada una se muestrean también los parámetros (incertidumbre), se juegan todos los partidos pendientes, se aplican los 3-0 ante el equipo retirado y los desempates configurados (mini-liga de enfrentamiento directo incluida).
-- **Validación** walk-forward (cada jornada se predice solo con datos anteriores) sobre 433 partidos de 2024/25, 2025/26 y 2026/27:
-  RPS Poisson 0,150 · Elo 0,152 · base ingenua 0,249 · acierto 1X2 73 %. Se elige automáticamente entre 72 configuraciones.
-- El simulador del navegador (`site/js/simcore.js`) replica el de Python; ambos se han contrastado con el cálculo analítico partido a partido.
+- **Validación** walk-forward por fecha y **anidada por temporadas** (los parámetros nunca se eligen con los partidos con que se evalúan):
+  RPS independiente Poisson 0,1426 · Elo 0,1473 · referencia ingenua 0,2498 (213 partidos de 2025/26 y 2026/27).
+  Detalle, contraste de factores y calibración en [VALIDATION.md](VALIDATION.md).
+- El simulador del navegador (`site/js/simcore.js`) replica el de Python: una prueba automática compara ambas distribuciones.
+- Lo que la web llama «goles proyectados» es la expectativa del modelo a partir de resultados. **No es un xG**: no hay datos de tiros.
 - Cada pronóstico se guarda antes del partido y se puntúa al conocer el resultado (`data/history/match_predictions.json`).
 
 ## Puesta en marcha (una sola vez)
@@ -103,7 +107,8 @@ Si la fuente no responde se conserva y se muestra la última copia válida (indi
 
 - Decisión del club: todos los datos (también los de jugadores: goles, tarjetas, sanciones) se publican en abierto
   en la web, porque todo el equipo tiene acceso a ellos en la Federación. La web pide a los buscadores que no la
-  indexen (`robots.txt` y `noindex`), pero cualquiera con el enlace puede verla.
+  indexen (`robots.txt` y `noindex`), pero cualquiera con el enlace puede verla. **Eso no es protección**:
+  ver las alternativas reales en [SECURITY.md](SECURITY.md).
 - La caché de páginas de la intranet no está en git; en GitHub Actions se guarda cifrada con el secreto `FFM_PASS`.
 - Credenciales solo en secretos o variables de entorno; el código nunca las escribe ni las muestra.
 
@@ -111,5 +116,6 @@ Si la fuente no responde se conserva y se muestra la última copia válida (indi
 
 - Las actas de esta liga no registran suplentes ni cambios: «partidos jugados» = aparecer en el acta, sin minutos.
 - La Federación no publica si una sanción ya se ha cumplido: los partidos pendientes son una estimación.
-- Reglamento de desempates no confirmado (indicado en la web).
+- Reglamento de desempates no localizado. El enfrentamiento directo está verificado con 94 empates oficiales; el resto del orden es provisional (indicado en la web).
+- GitHub no garantiza los cron: la actualización «horaria» puede retrasarse horas (ver [ROADMAP.md](ROADMAP.md)).
 - El acceso desde los servidores de GitHub a la Federación se comprueba en la primera ejecución.
