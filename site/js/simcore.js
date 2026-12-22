@@ -35,6 +35,7 @@
     const r = rng(seed || 12345);
     const teams = P.teams, T = teams.length, ix = {}; teams.forEach((t, i) => ix[t] = i);
     const [W, D, Lp] = P.points;
+    const DED = P.forfeit_deduction == null ? 3 : P.forfeit_deduction; // descuento por incomparecencia
     const nb = P.beta.length;
     const fp = teams.map(t => -(P.fair_play[t] || 0));
     // H2H base
@@ -62,7 +63,7 @@
       for (let i = 0; i < T; i++) { const t = teams[i]; pts[i] = P.base[t].points; gf[i] = P.base[t].gf; ga[i] = P.base[t].ga; }
       h2p.set(h2pB); h2g.set(h2gB);
       for (const m of rem) {
-        let hg, ag;
+        let hg, ag, fH = false, fA = false;
         const f = forced[m.id];
         if (Array.isArray(f)) { hg = f[0]; ag = f[1]; }
         else if (m.status === 'fixed') { hg = m.hg; ag = m.ag; }
@@ -72,10 +73,12 @@
           const la = Math.exp(b[0] + b[2 + ia] - b[2 + T + ih]);
           const pfh = P.forfeit[m.home] || 0, pfa = P.forfeit[m.away] || 0;
           const want = (typeof f === 'number') ? f : -1;
+          if (want < 0) { fH = r() < pfh; fA = r() < pfa; } // independientes (igual que simulate.py)
           let tries = 0;
           for (;;) {
-            if (want < 0 && r() < pfh) { hg = 0; ag = 3; break; }
-            if (want < 0 && r() < pfa) { hg = 3; ag = 0; break; }
+            if (fH && fA) { hg = 0; ag = 0; break; }
+            if (fH) { hg = 0; ag = 3; break; }
+            if (fA) { hg = 3; ag = 0; break; }
             const gh = hyper.k > 0 ? lh * gamma(r, hyper.k) : lh;
             const gaa = hyper.k > 0 ? la * gamma(r, hyper.k) : la;
             hg = poisson(r, gh); ag = poisson(r, gaa);
@@ -89,9 +92,10 @@
           }
         }
         const hi = ix[m.home], ai = ix[m.away];
-        if (hi !== undefined) { pts[hi] += hg > ag ? W : hg === ag ? D : Lp; gf[hi] += hg; ga[hi] += ag; }
-        if (ai !== undefined) { pts[ai] += ag > hg ? W : hg === ag ? D : Lp; gf[ai] += ag; ga[ai] += hg; }
-        if (hi !== undefined && ai !== undefined) {
+        const dbl = fH && fA; // doble incomparecencia: nadie puntúa, ambos con descuento
+        if (hi !== undefined) { pts[hi] += (dbl ? 0 : hg > ag ? W : hg === ag ? D : Lp) - (fH ? DED : 0); gf[hi] += hg; ga[hi] += ag; }
+        if (ai !== undefined) { pts[ai] += (dbl ? 0 : ag > hg ? W : hg === ag ? D : Lp) - (fA ? DED : 0); gf[ai] += ag; ga[ai] += hg; }
+        if (hi !== undefined && ai !== undefined && !dbl) {
           h2p[hi * T + ai] += hg > ag ? W : hg === ag ? D : Lp; h2p[ai * T + hi] += ag > hg ? W : hg === ag ? D : Lp;
           h2g[hi * T + ai] += hg - ag; h2g[ai * T + hi] += ag - hg;
         }

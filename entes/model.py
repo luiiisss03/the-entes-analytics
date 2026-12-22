@@ -20,11 +20,13 @@ from __future__ import annotations
 
 import datetime as dt
 import math
+import zlib
 from dataclasses import dataclass, field
 
 import numpy as np
 
 MAXG = 25  # marcador máximo considerado en las rejillas de probabilidad
+MODEL_VERSION = "2.0.0"  # cambia al modificar la metodología (queda registrado en cada predicción)
 
 
 @dataclass
@@ -195,8 +197,15 @@ def outcome_probs(grid: np.ndarray) -> tuple[float, float, float]:
 
 
 def match_forecast(fit: Fit, home: str, away: str, forfeit: dict | None = None, n_scores: int = 5) -> dict:
-    """Probabilidades 1X2 (integrando la incertidumbre de parámetros), marcadores probables, xG."""
-    rng = np.random.default_rng(abs(hash((home, away))) % 2**32)
+    """Probabilidades 1X2 (integrando la incertidumbre de parámetros), marcadores probables y goles
+    proyectados por el modelo (expectativa de goles a partir de resultados; NO es un xG de tiros).
+
+    Incomparecencias: cada equipo puede no presentarse con su probabilidad estimada, de forma
+    independiente. Si solo falta uno pierde 0-3 (y la Federación le descuenta 3 puntos, ver
+    simulate.py). Si faltan los dos, ninguno puntúa: se informa aparte como 'p_double_forfeit'.
+    p_home + p_draw + p_away + p_double_forfeit = 1."""
+    seed = zlib.crc32(f"{home}|{away}".encode("utf-8"))  # estable entre ejecuciones (hash() no lo es)
+    rng = np.random.default_rng(seed)
     draws = rng.multivariate_normal(fit.beta, fit.cov, size=200, method="cholesky")
     grid = np.zeros((MAXG + 1, MAXG + 1))
     for b in draws:
@@ -208,9 +217,8 @@ def match_forecast(fit: Fit, home: str, away: str, forfeit: dict | None = None, 
     pf_a = (forfeit or {}).get(away, 0.0)
     p_play = (1 - pf_h) * (1 - pf_a)
     w, d, l = outcome_probs(grid)
-    # incomparecencias: 0-3 para quien no se presenta (si ambos, se reparte)
-    w2 = p_play * w + pf_a * (1 - pf_h) + 0.5 * pf_h * pf_a
-    l2 = p_play * l + pf_h * (1 - pf_a) + 0.5 * pf_h * pf_a
+    w2 = p_play * w + pf_a * (1 - pf_h)
+    l2 = p_play * l + pf_h * (1 - pf_a)
     d2 = p_play * d
     flat = [(grid[i, j], i, j) for i in range(12) for j in range(12)]
     flat.sort(reverse=True)
@@ -218,7 +226,7 @@ def match_forecast(fit: Fit, home: str, away: str, forfeit: dict | None = None, 
         "p_home": w2, "p_draw": d2, "p_away": l2,
         "xg_home": lh, "xg_away": la,
         "scores": [{"h": i, "a": j, "p": float(p * p_play)} for p, i, j in flat[:n_scores]],
-        "p_forfeit": 1 - p_play,
+        "p_forfeit": 1 - p_play, "p_double_forfeit": pf_h * pf_a,
         "grid": grid,
     }
 

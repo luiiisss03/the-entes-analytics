@@ -1,0 +1,63 @@
+# Cambios
+
+## 2.0.0 (rama `mejora/entes-2.0`, sin desplegar)
+
+### Estadística
+- Validación anidada por temporadas. Se publica por separado el rendimiento independiente y el obtenido dentro de la muestra.
+- Contraste de factores y bootstrap pareado entre modelos.
+- Walk-forward por fecha en lugar de por jornada: los partidos aplazados ya no adelantan información.
+- El Elo predice todo el día antes de actualizar.
+- Incomparecencias según las resoluciones de la Federación: 0-3 y −3 puntos. Doble incomparecencia sin puntos.
+- Mismo tratamiento en Python, en el navegador y en las probabilidades de cada partido.
+- Semillas estables (crc32) y `MODEL_VERSION`.
+- Reconstrucciones sin datos posteriores: parámetros del pliegue honesto, prior coherente e incomparecencias hasta la jornada.
+- Rejilla de hiperparámetros ampliada (el óptimo estaba en el borde).
+- Desempate por enfrentamiento directo verificado con 94 empates de las clasificaciones oficiales.
+
+### Publicación
+- `entes/validate.py`: el flujo no publica datos incoherentes y conserva los últimos válidos.
+- Escritura atómica de los JSON.
+
+### Web: rediseño completo
+- Cada pantalla responde a una pregunta y el detalle queda plegado. Cifras visibles a 1280 px: Inicio de 178 a 38, Rival/Equipos de 241 a 85, Carrera de 207 a 75, Simulador de 487 a 134 y Jugadores de 1.460 a 77.
+- Colores del escudo, modo claro y oscuro, y navegación inferior en el móvil.
+- **Inicio:** próximo partido, qué nos jugamos, a quién animar y sancionados. Compartir por WhatsApp y calendario (.ics).
+- **Equipos** (antes Rival): ficha de cualquier equipo, con lectura en frases, puesto en la liga comparado con el nuestro, goleadores y minutos. Los enlaces antiguos a `#/rival` siguen funcionando.
+- **Carrera:** puntos y ritmo necesarios, partidos clave y probabilidad de acabar por delante de cada rival.
+- **Simulador:** recalcula al tocar, compara escenarios guardados, se puede cancelar y avisa si falla.
+- **Liga:** tabla oficial, prevista, de forma y de nivel.
+- **Jugadores:** destacados, buscador sin tildes y ficha propia con comparación.
+- Los partidos ajenos que «nos convienen» solo aparecen si el efecto supera tres veces el error de la simulación.
+- «Goles proyectados» en lugar de «goles esperados», con explicación.
+- Las ayudas emergentes se pintan como texto (corrige una vía de XSS).
+- Código dividido en `core.js` y una vista por fichero en `js/views/`.
+
+### Web: segunda vuelta, para trabajar con el entrenador
+- **Selector de equipo propio** (hoja deslizante en el móvil, ventana en el ordenador) con puesto, nombre y racha. Ya no quedan desplegables del sistema.
+- **Dorsales** en goleadores, plantillas, sanciones, informes y buscador.
+- **Ficha de equipo en cinco pestañas:** Resumen, Cara a cara, Plantilla, Goles y Partidos.
+- **Cara a cara** entre dos equipos cualesquiera, minutos en los que coincide que uno marca y el otro encaja, y enfrentamientos de todas las temporadas.
+- **Informe de cada partido con acta:** marcador minuto a minuto, goles, alineaciones, tarjetas y cómo cambiaron las opciones de podio.
+- **Primer gol, remontadas, goles por parte y jugadores en cada acta** de los 15 equipos.
+- **Notas del entrenador**, guardadas solo en el dispositivo.
+- El simulador pasa a estar dentro de Carrera. Los cambios se leen como «antes 25 %» en lugar de «pt».
+- Estilo nuevo: paneles suaves, barra flotante en el móvil y fundido entre pantallas.
+
+### Datos
+- **Actualización diaria, y cada hora los domingos.** Cada comprobación queda anotada aunque no haya novedades.
+- Los goles de los jugadores coinciden con la lista oficial (430 goles, 125 goleadores). Antes faltaban 3, de un partido jugado y después dado por perdido.
+- «Partidos jugados de…» cuenta solo las actas con alineación.
+- Los nombres de los árbitros ya no se publican: ninguna pantalla los usaba.
+
+### Pruebas
+- De 11 a 35, con pruebas del horario, las remontadas y los goles oficiales.
+- `tests/test_web.py`: pinta todas las pantallas con los datos reales y comprueba que los textos externos salen escapados.
+- Nuevas: coherencia Python–JavaScript, ausencia de información futura, invariantes Monte Carlo, incomparecencias, reproducibilidad y validación previa.
+
+### Documentación
+- `AUDIT.md`, `VALIDATION.md`, `SECURITY.md`, `ROADMAP.md`.
+
+## 1.x
+- La Federación pasa a ser la única fuente: actas, goleadores, tarjetas, sanciones y clasificación.
+- Sección de jugadores y escudo.
+- Publicación en GitHub Pages con actualización programada.

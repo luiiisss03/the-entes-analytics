@@ -18,13 +18,18 @@ CRITERIA = ("points", "h2h_points", "h2h_goal_diff", "goal_diff", "goals_for", "
 
 def simulate(fit: Fit, teams: list[str], base: dict, played: list[dict], remaining: list[dict],
              forfeit: dict, n_sims: int, seed: int, points=(3, 1, 0), tiebreak=CRITERIA,
-             fair_play: dict | None = None, forced: dict | None = None, focus: str | None = None) -> dict:
+             fair_play: dict | None = None, forced: dict | None = None, focus: str | None = None,
+             forfeit_deduction: int = 3) -> dict:
     """
     teams      equipos activos que se clasifican
     base       {equipo: {points, gf, ga}} clasificación oficial actual (incluye sanciones)
     played     partidos ya computados (para el enfrentamiento directo)
     remaining  partidos pendientes: {id, home, away, status: scheduled|fixed, hg, ag}
     forced     {id: (hg, ag)} resultados hipotéticos impuestos
+    forfeit_deduction  puntos que la Federación descuenta a quien no comparece (verificado en sus
+               resoluciones: «pérdida del partido (3-0) y descuento de tres puntos»)
+    Doble incomparecencia: ninguno puntúa, ambos sufren el descuento; marcador 0-0 a efectos de goles
+    (supuesto: el reglamento no se ha localizado).
     """
     rng = np.random.default_rng(seed)
     S, T = n_sims, len(teams)
@@ -55,6 +60,8 @@ def simulate(fit: Fit, teams: list[str], base: dict, played: list[dict], remaini
     M = len(sim_ms)
     HG = np.zeros((S, M), np.int32)
     AG = np.zeros((S, M), np.int32)
+    FH = np.zeros((S, M), bool)
+    FA = np.zeros((S, M), bool)
     if M:
         B = rng.multivariate_normal(fit.beta, fit.cov, size=S, method="cholesky")
         Tf = fit.T
@@ -94,24 +101,26 @@ def simulate(fit: Fit, teams: list[str], base: dict, played: list[dict], remaini
         # incomparecencias
         pfh = np.array([forfeit.get(m["home"], 0.0) for m in sim_ms])
         pfa = np.array([forfeit.get(m["away"], 0.0) for m in sim_ms])
-        fh = rng.random((S, M)) < pfh
-        fa = (rng.random((S, M)) < pfa) & ~fh
-        HG[fh], AG[fh] = 0, 3
-        HG[fa], AG[fa] = 3, 0
+        FH = rng.random((S, M)) < pfh   # independientes: puede faltar uno, otro o los dos
+        FA = rng.random((S, M)) < pfa
+        HG[FH & ~FA], AG[FH & ~FA] = 0, 3
+        HG[FA & ~FH], AG[FA & ~FH] = 3, 0
+        HG[FH & FA], AG[FH & FA] = 0, 0
 
     outcome = {}
     for c, m in enumerate(sim_ms):
         i, j = ix[m["home"]], ix[m["away"]]
         hg, ag = HG[:, c], AG[:, c]
-        hw, dr, aw = hg > ag, hg == ag, hg < ag
-        pts[:, i] += np.where(hw, W, np.where(dr, D, L))
-        pts[:, j] += np.where(aw, W, np.where(dr, D, L))
+        dbl = FH[:, c] & FA[:, c]
+        hw, dr, aw = (hg > ag) & ~dbl, (hg == ag) & ~dbl, (hg < ag) & ~dbl
+        pts[:, i] += np.where(hw, W, np.where(dr, D, L)) - forfeit_deduction * FH[:, c]
+        pts[:, j] += np.where(aw, W, np.where(dr, D, L)) - forfeit_deduction * FA[:, c]
         gf[:, i] += hg; ga[:, i] += ag; gf[:, j] += ag; ga[:, j] += hg
         H2P[:, i, j] += np.where(hw, W, np.where(dr, D, L)).astype(np.int16)
         H2P[:, j, i] += np.where(aw, W, np.where(dr, D, L)).astype(np.int16)
         H2G[:, i, j] += (hg - ag).astype(np.int16)
         H2G[:, j, i] += (ag - hg).astype(np.int16)
-        outcome[m["id"]] = np.where(hw, 0, np.where(dr, 1, 2)).astype(np.int8)
+        outcome[m["id"]] = np.where(dbl, 3, np.where(hw, 0, np.where(dr, 1, 2))).astype(np.int8)  # 3 = doble incomparecencia
     for m in det_ms:
         if m["home"] not in ix and m["away"] not in ix:
             continue
@@ -145,7 +154,7 @@ def simulate(fit: Fit, teams: list[str], base: dict, played: list[dict], remaini
     pos = np.empty_like(order)
     pos[np.arange(S)[:, None], order] = np.arange(T)[None, :]
 
-    out = {"teams": teams, "n_sims": S, "pos": pos, "pts": pts, "gd": gd, "gf": gf, "outcome": outcome,
+    out = {"teams": teams, "n_sims": S, "pos": pos, "pts": pts, "gd": gd, "gf": gf, "outcome": outcome, "seed": seed,
            "sim_match_ids": [m["id"] for m in sim_ms]}
     return out
 

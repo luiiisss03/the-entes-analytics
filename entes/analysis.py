@@ -168,7 +168,7 @@ def recommendations(fc: dict, ours: dict, theirs: dict, rank: dict, team: str, o
     rec = []
     if rank["att"][opp] <= 4:
         rec.append(f"Prioridad defensiva: {short_name(opp)} tiene el {rank['att'][opp]}º mejor ataque "
-                   f"({theirs['gf_pm']:.1f} goles/partido). El modelo le da {fc['xg_away' if fc['opp_is_away'] else 'xg_home']:.1f} goles esperados.")
+                   f"({theirs['gf_pm']:.1f} goles/partido). El modelo le da {fc['xg_away' if fc['opp_is_away'] else 'xg_home']:.1f} goles proyectados.")
     if rank["def"][opp] >= n - 4:
         rec.append(f"Oportunidad ofensiva: su defensa es la {rank['def'][opp]}ª ({theirs['ga_pm']:.1f} encajados/partido).")
     if theirs["form_pts"] >= 10:
@@ -181,7 +181,7 @@ def recommendations(fc: dict, ours: dict, theirs: dict, rank: dict, team: str, o
         rec.append(f"Partido favorable ({fc['p_win']*100:.0f}% de victoria): es de los que hay que ganar para el objetivo.")
     elif fc["p_win"] <= 0.35:
         rec.append(f"Partido exigente ({fc['p_win']*100:.0f}% de victoria): un empate ya sería un buen resultado según el modelo.")
-    rec.append("Revisar en la sección privada de jugadores los sancionados con partidos pendientes de ambos equipos.")
+    rec.append("Revisar los sancionados con partidos pendientes de ambos equipos.")
     return rec
 
 

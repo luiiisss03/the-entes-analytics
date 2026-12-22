@@ -1,8 +1,9 @@
 """Estadísticas de jugadores y agregados por equipo a partir de las actas oficiales de la Federación.
 
-Dos salidas con tratamiento distinto:
-  build_private(...)   datos personales (nombres, goles, tarjetas, sanciones): se publican CIFRADOS.
-  team_aggregates(...) cifras por equipo sin datos personales: se publican en abierto.
+Dos salidas:
+  build_private(...)   datos por jugador (nombre, dorsal, goles, tarjetas, sanciones). Se publican por decisión
+                       del equipo. Los árbitros no se publican: ninguna pantalla los usa.
+  team_aggregates(...) cifras por equipo, sin nombres.
 
 Notas de método:
   - Un jugador "juega" un partido si figura en la alineación del acta (estas actas no registran
@@ -62,7 +63,7 @@ def collect_events(season: dict, actas: dict, names: Names) -> list[dict]:
                           "name": g["name"], "minute": g["minute"], "type": "own_goal" if own else g["type"]})
         cards = [{"team": team_of[c["side"]], "name": c["name"], "minute": c["minute"], "type": c["type"]}
                  for c in a["cards"] if c["side"] in team_of]
-        out.append({"acta_id": int(aid), "round": m["round"], "date": m["date"], "home": home, "away": away,
+        out.append({"acta_id": int(aid), "id": m["id"], "round": m["round"], "date": m["date"], "home": home, "away": away,
                     "hg": m["hg"], "ag": m["ag"], "status": m["status"], "lineups": {
                         home: a["lineups"]["home"], away: a["lineups"]["away"]},
                     "goals": goals, "cards": cards, "referee": a.get("referee")})
@@ -141,9 +142,9 @@ def build_private(season: dict, events: list[dict], raw: dict, names: Names, foc
                     "vs_focus": {"apps": 0, "goals": 0}}
         return P[k]
 
+    # un partido jugado y luego decidido en los despachos también cuenta: así lo hace la lista oficial de goleadores
+    events = [e for e in events if e["status"] == "played" or e["goals"] or any(e["lineups"].values())]
     for e in events:
-        if e["status"] != "played":
-            continue
         per = defaultdict(lambda: {"g": 0, "y": 0, "r": 0})
         for t, lineup in e["lineups"].items():
             opp = e["away"] if t == e["home"] else e["home"]
@@ -182,16 +183,15 @@ def build_private(season: dict, events: list[dict], raw: dict, names: Names, foc
             for p in lineup:
                 k = _key(t, p["name"])
                 ev = per.get(k, {"g": 0, "y": 0, "r": 0})
-                P[k]["log"].append({"j": e["round"], "opp": opp, "gf": gf, "ga": ga, **ev})  # g goles, y amarillas, r rojas
+                P[k]["log"].append({"j": e["round"], "opp": opp, "gf": gf, "ga": ga, **({"adm": 1} if e["status"] != "played" else {}), **ev})  # g goles, y amarillas, r rojas
 
     team_goals = Counter()
     team_apps = Counter()
     for e in events:
-        if e["status"] == "played":
-            for t in (e["home"], e["away"]):
-                team_apps[t] += 1
-            for g in e["goals"]:
-                team_goals[g["for"]] += 1
+        for t in (e["home"], e["away"]):
+            team_apps[t] += bool(e["lineups"].get(t))  # solo actas con alineación: «5 de 6», no «5 de 8»
+        for g in e["goals"]:
+            team_goals[g["for"]] += 1
     players = []
     for x in P.values():
         players.append({
@@ -216,11 +216,11 @@ def build_private(season: dict, events: list[dict], raw: dict, names: Names, foc
                           "text": s.get("text"), "games": games, "served_est": served,
                           "pending_est": max(0, games - served) if games is not None and served is not None else None})
     scorers = [{**x, "team": names(x["team"])} for x in raw.get("scorers", [])]
-    referees = Counter(e["referee"] for e in events if e.get("referee"))
+    mine = {_key(x["team"], x["name"]): x["goals"] for x in players}
+    differ = [x["name"] for x in scorers if mine.get(_key(x["team"], x["name"])) != x["goals"]]
     empty = sorted({e["round"] for e in events if e["status"] == "played" and not any(e["lineups"].values())
                     and not e["goals"]})
     return {"season": season["season"], "generated_at": now().isoformat(), "focus": focus, "players": players,
             "empty_acta_rounds": empty,
-            "official_scorers": scorers, "sanctions": sanctions,
-            "referees": [{"name": n, "matches": c} for n, c in referees.most_common()],
+            "official_scorers": scorers, "goals_differ": differ, "sanctions": sanctions,
             "method": __doc__.split("Notas de método:")[1].strip()}

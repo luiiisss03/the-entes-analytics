@@ -2,7 +2,9 @@ name: Actualizar datos y web
 
 on:
   schedule:
-    - cron: "17 * * * *"        # cada hora (minuto 17 para evitar los picos de GitHub)
+    # GitHub retrasa o se salta ejecuciones: se piden de más y el trabajo «turno» descarta las que sobran.
+    - cron: "17 5,9,13 * * 1-6"       # de lunes a sábado: una actualización al día (tres intentos)
+    - cron: "7,22,37,52 * * * 0"      # domingos: una por hora (cuatro intentos por hora)
   workflow_dispatch:
     inputs:
       force:
@@ -23,7 +25,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  turno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.due.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: due
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then python3 entes/schedule.py >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+
   update:
+    needs: turno
+    if: needs.turno.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     outputs:
@@ -58,6 +75,16 @@ jobs:
           if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.force }}" = "true" ]; then ARGS="--force"; fi
           if [ -z "$FFM_USER" ] || [ -z "$FFM_PASS" ]; then echo "::error::Faltan los secretos FFM_USER / FFM_PASS"; fi
           python -m entes.pipeline $ARGS || echo "::warning::La Federación no respondió; se conservan los últimos datos válidos"
+      - name: Validar antes de publicar
+        id: validate
+        run: |
+          if python -m entes.validate; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Los datos nuevos no pasan la validación: se descartan y la web conserva los últimos válidos"
+            git checkout -- data site
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Guardar caché cifrada
         if: always()
         env:
@@ -76,6 +103,9 @@ jobs:
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Avisar si la validación falló
+        if: steps.validate.outputs.ok == 'false'
+        run: exit 1
 
   deploy:
     needs: update

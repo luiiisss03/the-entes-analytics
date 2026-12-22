@@ -1,26 +1,30 @@
 # THE ENTES ANALYTICS
 
 Centro de inteligencia deportiva de **THE ENTES** (Fútbol 7 · Liga Senior Domingos Mañana · Grupo A · Fuenlabrada).
-Web estática + motor estadístico en Python, actualizada cada hora por GitHub Actions y publicada en GitHub Pages.
+Web estática + motor estadístico en Python, actualizada cada día (y cada hora los domingos) por GitHub Actions y publicada en GitHub Pages.
 No necesita ningún ordenador encendido.
+
+Documentación: [AUDIT.md](AUDIT.md) · [VALIDATION.md](VALIDATION.md) · [SECURITY.md](SECURITY.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ## Arquitectura
 
 ```
-GitHub Actions (cada hora, minuto 17)
+GitHub Actions (una vez al día; los domingos, una por hora)
+  ├─ entes/schedule.py  decide si toca: GitHub se salta ejecuciones, así que se piden de más y aquí se descartan las que sobran
   └─ python -m entes.pipeline
        1. ffm_web.py   inicia sesión en la Federación (Novanet, Fuenlabrada) con los secretos FFM_USER/FFM_PASS
                        y descarga jornadas, clasificación, actas, goleadores y sanciones (2 s entre peticiones,
                        solo lo que puede haber cambiado; el resto sale de la caché)
        2. players.py   estadísticas de jugadores y agregados por equipo a partir de las actas
        3. league.py    normaliza nombres, etiqueta partidos (disputado / administrativo / anulado / fijo / pendiente)
-       4. ¿cambió algo? (hash de los datos)  ── no ──> fin (≈40 s, sin commit)
+       4. ¿cambió algo? (hash de los datos)  ── no ──> fin (solo se anota la comprobación)
        5. backtest.py  validación walk-forward y selección de hiperparámetros
        6. model.py     Poisson-Gamma con contracción bayesiana · Elo de contraste
        7. simulate.py  60.000 temporadas (numpy, ≈4 s)
        8. analysis.py  forma, rachas, niveles, dificultad de calendario, rival, rivales directos, alertas
       10. JSON en site/data/ + históricos en data/history/
       11. players.py  datos de jugadores en site/data/players.json
+      12. reports.py  informe de cada partido, remontadas y enfrentamientos en site/data/reports.json
   └─ commit de los cambios + despliegue de site/ en GitHub Pages
 ```
 
@@ -40,14 +44,14 @@ Todo sale de https://fuenlabrada.ffmadrid.es/nfg/ con la sesión de la cuenta de
 
 | Dato | Página | Frecuencia |
 |---|---|---|
-| Resultados, fechas, horas, campos, equipos retirados | `NFG_CmpJornada` (una por jornada) | jornada en curso y siguientes: cada hora · cerradas: una vez al día |
+| Resultados, fechas, horas, campos, equipos retirados | `NFG_CmpJornada` (una por jornada) | jornada en curso y siguientes: en cada ejecución · cerradas: una vez al día |
 | Clasificación oficial tras cada jornada (sanciones de puntos incluidas) | `NFG_VisClasificacion` | igual |
-| Actas: alineaciones con dorsal, goles con minuto (y penalti), tarjetas, árbitro | `NFG_CmpPartido` | al publicarse; revisión cada 6 h durante una semana |
-| Goleadores oficiales | `NFG_CMP_Goleadores` | cada hora |
-| Sanciones a jugadores y a equipos (incomparecencias, partidos por perdidos…) | `NFG_ConsultaSanciones` | jornadas recientes: cada 3 h |
+| Actas: alineaciones con dorsal, goles con minuto (y penalti), tarjetas, árbitro | `NFG_CmpPartido` | al publicarse; las de las dos últimas jornadas se revisan en cada ejecución |
+| Goleadores oficiales | `NFG_CMP_Goleadores` | en cada ejecución |
+| Sanciones a jugadores y a equipos (incomparecencias, partidos por perdidos…) | `NFG_ConsultaSanciones` | jornadas recientes: en cada ejecución |
 | Temporadas 2023/24 – 2025/26 | mismas páginas | una vez al mes |
 
-Una actualización sin novedades hace unas 10 peticiones. Si la sesión caduca se vuelve a iniciar; si la Federación no
+Una actualización hace unas 45 peticiones (medido el 22/12/2026: 44 en 92 s). Si la sesión caduca se vuelve a iniciar; si la Federación no
 responde se usa la última copia y la web lo indica. Un marcador adjudicado cuyo acta no registra goles se trata como
 resultado administrativo: cuenta en la tabla pero no para estimar fuerzas.
 
@@ -60,11 +64,13 @@ petición del club, con muy pocas peticiones y espaciadas. Si la Federación lo 
 - Estimación por máxima verosimilitud penalizada (MAP): el prior parte de la fuerza de la temporada anterior (arrastre) y contrae hacia la media (controla la incertidumbre de muestras pequeñas). Ponderación temporal exponencial para el rendimiento reciente.
 - Distribución Poisson-Gamma (sobredispersión: goleadas típicas del F7 amateur) y factor de empate (Poisson sobreestimaba los empates).
 - Solo se estiman fuerzas con resultados deportivos; los administrativos cuentan en la tabla pero no en el modelo.
-- Probabilidad de incomparecencia por equipo (Beta-binomial con el historial reciente).
+- Probabilidad de incomparecencia por equipo (Beta-binomial con el historial reciente). Quien no se presenta pierde 0-3 y sufre un descuento de 3 puntos, como en las resoluciones de la Federación.
 - Simulación: 60.000 temporadas; en cada una se muestrean también los parámetros (incertidumbre), se juegan todos los partidos pendientes, se aplican los 3-0 ante el equipo retirado y los desempates configurados (mini-liga de enfrentamiento directo incluida).
-- **Validación** walk-forward (cada jornada se predice solo con datos anteriores) sobre 433 partidos de 2024/25, 2025/26 y 2026/27:
-  RPS Poisson 0,150 · Elo 0,152 · base ingenua 0,249 · acierto 1X2 73 %. Se elige automáticamente entre 72 configuraciones.
-- El simulador del navegador (`site/js/simcore.js`) replica el de Python; ambos se han contrastado con el cálculo analítico partido a partido.
+- **Validación** walk-forward por fecha y **anidada por temporadas** (los parámetros nunca se eligen con los partidos con que se evalúan):
+  RPS independiente Poisson 0,1426 · Elo 0,1473 · referencia ingenua 0,2498 (213 partidos de 2025/26 y 2026/27).
+  Detalle, contraste de factores y calibración en [VALIDATION.md](VALIDATION.md).
+- El simulador del navegador (`site/js/simcore.js`) replica el de Python: una prueba automática compara ambas distribuciones.
+- Lo que la web llama «goles proyectados» es la expectativa del modelo a partir de resultados. **No es un xG**: no hay datos de tiros.
 - Cada pronóstico se guarda antes del partido y se puntúa al conocer el resultado (`data/history/match_predictions.json`).
 
 ## Puesta en marcha (una sola vez)
@@ -103,7 +109,8 @@ Si la fuente no responde se conserva y se muestra la última copia válida (indi
 
 - Decisión del club: todos los datos (también los de jugadores: goles, tarjetas, sanciones) se publican en abierto
   en la web, porque todo el equipo tiene acceso a ellos en la Federación. La web pide a los buscadores que no la
-  indexen (`robots.txt` y `noindex`), pero cualquiera con el enlace puede verla.
+  indexen (`robots.txt` y `noindex`), pero cualquiera con el enlace puede verla. **Eso no es protección**:
+  ver las alternativas reales en [SECURITY.md](SECURITY.md).
 - La caché de páginas de la intranet no está en git; en GitHub Actions se guarda cifrada con el secreto `FFM_PASS`.
 - Credenciales solo en secretos o variables de entorno; el código nunca las escribe ni las muestra.
 
@@ -111,5 +118,6 @@ Si la fuente no responde se conserva y se muestra la última copia válida (indi
 
 - Las actas de esta liga no registran suplentes ni cambios: «partidos jugados» = aparecer en el acta, sin minutos.
 - La Federación no publica si una sanción ya se ha cumplido: los partidos pendientes son una estimación.
-- Reglamento de desempates no confirmado (indicado en la web).
+- Reglamento de desempates no localizado. El enfrentamiento directo está verificado con 94 empates oficiales; el resto del orden es provisional (indicado en la web).
+- GitHub no garantiza los cron: la actualización «horaria» puede retrasarse horas (ver [ROADMAP.md](ROADMAP.md)).
 - El acceso desde los servidores de GitHub a la Federación se comprueba en la primera ejecución.
