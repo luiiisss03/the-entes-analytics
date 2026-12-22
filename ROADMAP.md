@@ -5,6 +5,7 @@
 - La contraseña de la Federación no se cambia.
 
 ## Para el final
+- **Comprobar la suscripción al calendario** en un iPhone y en Google Calendar cuando la 4.0 esté publicada: en local no se puede.
 - **Comprobar el horario en el primer domingo.** Si GitHub se salta demasiadas ejecuciones, añadir un disparador externo gratuito que llame a `workflow_dispatch`, con un token limitado a Actions de este repositorio.
 
 ## Siguiente

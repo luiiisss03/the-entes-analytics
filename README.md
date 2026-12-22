@@ -41,15 +41,18 @@ GitHub Actions (una vez al día; los domingos, una por hora)
 
 ## Pantallas
 
-Cinco secciones; cada pestaña contesta a una sola pregunta. Las direcciones de versiones anteriores se traducen en `TE.route` (`site/js/app.js`).
+Cuatro secciones. Las direcciones de versiones anteriores se traducen en `TE.route` (`site/js/app.js`).
 
 | Sección | Pestañas | Código (`site/js/views/`) |
 |---|---|---|
-| Inicio `#/` | próximo partido y clasificación; de aquí cuelgan goleadores, rachas y sanciones de la liga (`#/liga/…`) | `home.js`, `league.js`, `players.js` |
-| Partidos `#/partidos` | próximos, jugados, toda la liga; cada partido (`#/partido/…`) es previa antes de jugar e informe después | `fixtures.js`, `match.js` |
-| Nosotros `#/nosotros` | plantilla, rachas, cómo somos, goles | `teams.js`, `players.js` |
-| Rivales `#/rivales` | escudos; de cada uno, cómo juega, jugadores, contra nosotros, comparar, goles y partidos | `teams.js` |
-| Predicción `#/prediccion` | opciones, qué falta, el plan, partidos clave, la liga, evolución, simulador | `forecast.js`, `sim.js` |
+| Inicio `#/` | próximo partido, clasificación, opciones y los cuatro partidos siguientes | `home.js` |
+| Partidos `#/partidos` | por jugar, jugados; cada partido (`#/partido/…`) es previa antes de jugar e informe después | `fixtures.js`, `match.js` |
+| Liga `#/liga` | equipos, goleadores, jornadas, sanciones | `league.js`, `players.js` |
+| — un equipo `#/equipo/…` | resumen (con comparación), plantilla, partidos, goles. THE ENTES, igual que los demás | `teams.js` |
+| — un jugador `#/jugadores/…` | una sola pantalla | `players.js` |
+| Predicción `#/prediccion` | opciones, objetivo, claves, liga, simulador | `forecast.js`, `sim.js` |
+
+El calendario para suscribirse (`site/data/the-entes.ics`) lo escribe `entes/feed.py` en cada actualización.
 
 Los objetivos (campeones, top 3 y top 5) están en `GOALS` (`entes/simulate.py`) y en `TE.GOALS` (`site/js/core.js`).
 

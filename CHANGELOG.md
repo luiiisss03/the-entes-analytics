@@ -1,5 +1,27 @@
 # Cambios
 
+## 4.0.0 (sin publicar)
+
+### Estructura
+- Cuatro secciones: Inicio, Partidos, Liga y Predicción. «Nosotros» y «Rivales» desaparecen: THE ENTES es un equipo más dentro de Liga, con la misma ficha que los otros.
+- La ficha de un equipo son cuatro pestañas: resumen, plantilla, partidos y goles. En el resumen se compara con cualquier otro.
+- La previa, el informe y la ficha de un jugador caben cada uno en una pantalla, sin pestañas.
+- Predicción pasa de siete pestañas a cinco: la evolución va con las opciones, y el plan con lo que falta.
+- Los enlaces de las versiones anteriores llevan a su sitio de ahora.
+
+### Diseño
+- Todo más compacto: letra base de 14 px, filas de 28 a 36 px, botones de 32 a 34 px y barra inferior de 50 px.
+- Tablas y listas con columnas fijas. La fila de THE ENTES solo cambia de fondo, no de márgenes.
+- En el ordenador, dos columnas.
+- Se puede tocar la fila entera, y al volver se recupera la altura en la que se estaba.
+
+### Nuevo
+- Calendario al que suscribirse (`site/data/the-entes.ics`): los cambios de hora o de campo llegan solos.
+- Aviso en Inicio cuando la Federación cambia el horario de un partido nuestro.
+- Puntos a la misma jornada en otras temporadas. Si al sumar toda la temporada no salen los puntos oficiales, no se da.
+- En la clasificación, quién sube y quién baja respecto a la jornada anterior.
+- Se dice de qué jornadas no publica jugadores la Federación.
+
 ## 3.0.0 (publicada el 22/12/2026)
 
 ### Estructura nueva
