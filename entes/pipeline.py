@@ -17,7 +17,7 @@ import time
 import numpy as np
 
 from . import analysis as A
-from . import backtest, ffm_web, league, model, players, simulate
+from . import backtest, ffm_web, league, model, players, reports, simulate
 from .common import (DATA, HISTORY, RAW, SITE_DATA, Log, load_config, now, read_json, sha, short_name,
                      write_json)
 
@@ -133,9 +133,9 @@ def main(argv=None):
 
     data_hash = sha({"m": season["matches"], "s": season["standings"], "c": season["club_sanctions"],
                      "a": cur_raw["actas"], "p": cur_raw["sanctions"], "g": cur_raw["scorers"],
-                     "h": [[(m["id"], m["hg"], m["ag"]) for m in x["matches"]] for x in past], "cfg": cfg, "v": 4})
+                     "h": [[(m["id"], m["hg"], m["ag"]) for m in x["matches"]] for x in past], "cfg": cfg, "v": 5})
     changed = data_hash != state.get("data_hash")
-    if not changed and not args.force and (SITE_DATA / "predictions.json").exists():
+    if not changed and not args.force and (SITE_DATA / "reports.json").exists():
         log.event("sin_cambios", "Sin cambios en las fuentes")
         _write_status(cfg, log, changed=False, requests=req, t0=t0)
         return 0
@@ -189,6 +189,7 @@ def main(argv=None):
     analysis["actas_count"] = len(events)
     pdata = players.build_private(season, events, cur_raw, names, focus)
     write_json(SITE_DATA / "players.json", pdata, compact=True)
+    write_json(SITE_DATA / "reports.json", reports.build(season, seasons, events, pdata, teams, focus), compact=True)
     (SITE_DATA / "private.json").unlink(missing_ok=True)
 
     # ---------------------------------------------------------------- 5. históricos
@@ -509,14 +510,7 @@ def _write_status(cfg, log: Log, changed: bool, requests: int, t0, fatal=False):
     write_json(HISTORY / "changes.json", chg)
     st = read_json(SITE_DATA / "status.json", {})
     t = now()
-    last_check = st.get("checked_at")
-    # sin cambios: solo se reescribe el estado cada 6 h para no generar commits horarios vacíos
-    if not changed and not fatal and not log.errors and last_check:
-        try:
-            if (t - dt.datetime.fromisoformat(last_check)).total_seconds() < 6 * 3600:
-                return
-        except ValueError:
-            pass
+    # se anota cada comprobación, aunque no haya cambios: entes/schedule.py decide con ella si toca la siguiente
     st.update({
         "checked_at": t.isoformat(),
         "updated_at": read_json(STATE, {}).get("updated_at"),
@@ -524,7 +518,7 @@ def _write_status(cfg, log: Log, changed: bool, requests: int, t0, fatal=False):
         "last_run": {"changed": changed, "requests": requests, "seconds": round(time.time() - t0, 1),
                      "errors": len(log.errors)},
         "sources": [{"name": "Federación de Fútbol de Madrid · Fuenlabrada (Novanet)", "url": cfg["ffm"]["base_url"],
-                     "mode": "automático cada hora con sesión de la cuenta del club (credenciales en secretos)",
+                     "mode": "automático cada día, y cada hora los domingos, con sesión de la cuenta del club (credenciales en secretos)",
                      "fetched": {k: v.get("fetched") for k, v in read_json(ffm_web.FFM_RAW / "_meta.json", {}).items()
                                  if k.startswith(tuple(ffm_web.season_keys(cfg["ffm"]["seasons"][0]) + x for x in ("jornada", "goleadores")))}}],
         "errors": errs[-30:], "changes": chg[-60:],

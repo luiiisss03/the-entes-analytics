@@ -13,7 +13,7 @@ from pathlib import Path
 from .common import SITE_DATA
 
 REQUIRED = ("league.json", "model.json", "predictions.json", "analysis.json", "history.json",
-            "players.json", "status.json")
+            "players.json", "reports.json", "status.json")
 
 
 def _load(d: Path, name: str, errors: list):
@@ -80,6 +80,15 @@ def check(d: Path = SITE_DATA) -> list[str]:
             errors.append("model.json: dimensiones de parámetros incoherentes")
         if lg and set(sp.get("teams", [])) - {t["name"] for t in lg.get("teams", [])}:
             errors.append("model.json: equipos que no están en la liga")
+    rp, pl = J["reports.json"], J["players.json"]
+    if rp and pl and lg:
+        ids = {p["id"] for p in pl.get("players", [])}
+        known = {m["id"] for m in lg.get("matches", [])}
+        for mid, r in rp.get("matches", {}).items():
+            if mid not in known:
+                errors.append(f"informes: partido desconocido {mid}")
+            if any(x[2] not in ids for x in r["goals"] + r["cards"]) or any(x[0] not in ids for s in r["squads"] for x in s):
+                errors.append(f"informes: jugador desconocido en {mid}")
     return errors
 
 

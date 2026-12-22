@@ -2,7 +2,9 @@ name: Actualizar datos y web
 
 on:
   schedule:
-    - cron: "17 * * * *"        # cada hora (minuto 17 para evitar los picos de GitHub)
+    # GitHub retrasa o se salta ejecuciones: se piden de más y el trabajo «turno» descarta las que sobran.
+    - cron: "17 5,9,13 * * 1-6"       # de lunes a sábado: una actualización al día (tres intentos)
+    - cron: "7,22,37,52 * * * 0"      # domingos: una por hora (cuatro intentos por hora)
   workflow_dispatch:
     inputs:
       force:
@@ -23,7 +25,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  turno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.due.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: due
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then python3 entes/schedule.py >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+
   update:
+    needs: turno
+    if: needs.turno.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     outputs:

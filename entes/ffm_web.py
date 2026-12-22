@@ -382,8 +382,8 @@ def collect_season(c: FFMClient, sc: dict, n_rounds: int, current: bool, last_kn
     last_played = 0
     for r in range(1, n_rounds + 1):
         if current:
-            # cerradas: una vez al día · en juego (última-1 a última+2): cada hora · futuras: cada 6 h
-            age = 24.0 if r < last_known_round - 1 else 0.0 if r <= last_known_round + 2 else 6.0
+            # cerradas: una vez al día (20 h: si fueran 24, un robot diario se la saltaría) · en juego: siempre · futuras: cada 6 h
+            age = 20.0 if r < last_known_round - 1 else 0.0 if r <= last_known_round + 2 else 6.0
         else:
             age = history_days * 24
         html = c.get(f"{pre}jornada_{r:02d}", f"NFG_CmpJornada?{_q(sc)}&CodJornada={r}&cod_agrupacion=&Sch_Tipo_Juego=",
@@ -416,7 +416,7 @@ def collect_season(c: FFMClient, sc: dict, n_rounds: int, current: bool, last_kn
             for m in ms:
                 if not m["acta_id"] or m["hg"] is None:
                     continue
-                age = 24 * 365.0 if r < last_played - 1 else 6.0  # nuevas: al momento; recientes: cada 6 h
+                age = 24 * 365.0 if r < last_played - 1 else 0.9  # nuevas: al momento; recientes: en cada comprobación
                 html = c.get(f"acta_{m['acta_id']}", f"NFG_CmpPartido?cod_primaria=1000128&CodActa={m['acta_id']}"
                              f"&cod_acta={m['acta_id']}", max_age_h=age, check=lambda h: "Ficha de Partido" in h)
                 if html:
@@ -425,7 +425,7 @@ def collect_season(c: FFMClient, sc: dict, n_rounds: int, current: bool, last_kn
                     out["actas"][str(m["acta_id"])] = a
     # sanciones por jornada (formulario de consulta, solo lectura)
     for r in range(1, last_played + 1):
-        age = 24.0 if r < last_played - 1 else 3.0
+        age = 20.0 if r < last_played - 1 else 0.9
         html = c.get(f"{pre}sanciones_{r:02d}", "NFG_ConsultaSanciones", max_age_h=age,
                      data={"cod_primaria": "1001220", "buscar": "1", "Sch_Cod_Temporada": str(sc["temporada"]),
                            "Sch_Competicion": str(sc["competition"]), "Sch_Grupo": str(sc["group"]),
