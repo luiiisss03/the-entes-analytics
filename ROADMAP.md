@@ -1,9 +1,12 @@
 # Hoja de ruta
 
-## Necesita tu decisión
-1. **Privacidad** (`SECURITY.md`). Recomendación: Cloudflare Pages + Access y repositorio privado. Implica cambiar el alojamiento.
-2. **Actualización realmente horaria.** Un disparador externo gratuito que llame a `workflow_dispatch`. Hay que crear un token de GitHub con permiso solo de Actions sobre este repositorio.
-3. **Desplegar la 2.0.** Fusionar `mejora/entes-2.0` en main. La primera ejecución recalcula el modelo y rehace las reconstrucciones.
+## Decidido (22/12/2026)
+- La web y el repositorio siguen siendo públicos.
+- La contraseña de la Federación no se cambia.
+
+## Para el final
+- **Actualización realmente horaria.** Un disparador externo gratuito que llame a `workflow_dispatch`, con un token de GitHub limitado a Actions de este repositorio.
+- **Desplegar la 2.0.** Fusionar `mejora/entes-2.0` en main. La primera ejecución recalcula el modelo y rehace las reconstrucciones.
 
 ## Siguiente (fase 4: experiencia)
 - Rediseño por tareas:

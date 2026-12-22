@@ -24,7 +24,7 @@ Estado: ✅ corregido en esta rama · ⏸ requiere autorización · 📝 documen
 
 | # | Hallazgo | Evidencia | Impacto | Solución | Estado |
 |---|---|---|---|---|---|
-| P0-1 | **La web y todos sus datos son públicos.** `players.json` (219 jugadores de los 15 equipos: nombre, dorsal, goles, tarjetas, sanciones) se sirve sin autenticación. El repositorio también es público, con los JSON en el historial desde `e9b6797`. | `curl …/data/players.json` → 200. `noindex` y `robots.txt` no protegen: solo piden a los buscadores que no indexen. | Datos personales de terceros (otros equipos) accesibles a cualquiera con la URL. | Alternativas reales en `SECURITY.md`. No se ha cambiado el alojamiento ni reescrito el historial. | ⏸ |
+| P0-1 | **La web y todos sus datos son públicos.** `players.json` (219 jugadores de los 15 equipos: nombre, dorsal, goles, tarjetas, sanciones) se sirve sin autenticación. El repositorio también es público, con los JSON en el historial desde `e9b6797`. | `curl …/data/players.json` → 200. `noindex` y `robots.txt` no protegen: solo piden a los buscadores que no indexen. | Datos personales de terceros (otros equipos) accesibles a cualquiera con la URL. | Alternativas reales en `SECURITY.md`. **Decisión del equipo (22/12/2026): se mantiene pública.** | Riesgo aceptado |
 
 ### P1
 
@@ -36,7 +36,7 @@ Estado: ✅ corregido en esta rama · ⏸ requiere autorización · 📝 documen
 | P1-4 | **Incomparecencias mal simuladas.** No se aplicaba el descuento de 3 puntos. La doble incomparecencia se repartía al 50 %. Python y JS diferían (Python: excluyentes; JS: secuenciales). | Resoluciones de la Federación: «Pérdida del partido (3-0) y descuento de tres puntos… por incomparecencia» (4 casos esta temporada). | Puntos proyectados sobrestimados para equipos con riesgo de no presentarse. | Faltas independientes, 0-3 y −3 puntos, doble incomparecencia sin puntos y con −3 para ambos. Igual en `simulate.py`, `simcore.js` y `model.match_forecast`. | ✅ |
 | P1-5 | **Semilla no reproducible.** `match_forecast` usaba `hash((home, away))`, que cambia en cada proceso (PYTHONHASHSEED). | `model.py` | Las mismas entradas daban probabilidades distintas en cada ejecución. | `zlib.crc32`. Prueba en 3 procesos con distinta PYTHONHASHSEED. | ✅ |
 | P1-6 | **Sin validación previa a publicar.** El flujo hacía commit y desplegaba lo que hubiera en `site/data`. Además, `write_json` escribía directamente: un fallo podía dejar un JSON a medias. | `update.yml`, `common.write_json` | Publicación parcial o incoherente. | `entes/validate.py` (clasificación, marcadores, probabilidades, dimensiones). Si falla, el flujo descarta los datos nuevos, no publica y termina en rojo. La web muestra los últimos válidos con su fecha. Escritura atómica (`os.replace`). | ✅ |
-| P1-7 | **La automatización no es horaria.** El cron `17 * * * *` solo se ejecutó 2 veces en ~13 h. | `gh run list` | Datos con horas de retraso tras cada jornada. | GitHub no garantiza los cron. Alternativa: un disparador externo gratuito que llame a `workflow_dispatch`, con un token de permisos mínimos. Requiere crear un token. | ⏸ |
+| P1-7 | **La automatización no es horaria.** El cron `17 * * * *` solo se ejecutó 2 veces en ~13 h. | `gh run list` | Datos con horas de retraso tras cada jornada. | GitHub no garantiza los cron. Alternativa: un disparador externo gratuito que llame a `workflow_dispatch`, con un token de permisos mínimos. Requiere crear un token. El equipo lo deja para el final. | ⏸ |
 
 ### P2
 

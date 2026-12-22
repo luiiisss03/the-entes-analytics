@@ -24,15 +24,11 @@ Esa contraseña es la de la Federación, no la de la web: hoy la web no pide nin
 | **D. Cifrado en el navegador** con una clave del equipo (era el diseño anterior) | Parcial: los datos cifrados son públicos pero ilegibles sin la clave | 0 € | Hay que compartir una clave. Si se filtra, no se puede revocar a una sola persona. |
 | **E. Mantener la situación actual** | No | 0 € | Aceptación explícita del riesgo. |
 
-**Recomendación:** A. Es la única opción gratuita que da privacidad real y control por persona: se añade o se quita un correo y listo.
-
-**Requiere tu autorización** (no se ha hecho nada de esto):
-1. cambiar el alojamiento;
-2. poner el repositorio en privado;
-3. reescribir el historial de Git para borrar los `players.json` publicados (es irreversible y afecta a quien tenga copias).
+**Decisión del equipo (22/12/2026): opción E, la web y el repositorio siguen siendo públicos.** Las demás
+alternativas quedan documentadas por si algún día se quiere cambiar.
 
 ## Otras medidas
 
-- Cambia la contraseña de la Federación, porque se compartió en un chat. Actualiza después el secreto `FFM_PASS` en GitHub (Settings → Secrets and variables → Actions).
+- La contraseña de la Federación se mantiene por decisión del equipo (22/12/2026). Solo está en el secreto `FFM_PASS` de GitHub, nunca en el código.
 - Los nombres de la Federación se pintan como texto: tooltips sin `innerHTML` y `esc()` en todas las plantillas.
 - Revisar el aviso legal de la Federación sobre la reutilización de sus datos antes de difundir la web fuera del equipo.
