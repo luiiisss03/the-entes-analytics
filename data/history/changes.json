@@ -968,5 +968,20 @@
   "at": "2026-12-22T14:21:23+01:00",
   "kind": "simulacion",
   "msg": "60000 simulaciones · P(título) THE ENTES: 0.030"
+ },
+ {
+  "at": "2026-12-22T14:42:12+01:00",
+  "kind": "ffm",
+  "msg": "Sesión iniciada en la Federación"
+ },
+ {
+  "at": "2026-12-22T14:44:30+01:00",
+  "kind": "modelo",
+  "msg": "Evaluación independiente (anidada): Poisson RPS 0.1426 · Elo 0.1473 · combinado 0.1422 · base 0.2498 (n=213)"
+ },
+ {
+  "at": "2026-12-22T14:44:33+01:00",
+  "kind": "simulacion",
+  "msg": "60000 simulaciones · P(título) THE ENTES: 0.030"
  }
 ]
