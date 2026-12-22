@@ -1,6 +1,6 @@
 # Cambios
 
-## 4.0.0 (sin publicar)
+## 4.0.0 (publicada el 22/12/2026)
 
 ### Estructura
 - Cuatro secciones: Inicio, Partidos, Liga y Predicción. «Nosotros» y «Rivales» desaparecen: THE ENTES es un equipo más dentro de Liga, con la misma ficha que los otros.
