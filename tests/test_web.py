@@ -30,6 +30,13 @@ def test_external_text_is_escaped():
 
 
 @node
+def test_page_starts():
+    out = subprocess.run(["node", str(ROOT / "tests" / "start_check.js")], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    r = json.loads(out.stdout)
+    assert r["scripts"] > 10 and r["errors"] == []
+
+
+@node
 def test_exact_points_match_every_possible_outcome():
     out = subprocess.run(["node", str(ROOT / "tests" / "exact_check.js")], capture_output=True, text=True, encoding="utf-8", timeout=120)
     r = json.loads(out.stdout)

@@ -37,7 +37,7 @@
     el.innerHTML = `<i></i><span>${TE.offline ? '<b>Sin conexión</b>' : `<span class="lbl">${stale ? 'Datos sin actualizar desde el' : 'Actualizado el'} </span>`}${TE.dateTime(seen)}</span>`;
     el.setAttribute('data-tip', `Último cambio en los datos: ${TE.dateTime(upd)}<br>Última comprobación: ${TE.dateTime(seen)}`);
     $('#comp').textContent = `Temporada ${D.league.meta.season}`;
-    $('#foot').innerHTML = `<p>Datos: Federación de Fútbol de Madrid, delegación de Fuenlabrada.</p><p>${TE.src('off')} lo publica la Federación. ${TE.src('calc')} sale de resultados y actas. ${TE.src('pred')} es una estimación.</p>`;
+    $('#foot').innerHTML = `<p>Datos: Federación de Fútbol de Madrid, delegación de Fuenlabrada.</p><p>${TE.src('off')} lo publica la Federación. ${TE.src('calc')} sale de resultados y actas. ${TE.src('pred')} es una estimación.</p>${TE.teams().some(TE.drawn) ? `<p>La Federación no publica los escudos. ${new Intl.ListFormat('es').format(TE.teams().filter(t => TE.crest(t) && !TE.drawn(t)).map(t => TE.esc(TE.short(t))))} llevan el suyo; los demás son dibujos nuestros, no los oficiales.</p>` : ''}`;
   }
 
   $('#theme').addEventListener('click', () => {

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+<!-- Ilustración propia de THE ENTES, no es el escudo oficial del club. Un barril con un balón. -->
+<defs><clipPath id="c"><path id="s" d="M50 4a46 46 0 1 1 0 92 46 46 0 0 1 0-92z" transform="translate(50 50) scale(0.89) translate(-50 -50)"/></clipPath></defs>
+<path d="M50 4a46 46 0 1 1 0 92 46 46 0 0 1 0-92z" fill="#d9a441" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+<g clip-path="url(#c)"><path d="M0 0h100v100H0z" fill="#3a2214"/>
+<path d="M31 17h38c9 20 9 46 0 66H31c-9-20-9-46 0-66z" fill="#b46a2d"/><path d="M42 17h16v66H42z" fill="#c87c3a"/><g fill="#2a1509"><path d="M28.5 25h43l1.5 7H27zM27 68h46l-1.5 7h-43z"/></g>
+<circle cx="50" cy="50" r="14.5" fill="#fff" stroke="#2a1509" stroke-width="2.5"/><path d="M50.0 43.0L53.3 45.4L56.7 47.8L55.4 51.7L54.1 55.7L50.0 55.7L45.9 55.7L44.6 51.7L43.3 47.8L46.7 45.4z" fill="#17181b"/><g stroke="#17181b" stroke-width="2.5"><path d="M50 43v-7M56.7 47.800l6.5-2M54 55.700l4 5.500M46 55.700l-4 5.500M43.3 47.800l-6.5-2"/></g>
+</g></svg>

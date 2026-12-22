@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+<!-- Ilustración propia de THE ENTES, no es el escudo oficial del club. Una mata que brota. -->
+<defs><clipPath id="c"><path id="s" d="M8 9h84v38c0 26-18 41-42 50C26 88 8 73 8 47z" transform="translate(50 50) scale(0.89) translate(-50 -50)"/></clipPath></defs>
+<path d="M8 9h84v38c0 26-18 41-42 50C26 88 8 73 8 47z" fill="#f3d24b" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+<g clip-path="url(#c)"><path d="M0 0h100v100H0z" fill="#17502f"/>
+<path d="M50 78V48" stroke="#f3d24b" stroke-width="5" stroke-linecap="round"/>
+<g fill="#7ec850"><path d="M50 62C36 48 36 30 50 15c14 15 14 33 0 47z" transform="rotate(-58 50 66)"/><path d="M50 62C36 48 36 30 50 15c14 15 14 33 0 47z" transform="rotate(58 50 66)"/></g><path d="M50 62C36 48 36 30 50 15c14 15 14 33 0 47z" fill="#a8e06c"/>
+<g fill="none" stroke="#17502f" stroke-width="2.5" stroke-linecap="round"><path d="M50 27v30"/><path d="M50 27v30" transform="rotate(-58 50 66)"/><path d="M50 27v30" transform="rotate(58 50 66)"/></g>
+<path d="M22 84c8-10 48-10 56 0v20H22z" fill="#f3d24b"/>
+</g></svg>

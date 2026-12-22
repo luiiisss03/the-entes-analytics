@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+<!-- Ilustración propia de THE ENTES, no es el escudo oficial del club. El cisne de los patines de pedales. -->
+<defs><clipPath id="c"><path id="s" d="M10 8c9 4 17 4 24 0 5 4 11 5 16 5s11-1 16-5c7 4 15 4 24 0v40c0 26-16 40-40 49C26 88 10 74 10 48z" transform="translate(50 50) scale(0.89) translate(-50 -50)"/></clipPath></defs>
+<path d="M10 8c9 4 17 4 24 0 5 4 11 5 16 5s11-1 16-5c7 4 15 4 24 0v40c0 26-16 40-40 49C26 88 10 74 10 48z" fill="#7ed3f3" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+<g clip-path="url(#c)"><path d="M0 0h100v100H0z" fill="#123a66"/>
+<path d="M42 66C28 52 49 45 45 31c-2-8-13-9-16-1" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round"/><circle cx="32" cy="29" r="6.5" fill="#fff"/>
+<path d="m28 26-13 7 13 3z" fill="#ff8a1e"/><circle cx="32" cy="28" r="1.8" fill="#123a66"/>
+<path d="M33 60c3-12 17-15 29-13 9 1 16-3 20-10 3 19-4 37-20 37H46c-9 0-14-6-13-14z" fill="#fff"/><path d="M48 60c8 5 19 3 26-7" fill="none" stroke="#7ed3f3" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M0 71c8-5 12-5 20 0s12 5 20 0 12-5 20 0 12 5 20 0 12-5 20 0v32H0z" fill="#7ed3f3"/><path d="M0 82c8-5 12-5 20 0s12 5 20 0 12-5 20 0 12 5 20 0 12-5 20 0v22H0z" fill="#3da5d1"/>
+</g></svg>

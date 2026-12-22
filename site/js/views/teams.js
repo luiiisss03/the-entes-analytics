@@ -12,7 +12,7 @@
     tab = TABS.some(([k]) => k === sub) ? sub : '';
     const r = TE.row(t), us = t === TE.FOCUS, base = `#/equipos/${TE.slug(t)}`;
     return `<header class="team-h">${TE.badge(t, 'xl')}<div class="grow"><h1>${esc(TE.short(t))}</h1>
-        <p class="lede">${ord(r.pos)} con ${r.points} puntos · ${TE.plural(r.won, 'ganado', 'ganados')}, ${TE.plural(r.drawn, 'empatado', 'empatados')}, ${TE.plural(r.lost, 'perdido', 'perdidos')}${r.sanction ? ` · ${TE.sign(r.sanction)} por sanción` : ''}</p></div>
+        <p class="lede">${ord(r.pos)} con ${r.points} puntos · ${TE.plural(r.won, 'ganado', 'ganados')}, ${TE.plural(r.drawn, 'empatado', 'empatados')}, ${TE.plural(r.lost, 'perdido', 'perdidos')}${r.sanction ? ` · ${TE.sign(r.sanction)} por sanción` : ''}</p>${TE.drawn(t) ? '<p class="note">Escudo dibujado por nosotros, no es el oficial.</p>' : ''}</div>
         ${TE.pickBtn('tpick', 'Equipo', '<span>Cambiar de equipo</span>', 'swap')}</header>
       <nav class="subnav" aria-label="Secciones de ${esc(TE.short(t))}">${TABS.map(([k, l]) => `<a href="${base}${k ? '/' + k : ''}" ${k === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
       ${{ '': summary, plantilla: squad, goles: goals, partidos: matches, comparar: compare }[tab](t, us)}`;

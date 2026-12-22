@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+<!-- Ilustración propia de THE ENTES, no es el escudo oficial del club. Una muralla con dos torres. -->
+<defs><clipPath id="c"><path id="s" d="M8 9h84v38c0 26-18 41-42 50C26 88 8 73 8 47z" transform="translate(50 50) scale(0.89) translate(-50 -50)"/></clipPath></defs>
+<path d="M8 9h84v38c0 26-18 41-42 50C26 88 8 73 8 47z" fill="#e9c25c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+<g clip-path="url(#c)"><path d="M0 0h100v100H0z" fill="#7a1433"/>
+<path d="M50 0h50v100H50z" fill="#68102b"/>
+<g fill="#f6e6c3"><path d="M21 25h6v6h5v-6h6v6h5v-6h0v52H21zM57 25h6v6h5v-6h6v6h5v46H57zM43 40h4v5h6v-5h4v37H43z"/><path d="M38 25h5v8h-5zM74 25h5v8h-5z"/></g>
+<path d="M44 77V63a6 6 0 0 1 12 0v14z" fill="#7a1433"/><g fill="#7a1433"><path d="M29.5 44a2.5 2.5 0 0 1 5 0v8h-5zM65.5 44a2.5 2.5 0 0 1 5 0v8h-5z"/></g>
+</g></svg>

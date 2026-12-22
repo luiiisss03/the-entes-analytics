@@ -2,11 +2,11 @@
 (function () {
   const TE = window.TE, { esc } = TE;
   const W = 1080, H = 1350, SANS = '"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif';
-  const crest = () => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'assets/escudo-512.png'; });
+  const crest = t => new Promise(ok => { const src = TE.crest(t); if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 
   TE.poster = async function (m) {
     const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H;
-    const img = await crest(), us = TE.isUs(m) && TE.side(m, TE.FOCUS), teams = [m.home, m.away];
+    const teams = [m.home, m.away], imgs = await Promise.all(teams.map(crest)), us = TE.isUs(m) && TE.side(m, TE.FOCUS);
     /* Escribe en una línea, reduciendo la letra hasta que quepa. */
     const put = (t, x, y, size, { w = W - 120, weight = 700, color = '#fff', align = 'center' } = {}) => {
       g.textAlign = align; g.fillStyle = color; do { g.font = `${weight} ${size}px ${SANS}`; size -= 2; } while (g.measureText(t).width > w && size > 18); g.fillText(t, x, y);
@@ -17,8 +17,8 @@
     put(`Jornada ${m.round}`, W / 2, 104, 44, { weight: 800 }); put(TE.date(m.date, true), W / 2, 156, 34, { weight: 500, color: '#c9cbcd' });
 
     teams.forEach((t, i) => {
-      const x = i ? 820 : 260, y = 230, own = t === TE.FOCUS;
-      if (own) { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - 95, y, 190, 206, 44); g.fill(); const k = Math.min(160 / img.width, 176 / img.height); g.drawImage(img, x - img.width * k / 2, y + 103 - img.height * k / 2, img.width * k, img.height * k); } else {
+      const x = i ? 820 : 260, y = 230, own = t === TE.FOCUS, img = imgs[i];
+      if (own && img) { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - 95, y, 190, 206, 44); g.fill(); const k = Math.min(160 / img.width, 176 / img.height); g.drawImage(img, x - img.width * k / 2, y + 103 - img.height * k / 2, img.width * k, img.height * k); } else if (img) g.drawImage(img, x - 106, y - 3, 212, 212); else {
         g.save(); g.translate(x - 95, y - 14); g.scale(4.75, 4.75); g.fillStyle = '#4f6f96'; g.fill(new Path2D('M3 4h34v20c0 9-8 14-17 18C11 38 3 33 3 24z')); g.restore(); put(TE.code(t), x, y + 112, 60, { weight: 800, w: 140 });
       }
       put(TE.short(t), x, 506, 44, { weight: 800, w: 440, color: own ? '#f0b92d' : '#fff' });
@@ -35,7 +35,7 @@
         if (xs.length > show.length) put(`y ${xs.length - show.length} más`, x, 980 + show.length * 42, 31, { weight: 500, w: 450, align, color: '#c9cbcd' });
       });
     }
-    put(`THE ENTES · Temporada ${TE.D.league.meta.season}`, W / 2, H - 42, 28, { weight: 600, color: '#c9cbcd' });
+    put(`THE ENTES · Temporada ${TE.D.league.meta.season}${teams.some((t, i) => imgs[i] && TE.drawn(t)) ? ' · Escudo del rival no oficial' : ''}`, W / 2, H - 42, 28, { weight: 600, color: '#c9cbcd' });
     return c;
   };
 

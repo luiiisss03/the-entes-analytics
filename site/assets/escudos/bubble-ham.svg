@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+<!-- Ilustración propia de THE ENTES, no es el escudo oficial del club. Un jamón entre burbujas. -->
+<defs><clipPath id="c"><path id="s" d="M50 4a46 46 0 1 1 0 92 46 46 0 0 1 0-92z" transform="translate(50 50) scale(0.89) translate(-50 -50)"/></clipPath></defs>
+<path d="M50 4a46 46 0 1 1 0 92 46 46 0 0 1 0-92z" fill="#f8b7c6" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+<g clip-path="url(#c)"><path d="M0 0h100v100H0z" fill="#8c1f3f"/>
+<g fill="none" stroke="#f8b7c6" stroke-width="3"><circle cx="24" cy="30" r="7"/><circle cx="38" cy="19" r="4.5"/><circle cx="76" cy="72" r="6"/><circle cx="63" cy="83" r="4"/></g>
+<g transform="rotate(-32 50 50)"><path d="M74 46h9a5 5 0 1 1 5 5 5 5 0 1 1-5 5h-9z" fill="#fff4e2"/>
+<path d="M38 27c18 0 24 12 40 17v13C62 62 56 75 38 75 22 75 13 65 13 51s9-24 25-24z" fill="#fff4e2"/>
+<path d="M39 32c15 0 21 11 35 16v6C60 58 54 70 39 70c-13 0-21-8-21-19s8-19 21-19z" fill="#e4567a"/>
+<ellipse cx="35" cy="51" rx="11" ry="13" fill="#f99ab0"/><circle cx="35" cy="51" r="4.8" fill="#fff4e2"/></g>
+</g></svg>
