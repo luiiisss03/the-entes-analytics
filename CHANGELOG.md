@@ -1,6 +1,6 @@
 # Cambios
 
-## 3.0.0 (sin publicar)
+## 3.0.0 (publicada el 22/12/2026)
 
 ### Estructura nueva
 - Cinco secciones: Inicio, Partidos, Nosotros, Rivales y Predicción. Cada una se divide en pestañas cortas que siguen a la vista al bajar.
