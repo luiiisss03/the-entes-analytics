@@ -17,7 +17,7 @@ import time
 import numpy as np
 
 from . import analysis as A
-from . import backtest, ffm_web, league, model, players, reports, simulate
+from . import backtest, feed, ffm_web, league, model, players, reports, simulate
 from .common import (DATA, HISTORY, RAW, SITE_DATA, Log, load_config, now, read_json, sha, short_name,
                      write_json)
 
@@ -133,7 +133,7 @@ def main(argv=None):
 
     data_hash = sha({"m": season["matches"], "s": season["standings"], "c": season["club_sanctions"],
                      "a": cur_raw["actas"], "p": cur_raw["sanctions"], "g": cur_raw["scorers"],
-                     "h": [[(m["id"], m["hg"], m["ag"]) for m in x["matches"]] for x in past], "cfg": cfg, "v": 5})
+                     "h": [[(m["id"], m["hg"], m["ag"]) for m in x["matches"]] for x in past], "cfg": cfg, "v": 6})
     changed = data_hash != state.get("data_hash")
     if not changed and not args.force and (SITE_DATA / "reports.json").exists():
         log.event("sin_cambios", "Sin cambios en las fuentes")
@@ -263,7 +263,9 @@ def build_analysis(cfg, season, seasons, stats, ranks, diff, summ, forecasts, ne
     table = {s["team"]: s for s in season["standings"]}
     pred = {r["team"]: r for r in summ["table"]}
     out = {"focus": focus, "team_stats": stats, "schedule_difficulty": diff,
-           "finishes": {t: A.season_finishes(seasons, t) for t in teams}}
+           "finishes": {t: A.season_finishes(seasons, t) for t in teams},
+           "pace": {"round": season["last_played_round"],
+                    "teams": {t: x for t, x in A.season_pace(seasons, cfg, season["last_played_round"]).items() if t in teams}}}
 
     # próximo partido
     nm = None
@@ -446,7 +448,8 @@ def write_outputs(cfg, season, seasons, names, fit, ratings, ranks, elo, res, hy
     meta = {"team": focus, "competition": cfg["competition"], "season": season["season"],
             "generated_at": now().isoformat(), "last_round": season["last_played_round"],
             "rounds": cfg["competition"]["rounds"], "colors": cfg.get("colors", {}),
-            "tiebreak": cfg["tiebreak"]}
+            "tiebreak": cfg["tiebreak"], "calendar": "data/the-entes.ics"}
+    (SITE_DATA / "the-entes.ics").write_bytes(feed.build(season["matches"], focus, now().astimezone(dt.timezone.utc)).encode())
     matches = []
     for m in season["matches"]:
         mm = {k: m.get(k) for k in ("id", "round", "date", "time", "venue", "home", "away", "hg", "ag",

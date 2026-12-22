@@ -40,7 +40,7 @@
   TE.pred = t => D.pred.table.find(r => r.team === t);
   TE.row = t => D.league.standings.find(r => r.team === t);
   TE.teams = () => D.league.teams.filter(t => !t.retired).map(t => t.name);
-  TE.teamHref = t => t === TE.FOCUS ? '#/nosotros' : `#/rivales/${TE.slug(t)}`;
+  TE.teamHref = t => `#/equipo/${TE.slug(t)}`;
   TE.teamLink = t => `<a class="team" href="${TE.teamHref(t)}">${esc(TE.short(t))}</a>`;
   TE.isUs = m => m.home === TE.FOCUS || m.away === TE.FOCUS;
   TE.match = id => D.league.matches.find(m => m.id === id);
@@ -113,7 +113,7 @@
     return { m, now, then, odds, value: odds * gain, txt, shown: sum(good.map(o => o.shown)) + '\u00a0%' };
   };
   TE.MIN_ODDS = 0.25;
-  TE.wishRow = (x, round) => `<li><span class="grow">${esc(TE.short(x.m.home))} – ${esc(TE.short(x.m.away))}<small>${round ? `Jornada ${x.m.round} · que` : 'Que'} ${esc(x.txt)} <span class="nb">(posible al ${x.shown})</span></small></span><span class="ft"><small>${TE.pct(x.now)}</small>${TE.ico('right')}<b>${TE.pct(x.then)}</b></span></li>`;
+  TE.wishRow = (x, round) => `<li><span class="grow">${esc(TE.short(x.m.home))} – ${esc(TE.short(x.m.away))}<small class="b">${round ? `J${x.m.round} · que` : 'Que'} ${esc(x.txt)} <span class="nb">(posible al ${x.shown})</span></small></span><span class="ft"><small>${TE.pct(x.now)}</small>${TE.ico('right')}<b>${TE.pct(x.then)}</b></span></li>`;
   TE.wishes = (ms, n, g) => ms.filter(m => m.status === 'scheduled' && !TE.isUs(m)).map(m => TE.wish(m, g)).filter(Boolean).sort((a, b) => b.value - a.value).slice(0, n);
 
   // ------------------------------------------------------------ comparación con la liga
@@ -170,45 +170,57 @@
 
   // ------------------------------------------------------------ componentes
   const SRC = { off: ['Oficial', 'Dato publicado por la Federación'], calc: ['Calculado', 'Calculado a partir de resultados y actas oficiales'], pred: ['Predicción', 'Estimación del modelo, no es un hecho'] };
-  TE.src = k => `<span class="src ${k}" data-tip="${SRC[k][1]}">${SRC[k][0]}</span>`;
-  TE.section = (title, body, o = {}) => `<section class="sec ${o.cls || ''}" ${o.id ? `id="${o.id}"` : ''}><header><h2>${title}</h2>${o.src ? TE.src(o.src) : ''}</header>${body}</section>`;
-  /* Dos columnas independientes: cada una apila sus secciones y no quedan huecos. */
+  TE.src = k => `<span class="src" data-tip="${SRC[k][1]}">${SRC[k][0]}</span>`;
+  /* Tarjeta: título, de dónde sale el dato y, si hace falta, un control a la derecha. */
+  TE.section = (title, body, o = {}) => `<section class="sec ${o.cls || ''}"><header><h2>${title}</h2>${o.side || (o.src ? TE.src(o.src) : '')}</header>${body}</section>`;
+  /* Dos columnas independientes: cada una apila sus tarjetas y no quedan huecos. En el móvil, una debajo de otra. */
   TE.cols = (a, b) => `<div class="cols"><div class="col">${a}</div><div class="col">${b}</div></div>`;
   TE.more = (label, body) => `<details class="more"><summary>${label}</summary><div>${body}</div></details>`;
-  const RES = { G: 'Ganado', E: 'Empatado', P: 'Perdido' };
-  TE.form = arr => `<span class="form" role="img" aria-label="Últimos resultados: ${arr.map(r => RES[r]).join(', ')}">${arr.map(r => `<i class="f ${r}">${r}</i>`).join('')}</span>`;
-  /* Apartado plegable que ya dice lo importante en el título. En el ordenador sale abierto: hay sitio. */
-  TE.fold = (title, value, body, o = {}) => `<details class="sec fold" ${o.open || TE.wide() ? 'open' : ''}><summary><h2>${title}</h2><span>${value}</span>${TE.ico('down')}</summary><div>${body}${o.src ? `<p class="srcl">${TE.src(o.src)}</p>` : ''}</div></details>`;
   TE.empty = t => `<p class="empty">${t}</p>`;
+  /* Cabecera de una ficha: volver, escudo o dorsal, nombre y botones. */
+  TE.head = ({ up, icon = '', title, sub, right = '' }) => `<header class="ph"><a class="ib back" href="${(TE.from && TE.from()) || up}" aria-label="Volver">${TE.ico('left')}</a>${icon}<div class="grow"><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</header>`;
+  const RES = { G: 'Ganado', E: 'Empatado', P: 'Perdido' };
+  TE.res = s => s.gf > s.ga ? 'G' : s.gf < s.ga ? 'P' : 'E';
+  TE.f = r => `<i class="f ${r}" title="${RES[r]}">${r}</i>`;
+  TE.form = arr => `<span class="form" role="img" aria-label="Últimos resultados: ${arr.map(r => RES[r]).join(', ')}">${arr.map(r => `<i class="f ${r}">${r}</i>`).join('')}</span>`;
 
-  /* Pestañas de una sección: [dirección, nombre]. Se quedan a la vista al bajar. */
-  TE.tabs = (label, base, tabs, cur) => `<nav class="subnav" aria-label="${label}">${tabs.map(([k, l]) => `<a href="#/${base}${k ? '/' + k : ''}" ${k === cur ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
-  /* Clasificaciones: head [título, solo en pantallas anchas], una fila por equipo y la raya tras el tercero. */
-  TE.table = (head, rows, note) => `<div class="scroll"><table class="league"><thead><tr><th class="n">#</th><th>Equipo</th>${head.map(([l, w]) => `<th class="n ${w ? 'wide-only' : ''}">${l}</th>`).join('')}</tr></thead><tbody>${rows.map(([i, t, cells]) => `<tr class="${t === TE.FOCUS ? 'me' : ''} ${i === 3 ? 'cut' : ''}"><td class="pos">${i}</td><td><span class="who">${TE.badge(t, 'sm')}${TE.teamLink(t)}</span></td>${cells.map((c, j) => `<td class="n ${head[j][1] ? 'wide-only' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${note ? `<p class="note">${note}</p>` : ''}`;
-  /* Sancionados de uno o varios equipos, con los partidos que les quedan. */
-  TE.banned = ts => {
-    const li = t => TE.suspended(t).map(x => `<li>${TE.shirt((TE.players(t).find(p => p.name === x.name) || {}).dorsal, t)}<span class="grow">${esc(TE.person(x.name))}<small>${TE.ruling(x.text)}</small></span><b class="score">${TE.plural(x.pending_est, 'partido', 'partidos')}</b></li>`).join('');
-    return ts.map(t => { const x = li(t); return (ts.length > 1 ? `<h3>${esc(TE.short(t))}</h3>` : '') + (x ? `<ul class="rows">${x}</ul>` : TE.empty('Nadie con partidos pendientes.')); }).join('') + '<p class="note">Partidos pendientes estimados: la Federación no los publica.</p>';
-  };
+  /* Pestañas de una sección: [dirección, nombre]. Caben todas sin deslizar y se quedan a la vista al bajar. */
+  TE.tabs = (label, base, tabs, cur, cls = '') => `<nav class="subnav ${cls}" aria-label="${label}">${tabs.map(([k, l]) => `<a href="#/${base}${k ? '/' + k : ''}" ${k === cur ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+  /* Una fila por equipo y la raya tras el tercero. head: [título, clase, nombre completo]. moved: cambio de puesto. */
+  TE.table = (head, rows, o = {}) => `<table class="t league"><thead><tr><th class="ps">#</th>${o.moved ? '<th class="mv"><span class="sr">Cambio</span></th>' : ''}<th>Equipo</th>${head.map(([l, c, full]) => `<th class="n ${c || ''}" ${full ? `aria-label="${full}"` : ''}>${l}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([i, t, cells]) => `<tr class="tap ${t === TE.FOCUS ? 'me' : ''} ${i === 3 ? 'cut' : ''}"><td class="ps">${i}</td>${o.moved ? `<td class="mv">${TE.moved(t)}</td>` : ''}<td><a class="who" href="${TE.teamHref(t)}">${TE.badge(t, 'sm')}<span>${esc(TE.short(t))}</span></a></td>${cells.map((c, j) => `<td class="n ${head[j][1] || ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  /* Puestos ganados o perdidos en la última jornada. */
+  TE.moved = t => { const e = D.league.evolution?.[t] || [], d = e.length > 1 ? e[e.length - 2].pos - e[e.length - 1].pos : 0; return d ? `<span class="${d > 0 ? 'up' : 'down'}" role="img" aria-label="${d > 0 ? 'Sube' : 'Baja'} ${Math.abs(d)}" data-tip="${d > 0 ? 'Sube' : 'Baja'} ${TE.plural(Math.abs(d), 'puesto', 'puestos')}">${d > 0 ? '▲' : '▼'}</span>` : ''; };
+
+  TE.day = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : '–';
+  TE.field = v => v ? esc(v.replace(/\s*-\s*Hierba Artificial/i, '').replace(/^NARANJO/, 'Naranjo')) : 'Campo por confirmar';
+  /* Partidos de un equipo, uno por línea y siempre con las mismas columnas: jornada, fecha, rival y resultado o pronóstico. */
+  TE.games = (ms, t, last = 'Ganar') => `<ul class="gl"><li class="g hd" aria-hidden="true"><span class="j">J</span><span>Fecha</span><span></span><span>Rival</span><span class="v">${last}</span></li>${ms.map(m => {
+    const s = TE.side(m, t), gone = m.status === 'fixed', done = m.hg != null && !gone, open = m.status === 'scheduled', link = open ? TE.isUs(m) : TE.report(m.id);
+    const v = gone ? '<small>+3 puntos</small>' : done ? `${s.gf}–${s.ga}${TE.f(TE.res(s))}` : open && m.fc ? s.txt[0] : '–';
+    const why = gone ? 'equipo retirado' : m.status === 'admin' ? 'administrativo' : m.status === 'void' ? 'sin resultado oficial' : '';
+    const body = `<span class="j"><span class="sr">Jornada </span>${m.round}</span><span class="dt">${TE.day(m.date)}${open && m.time ? `<small>${m.time}</small>` : ''}</span>${TE.badge(s.opp, 'sm')}<span class="nm">${esc(TE.short(s.opp))}${why ? `<small>${why}</small>` : ''}</span><span class="v">${v}</span>`;
+    return `<li>${link ? `<a class="g" href="#/partido/${encodeURIComponent(m.id)}">${body}</a>` : `<div class="g">${body}</div>`}</li>`;
+  }).join('')}</ul>`;
+  TE.gamesOf = t => { const xs = D.league.matches.filter(m => m.home === t || m.away === t).sort((a, b) => a.round - b.round), next = m => m.status === 'scheduled' || (m.status === 'fixed' && m.round > D.league.meta.last_round); return { next: xs.filter(next), done: xs.filter(m => !next(m)).reverse() }; };
 
   /* Barra victoria / empate / derrota siempre desde el punto de vista de un equipo. */
   TE.wdl = (s, flip) => { // flip: coloca nuestra victoria a la derecha, bajo nuestro nombre
     const o = [['w', 'Ganamos', s.win], ['d', 'Empate', s.draw], ['l', 'Perdemos', s.loss]]; if (flip) o.reverse();
     const v = o.map(x => x[2]), names = o.map(x => x[1]), t = TE.pcts(v);
-    return `<div class="wdl" role="img" aria-label="${names.map((n, i) => `${n} ${t[i]}`).join(', ')}">
-      <div class="wdl-bar">${v.map((p, i) => `<i class="${o[i][0]}" style="flex:${p}"></i>`).join('')}</div>
-      <div class="wdl-leg">${v.map((_, i) => `<span><b>${t[i]}</b><i class="${o[i][0]}"></i>${names[i]}</span>`).join('')}</div></div>`;
+    return `<div role="img" aria-label="${names.map((n, i) => `${n} ${t[i]}`).join(', ')}"><div class="wdl-bar">${v.map((p, i) => `<i class="${o[i][0]}" style="flex:${p}"></i>`).join('')}</div>
+      <div class="wl">${v.map((_, i) => `<span><i class="${o[i][0]}"></i>${names[i]} <b>${t[i]}</b></span>`).join('')}</div></div>`;
   };
   /* Dos extremos de una probabilidad: qué queda si sale mal y si sale bien. */
   TE.swing = (lo, hi, max, a = 'si perdemos', b = 'si ganamos') => {
     const x = v => Math.min(100, v / max * 100);
     return `<div class="swing" role="img" aria-label="${TE.pct(lo)} ${a}, ${TE.pct(hi)} ${b}"><span>${TE.pct(lo)}</span><div><i style="left:${x(lo)}%;width:${x(hi) - x(lo)}%"></i></div><b>${TE.pct(hi)}</b></div>`;
   };
-  TE.results = (ms, t) => `<ul class="rows">${ms.map(m => { const x = TE.matchOf(t, m), link = x && TE.report(x.id); return `<li>${TE.matchLink(x || {}, `<i class="f ${m.r}" title="${RES[m.r]}">${m.r}</i><span class="grow">${esc(TE.short(m.opp))}<small>Jornada ${m.round}${m.admin ? ' · resultado administrativo' : ''}</small></span><b class="score">${m.gf}–${m.ga}</b>${link ? TE.ico('right') : ''}`, 'rowlink')}</li>`; }).join('')}</ul>`;
+  TE.line = (l, v, small) => `<div><dt>${l}${small ? `<small>${small}</small>` : ''}</dt><dd>${v}</dd></div>`;
   TE.seg = (id, opts, cur, label) => `<div class="seg" id="${id}" role="group" aria-label="${label}">${opts.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === cur}">${l}</button>`).join('')}</div>`;
   TE.onSeg = (id, fn) => { const el = TE.$('#' + id); if (el) el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b.dataset.k); }); };
-  /* Ancho real para que el texto de los SVG no encoja en el móvil. */
-  TE.chartW = (half = true) => { const w = Math.min(1120, window.innerWidth - 32); return Math.max(300, Math.round(half && window.innerWidth >= 900 ? (w - 48) / 2 : w)); };
+  /* Ancho real de una tarjeta, para que el texto de los SVG no encoja ni crezca. */
+  TE.chartW = () => { const w = window.innerWidth; return Math.max(270, Math.round(w >= 900 ? (Math.min(1080, w - 15) - 28 - 12) / 2 - 28 : w >= 720 ? (w - 24 - 10) / 2 - 24 : w - 48)); };
 
   // ------------------------------------------------------------ identidad: escudos y dorsales
   /* La Federación no publica los escudos. REAL: el que usa cada club en su perfil. DRAWN: ilustraciones nuestras mientras no
@@ -232,7 +244,7 @@
     const d = document.createElement('dialog'); d.className = 'sheet'; d.setAttribute('aria-label', title);
     const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const list = q => { let g; const xs = items.filter(x => !q || plain(x.text).includes(plain(q))); return xs.map(x => `${x.group && x.group !== g ? `<p class="sheet-g">${esc(g = x.group)}</p>` : ''}<button type="button" class="opt" data-id="${esc(x.id)}" ${x.on ? 'aria-current="true"' : ''}>${x.html}${x.on ? TE.ico('check') : ''}</button>`).join('') || TE.empty('Nada coincide con la búsqueda.'); };
-    d.innerHTML = `<div class="sheet-in"><header><h2>${esc(title)}</h2><button type="button" class="round" data-x aria-label="Cerrar">${TE.ico('x')}</button></header>${search ? `<input type="search" class="field" placeholder="${esc(search)}" aria-label="${esc(search)}" autocomplete="off">` : ''}<div class="sheet-l">${list('')}</div></div>`;
+    d.innerHTML = `<div class="sheet-in"><header><h2>${esc(title)}</h2><button type="button" class="ib" data-x aria-label="Cerrar">${TE.ico('x')}</button></header>${search ? `<input type="search" class="field" placeholder="${esc(search)}" aria-label="${esc(search)}" autocomplete="off">` : ''}<div class="sheet-l">${list('')}</div></div>`;
     const from = document.activeElement, L = d.querySelector('.sheet-l'), opts = () => [...L.querySelectorAll('.opt')];
     d.addEventListener('close', () => { d.remove(); if (from && from.isConnected) from.focus(); });
     d.addEventListener('click', e => {
@@ -257,12 +269,11 @@
   TE.pickBtn = (id, label, html, icon = 'down') => `<button type="button" class="pickbtn" id="${id}" aria-haspopup="dialog"><span class="sr">${label}: </span>${html}${TE.ico(icon)}</button>`;
   TE.on = (sel, ev, fn) => { const el = TE.$(sel); if (el) el.addEventListener(ev, fn); };
   /* Tira de jornadas: se desliza con el dedo y deja centrada la elegida. */
-  TE.rounds = (id, rs, cur) => `<div class="strip-nav" id="${id}" role="group" aria-label="Jornada">${rs.map(r => `<button type="button" data-k="${r}" aria-pressed="${r === cur}"><small>J</small>${r}</button>`).join('')}</div>`;
+  TE.rounds = (id, rs, cur) => `<div class="strip-nav" id="${id}" role="group" aria-label="Jornada">${rs.map(r => `<button type="button" data-k="${r}" aria-label="Jornada ${r}" aria-pressed="${r === cur}">${r}</button>`).join('')}</div>`;
   TE.onRounds = (id, fn) => { const el = TE.$('#' + id); if (!el) return; const on = el.querySelector('[aria-pressed="true"]'); if (on) el.scrollLeft = on.offsetLeft - el.clientWidth / 2 + on.offsetWidth / 2; TE.onSeg(id, k => fn(+k)); };
 
   // ------------------------------------------------------------ informes de partido
   TE.report = id => D.reports?.matches[id];
-  TE.matchLink = (m, body, cls = '') => TE.report(m.id) ? `<a class="${cls}" href="#/partido/${encodeURIComponent(m.id)}">${body}</a>` : `<div class="${cls}">${body}</div>`;
   TE.matchOf = (t, x) => D.league.matches.find(m => m.round === x.round && (m.home === t || m.away === t));
   TE.lastOurs = () => D.league.matches.filter(m => TE.isUs(m) && m.status === 'played' && m.hg != null).sort((a, b) => b.round - a.round)[0];
   /* Lectura de un partido desde un equipo: descanso, ventajas y remontada, contado gol a gol. */
@@ -281,17 +292,21 @@
     const by = {}; TE.players(t).forEach(p => p.log.forEach(l => { (by[l.j] = by[l.j] || new Map()).set(p.id, l); }));
     return Object.entries(by).map(([j, who]) => ({ round: +j, who, m: TE.matchOf(t, { round: +j }) })).filter(x => x.m).sort((a, b) => (a.m.date || '').localeCompare(b.m.date || '') || a.round - b.round);
   };
+  /* Partidos ya jugados de los que la Federación no da jugadores: por eso no salen las cuentas con los de la clasificación. */
+  TE.noSheet = t => {
+    const has = new Set(TE.sheets(t).map(s => s.round)), js = D.league.matches.filter(m => (m.home === t || m.away === t) && m.hg != null && m.status !== 'fixed' && !has.has(m.round)).map(m => m.round).sort((a, b) => a - b);
+    return js.length ? `La Federación no publica los jugadores de ${js.length > 1 ? `las jornadas ${js.slice(0, -1).join(', ')} y ${js[js.length - 1]}` : `la jornada ${js[0]}`}: ${js.length > 1 ? 'no cuentan' : 'no cuenta'} aquí.` : '';
+  };
   /* Rachas de un jugador: partidos seguidos marcando (de los suyos) y seguidos sin constar (de los de su equipo). */
   TE.runs = (p, sheets = TE.sheets(p.team)) => {
     const tail = (a, f) => { let n = 0; while (n < a.length && f(a[a.length - 1 - n])) n++; return n; };
     return { scoring: tail(sheets.filter(s => s.who.has(p.id)), s => s.who.get(p.id).g > 0), away: tail(sheets, s => !s.who.has(p.id)) };
   };
-  /* Un cuadro por partido, los diez últimos: lleno si consta en el acta, con el número si marcó. */
+  /* Una barra por partido, los diez últimos: gris si consta en el acta y dorada si marcó. */
   TE.strip = (p, sheets = TE.sheets(p.team)) => {
-    const xs = sheets.slice(-10), n = xs.filter(s => s.who.has(p.id)).length;
-    return `<span class="strip" role="img" aria-label="Consta en ${n} de los últimos ${TE.plural(xs.length, 'partido', 'partidos')}">${xs.map(s => { const l = s.who.get(p.id); return `<i class="${l ? 'on' : ''}" data-tip="Jornada ${s.round}, ${esc(TE.short(s.m.home === p.team ? s.m.away : s.m.home))}: ${l ? (l.g ? TE.plural(l.g, 'gol', 'goles') : 'vino, sin marcar') : 'no consta'}">${l && l.g ? l.g : ''}</i>`; }).join('')}</span>`;
+    const xs = sheets.slice(-10), n = xs.filter(s => s.who.has(p.id)).length, g = xs.filter(s => s.who.get(p.id)?.g).length;
+    return `<span class="strip" role="img" aria-label="Consta en ${n} de los últimos ${TE.plural(xs.length, 'partido', 'partidos')} y marcó en ${g}">${xs.map(s => { const l = s.who.get(p.id); return `<i class="${l ? (l.g ? 'gol' : 'on') : ''}" data-tip="Jornada ${s.round}, ${esc(TE.short(s.m.home === p.team ? s.m.away : s.m.home))}: ${l ? (l.g ? TE.plural(l.g, 'gol', 'goles') : 'vino, sin marcar') : 'no consta'}"></i>`; }).join('')}</span>`;
   };
-  TE.stripNote = 'Cada cuadro es un partido, del más antiguo al último: lleno si consta en el acta y con el número si marcó.';
   TE.ruling = s => esc(String(s || '').replace(/\s*\(\d+\)/g, '')); // «Cinco (5) partidos» -> «Cinco partidos»
   TE.suspended = t => (D.players?.sanctions || []).filter(x => x.team === t && x.pending_est > 0);
 

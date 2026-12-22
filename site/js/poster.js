@@ -44,7 +44,7 @@
     const c = await TE.poster(m), blob = await new Promise(ok => c.toBlob(ok, 'image/png')), url = URL.createObjectURL(blob);
     const name = `jornada-${m.round}-${TE.slug(m.home)}-${TE.slug(m.away)}.png`, file = new File([blob], name, { type: 'image/png' }), can = !!(navigator.canShare && navigator.canShare({ files: [file] }));
     const d = document.createElement('dialog'), from = document.activeElement; d.className = 'sheet poster'; d.setAttribute('aria-label', 'Imagen del partido');
-    d.innerHTML = `<div class="sheet-in"><header><h2>Imagen del partido</h2><button type="button" class="round" data-x aria-label="Cerrar">${TE.ico('x')}</button></header>
+    d.innerHTML = `<div class="sheet-in"><header><h2>Imagen del partido</h2><button type="button" class="ib" data-x aria-label="Cerrar">${TE.ico('x')}</button></header>
       <img src="${url}" width="${W}" height="${H}" alt="${esc(TE.short(m.home))} ${m.hg}, ${esc(TE.short(m.away))} ${m.ag}, con los goleadores">
       <div class="actions">${can ? `<button class="btn main" type="button" data-share>${TE.ico('share')}Compartir</button>` : ''}<a class="btn ${can ? '' : 'main'}" href="${url}" download="${esc(name)}">${TE.ico('save')}Guardar</a></div></div>`;
     d.addEventListener('close', () => { d.remove(); setTimeout(() => URL.revokeObjectURL(url), 2e4); if (from && from.isConnected) from.focus(); });

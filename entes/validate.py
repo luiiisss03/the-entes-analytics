@@ -89,6 +89,12 @@ def check(d: Path = SITE_DATA) -> list[str]:
                 errors.append(f"informes: partido desconocido {mid}")
             if any(x[2] not in ids for x in r["goals"] + r["cards"]) or any(x[0] not in ids for s in r["squads"] for x in s):
                 errors.append(f"informes: jugador desconocido en {mid}")
+    cal = lg and lg["meta"].get("calendar")
+    if cal:
+        f = d.parent / cal if d.name == "data" else d / Path(cal).name
+        txt = f.read_text(encoding="utf-8") if f.exists() else ""
+        if not txt.startswith("BEGIN:VCALENDAR") or not txt.rstrip().endswith("END:VCALENDAR"):
+            errors.append("calendario: falta o está incompleto")
     return errors
 
 
