@@ -181,7 +181,7 @@ def recommendations(fc: dict, ours: dict, theirs: dict, rank: dict, team: str, o
         rec.append(f"Partido favorable ({fc['p_win']*100:.0f}% de victoria): es de los que hay que ganar para el objetivo.")
     elif fc["p_win"] <= 0.35:
         rec.append(f"Partido exigente ({fc['p_win']*100:.0f}% de victoria): un empate ya sería un buen resultado según el modelo.")
-    rec.append("Revisar en la sección privada de jugadores los sancionados con partidos pendientes de ambos equipos.")
+    rec.append("Revisar los sancionados con partidos pendientes de ambos equipos.")
     return rec
 
 

@@ -18,12 +18,23 @@
 - `entes/validate.py`: el flujo no publica datos incoherentes y conserva los últimos válidos.
 - Escritura atómica de los JSON.
 
-### Web
+### Web: rediseño completo
+- Cada pantalla responde a una pregunta y el detalle queda plegado. Cifras visibles a 1280 px: Inicio de 178 a 38, Rival/Equipos de 241 a 85, Carrera de 207 a 75, Simulador de 487 a 134 y Jugadores de 1.460 a 77.
+- Colores del escudo, modo claro y oscuro, y navegación inferior en el móvil.
+- **Inicio:** próximo partido, qué nos jugamos, a quién animar y sancionados. Compartir por WhatsApp y calendario (.ics).
+- **Equipos** (antes Rival): ficha de cualquier equipo, con lectura en frases, puesto en la liga comparado con el nuestro, goleadores y minutos. Los enlaces antiguos a `#/rival` siguen funcionando.
+- **Carrera:** puntos y ritmo necesarios, partidos clave y probabilidad de acabar por delante de cada rival.
+- **Simulador:** recalcula al tocar, compara escenarios guardados, se puede cancelar y avisa si falla.
+- **Liga:** tabla oficial, prevista, de forma y de nivel.
+- **Jugadores:** destacados, buscador sin tildes y ficha propia con comparación.
+- Los partidos ajenos que «nos convienen» solo aparecen si el efecto supera tres veces el error de la simulación.
 - «Goles proyectados» en lugar de «goles esperados», con explicación.
 - Las ayudas emergentes se pintan como texto (corrige una vía de XSS).
+- Código dividido en `core.js` y una vista por fichero en `js/views/`.
 
 ### Pruebas
-- De 11 a 25.
+- De 11 a 28.
+- `tests/test_web.py`: pinta todas las pantallas con los datos reales y comprueba que los textos externos salen escapados.
 - Nuevas: coherencia Python–JavaScript, ausencia de información futura, invariantes Monte Carlo, incomparecencias, reproducibilidad y validación previa.
 
 ### Documentación
