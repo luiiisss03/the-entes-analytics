@@ -1,11 +1,11 @@
 {
- "checked_at": "2026-12-27T13:04:50+01:00",
+ "checked_at": "2026-12-27T19:00:51+01:00",
  "updated_at": "2026-12-24T13:34:46+01:00",
  "ok": true,
  "last_run": {
   "changed": false,
-  "requests": 60,
-  "seconds": 122.7,
+  "requests": 26,
+  "seconds": 53.8,
   "errors": 0
  },
  "sources": [
@@ -22,10 +22,10 @@
     "t22_jornada_06": "2026-12-27T13:03:04+01:00",
     "t22_jornada_07": "2026-12-27T13:03:06+01:00",
     "t22_jornada_08": "2026-12-27T13:03:08+01:00",
-    "t22_jornada_09": "2026-12-27T13:03:10+01:00",
-    "t22_jornada_10": "2026-12-27T13:03:12+01:00",
-    "t22_jornada_11": "2026-12-27T13:03:14+01:00",
-    "t22_jornada_12": "2026-12-27T13:03:16+01:00",
+    "t22_jornada_09": "2026-12-27T19:00:04+01:00",
+    "t22_jornada_10": "2026-12-27T19:00:06+01:00",
+    "t22_jornada_11": "2026-12-27T19:00:08+01:00",
+    "t22_jornada_12": "2026-12-27T19:00:10+01:00",
     "t22_jornada_13": "2026-12-27T13:03:18+01:00",
     "t22_jornada_14": "2026-12-27T13:03:20+01:00",
     "t22_jornada_15": "2026-12-27T13:03:22+01:00",
@@ -44,7 +44,7 @@
     "t22_jornada_28": "2026-12-27T13:03:48+01:00",
     "t22_jornada_29": "2026-12-27T13:03:50+01:00",
     "t22_jornada_30": "2026-12-27T13:03:52+01:00",
-    "t22_goleadores": "2026-12-27T13:03:58+01:00"
+    "t22_goleadores": "2026-12-27T19:00:16+01:00"
    }
   }
  ],
@@ -61,11 +61,6 @@
   }
  ],
  "changes": [
-  {
-   "at": "2026-12-21T18:26:46+01:00",
-   "kind": "sancion",
-   "msg": "Nueva sanción: (BAJA) A.D.RON BOLA J3 Pérdida del partido (3-0) y descuento de tres puntos de la clasificación general para el equipo visitante, Ron Bola, por incomparecencia."
-  },
   {
    "at": "2026-12-21T18:26:46+01:00",
    "kind": "sancion",
@@ -358,6 +353,11 @@
   },
   {
    "at": "2026-12-27T13:02:52+01:00",
+   "kind": "ffm",
+   "msg": "Sesión iniciada en la Federación"
+  },
+  {
+   "at": "2026-12-27T19:00:02+01:00",
    "kind": "ffm",
    "msg": "Sesión iniciada en la Federación"
   }
