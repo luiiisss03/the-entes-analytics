@@ -1,11 +1,11 @@
 {
- "checked_at": "2026-12-27T23:10:03+01:00",
+ "checked_at": "2026-12-28T03:16:07+01:00",
  "updated_at": "2026-12-24T13:34:46+01:00",
  "ok": true,
  "last_run": {
   "changed": false,
-  "requests": 44,
-  "seconds": 92.0,
+  "requests": 26,
+  "seconds": 55.2,
   "errors": 0
  },
  "sources": [
@@ -22,10 +22,10 @@
     "t22_jornada_06": "2026-12-27T13:03:04+01:00",
     "t22_jornada_07": "2026-12-27T13:03:06+01:00",
     "t22_jornada_08": "2026-12-27T13:03:08+01:00",
-    "t22_jornada_09": "2026-12-27T23:08:38+01:00",
-    "t22_jornada_10": "2026-12-27T23:08:40+01:00",
-    "t22_jornada_11": "2026-12-27T23:08:42+01:00",
-    "t22_jornada_12": "2026-12-27T23:08:44+01:00",
+    "t22_jornada_09": "2026-12-28T03:15:19+01:00",
+    "t22_jornada_10": "2026-12-28T03:15:20+01:00",
+    "t22_jornada_11": "2026-12-28T03:15:22+01:00",
+    "t22_jornada_12": "2026-12-28T03:15:24+01:00",
     "t22_jornada_13": "2026-12-27T23:08:46+01:00",
     "t22_jornada_14": "2026-12-27T23:08:48+01:00",
     "t22_jornada_15": "2026-12-27T23:08:50+01:00",
@@ -44,7 +44,7 @@
     "t22_jornada_28": "2026-12-27T23:09:16+01:00",
     "t22_jornada_29": "2026-12-27T23:09:18+01:00",
     "t22_jornada_30": "2026-12-27T23:09:20+01:00",
-    "t22_goleadores": "2026-12-27T23:09:26+01:00"
+    "t22_goleadores": "2026-12-28T03:15:30+01:00"
    }
   }
  ],
@@ -61,11 +61,6 @@
   }
  ],
  "changes": [
-  {
-   "at": "2026-12-21T18:26:46+01:00",
-   "kind": "sancion",
-   "msg": "Nueva sanción: KANAYAS F.C. J5 Pérdida del partido (0-3) y descuento de tres puntos para el equipo local, Kanayas FC, por incidentes de público muy graves en relación con el artículo 38, advirtiendo al equipo local que en caso de reincidencia en hechos de naturaleza similar será expulsado de la competición por reincidencia en hechos graves o muy graves."
-  },
   {
    "at": "2026-12-21T18:26:46+01:00",
    "kind": "sancion",
@@ -358,6 +353,11 @@
   },
   {
    "at": "2026-12-27T23:08:36+01:00",
+   "kind": "ffm",
+   "msg": "Sesión iniciada en la Federación"
+  },
+  {
+   "at": "2026-12-28T03:15:17+01:00",
    "kind": "ffm",
    "msg": "Sesión iniciada en la Federación"
   }
